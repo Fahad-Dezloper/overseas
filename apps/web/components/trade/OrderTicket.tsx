@@ -207,7 +207,11 @@ export function OrderTicket({ market }: { market: string }) {
             />
             <div className="ticks">
               {ticks.map((t) => (
-                <button key={t} style={{ left: `${((t - 1) / Math.max(1, maxLev - 1)) * 100}%` }} onClick={() => setLev(t)}>
+                <button
+                  key={t}
+                  style={{ left: `${((t - 1) / Math.max(1, maxLev - 1)) * 100}%`, transform: t === 1 ? "none" : t === maxLev ? "translateX(-100%)" : undefined }}
+                  onClick={() => setLev(t)}
+                >
                   {t}x
                 </button>
               ))}

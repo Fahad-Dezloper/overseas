@@ -62,7 +62,7 @@ export function PriceChart({ market }: { market: string }) {
   // create once per market
   useEffect(() => {
     if (!el.current) return;
-    const c = createChart(el.current, { autoSize: true, ...themeOptions(), localization: { priceFormatter: (p: number) => p.toFixed(meta.dp) } });
+    const c = createChart(el.current, { autoSize: true, ...themeOptions(), handleScroll: { vertTouchDrag: false }, localization: { priceFormatter: (p: number) => p.toFixed(meta.dp) } });
     const s = c.addSeries(CandlestickSeries, { ...seriesColors(), priceFormat: { type: "price", precision: meta.dp, minMove: 10 ** -meta.dp }, priceLineStyle: LineStyle.Dotted });
     chart.current = c;
     series.current = s;
