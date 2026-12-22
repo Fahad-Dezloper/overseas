@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.turbo/
+target/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+test_snapshots/
