@@ -2,6 +2,7 @@
 #![allow(dead_code)] // shared harness; not every helper is used by every phase
 extern crate std;
 
+mod fees;
 mod market;
 mod trading;
 mod vault;

@@ -75,6 +75,12 @@ pub fn set(env: &Env, market: Symbol, cfg: MarketConfig) -> Result<(), Error> {
         return Err(Error::UnknownMarket);
     }
     let mut list = storage::markets(env);
+    if let Ok(old) = get(env, &market) {
+        // Accrue fees under the old rates before they change.
+        let mut st = storage::market_state(env, &market);
+        crate::fees::accrue(&mut st, &old, env.ledger().timestamp())?;
+        storage::set_market_state(env, &market, &st);
+    }
     if !list.contains(&market) {
         list.push_back(market.clone());
         storage::set_markets(env, &list);

@@ -31,9 +31,11 @@ pub enum CloseResult {
     Cancelled(u32),
 }
 
-/// Market state brought up to date. Fee indices are accrued here from Phase 1.6 on.
-pub fn accrued_state(env: &Env, market_id: &Symbol, _m: &MarketConfig) -> Result<MarketState, Error> {
-    Ok(storage::market_state(env, market_id))
+/// Market state with borrow and funding indices accrued to the current ledger time.
+pub fn accrued_state(env: &Env, market_id: &Symbol, m: &MarketConfig) -> Result<MarketState, Error> {
+    let mut st = storage::market_state(env, market_id);
+    fees::accrue(&mut st, m, env.ledger().timestamp())?;
+    Ok(st)
 }
 
 fn side_mut(st: &mut MarketState, is_long: bool) -> &mut Side {
@@ -156,7 +158,9 @@ pub fn settle(env: &Env, p: &Position, price: i128, oracle_ts: u64, kind: CloseK
 
     let pnl = fx_math::pnl(p.size, p.entry_price, price, p.is_long).ok_or(Error::Overflow)?;
     let close_fee = bps(p.size, m.close_fee_bps, Round::Up)?;
-    let gross = sub(add(p.collateral, pnl)?, close_fee)?;
+    let owed = fees::owed(p, &st)?;
+    let total_fees = add(add(close_fee, owed.borrow)?, owed.funding)?;
+    let gross = sub(add(p.collateral, pnl)?, total_fees)?;
     let cap = add(p.collateral, p.max_profit)?;
     let payout = gross.clamp(0, cap);
     // The protocol takes its share only of fees actually collected, and never when the profit cap
@@ -184,7 +188,7 @@ pub fn settle(env: &Env, p: &Position, price: i128, oracle_ts: u64, kind: CloseK
         kind: kind as u32,
         exit_price: price,
         pnl,
-        fees: close_fee,
+        fees: total_fees,
         payout,
         oracle_ts,
     }

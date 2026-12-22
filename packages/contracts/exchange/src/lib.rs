@@ -7,7 +7,7 @@
 //! - `admin`: global parameters, pause, roles
 //! - `orders`: two-step opening (request, execute at the next oracle round, refund, cancel)
 //! - `position`: two-step closing and settlement against the vault
-//! - `fees`: trading fee split
+//! - `fees`: trading fee split, borrow fee and skew-based funding indices
 //! - `storage`: storage layout and accessors
 //! - `math`: checked arithmetic and aggregate PnL
 //! - `oracle`: oracle adapter client
@@ -27,6 +27,7 @@ mod storage;
 mod vault;
 
 pub use errors::Error;
+pub use fees::PositionFees;
 pub use market::MarketConfig;
 pub use oracle::Quote;
 pub use orders::{reason, OpenResult};
@@ -232,8 +233,17 @@ impl Exchange {
         storage::markets(&env)
     }
 
-    pub fn market_state(env: Env, market: Symbol) -> MarketState {
-        storage::market_state(&env, &market)
+    /// Market state with borrow and funding indices accrued to now.
+    pub fn market_state(env: Env, market: Symbol) -> Result<MarketState, Error> {
+        let m = market::get(&env, &market)?;
+        position::accrued_state(&env, &market, &m)
+    }
+
+    /// Borrow and funding fees a position owes right now.
+    pub fn position_fees(env: Env, position_id: u64) -> Result<PositionFees, Error> {
+        let p = storage::position(&env, position_id)?;
+        let m = market::get(&env, &p.market)?;
+        fees::owed(&p, &position::accrued_state(&env, &p.market, &m)?)
     }
 }
 
