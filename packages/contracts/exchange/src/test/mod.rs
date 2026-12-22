@@ -3,6 +3,7 @@
 extern crate std;
 
 mod fees;
+mod liquidation;
 mod market;
 mod trading;
 mod vault;

@@ -7,6 +7,7 @@
 //! - `admin`: global parameters, pause, roles
 //! - `orders`: two-step opening (request, execute at the next oracle round, refund, cancel)
 //! - `position`: two-step closing and settlement against the vault
+//! - `liquidation`: liquidations and take-profit / stop-loss triggers
 //! - `fees`: trading fee split, borrow fee and skew-based funding indices
 //! - `storage`: storage layout and accessors
 //! - `math`: checked arithmetic and aggregate PnL
@@ -18,6 +19,7 @@ mod admin;
 mod errors;
 mod events;
 mod fees;
+mod liquidation;
 mod market;
 mod math;
 mod oracle;
@@ -28,6 +30,7 @@ mod vault;
 
 pub use errors::Error;
 pub use fees::PositionFees;
+pub use liquidation::Health;
 pub use market::MarketConfig;
 pub use oracle::Quote;
 pub use orders::{reason, OpenResult};
@@ -162,6 +165,29 @@ impl Exchange {
     pub fn cancel_close(env: Env, position_id: u64) -> Result<(), Error> {
         storage::bump_instance(&env);
         position::cancel_close(&env, position_id)
+    }
+
+    /// Liquidate an under-margined position (anyone); returns the liquidator's reward.
+    pub fn liquidate(env: Env, liquidator: Address, position_id: u64) -> Result<i128, Error> {
+        storage::bump_instance(&env);
+        liquidation::liquidate(&env, liquidator, position_id)
+    }
+
+    /// Set or clear take-profit / stop-loss prices (trader only, 0 = unset).
+    pub fn set_triggers(env: Env, position_id: u64, tp: i128, sl: i128) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        liquidation::set_triggers(&env, position_id, tp, sl)
+    }
+
+    /// Close a position whose TP or SL was crossed (anyone); returns the trader's payout.
+    pub fn execute_trigger(env: Env, executor: Address, position_id: u64) -> Result<i128, Error> {
+        storage::bump_instance(&env);
+        liquidation::execute_trigger(&env, executor, position_id)
+    }
+
+    /// Equity, fees and maintenance margin of a position at the latest oracle price.
+    pub fn health(env: Env, position_id: u64) -> Result<Health, Error> {
+        liquidation::health(&env, position_id)
     }
 
     pub fn order(env: Env, order_id: u64) -> Result<Order, Error> {

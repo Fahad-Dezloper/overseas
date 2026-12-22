@@ -132,3 +132,21 @@ pub struct FeesClaimed {
     pub recipient: Address,
     pub amount: i128,
 }
+
+#[contractevent(topics = ["liquidate"])]
+pub struct Liquidated {
+    #[topic]
+    pub liquidator: Address,
+    pub position_id: u64,
+    pub reward: i128,
+    pub equity: i128,
+}
+
+#[contractevent(topics = ["triggers"])]
+pub struct TriggersSet {
+    #[topic]
+    pub trader: Address,
+    pub position_id: u64,
+    pub tp: i128,
+    pub sl: i128,
+}

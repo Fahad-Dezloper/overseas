@@ -104,6 +104,8 @@ pub struct Order {
     pub tp: i128,
     pub sl: i128,
     pub exec_fee: i128,
+    /// Execution fee escrowed for a future TP/SL trigger (0 when no trigger is set).
+    pub trigger_fee: i128,
     pub created_at: u64,
 }
 
@@ -134,6 +136,8 @@ pub struct Position {
     pub close_at: u64,
     pub close_acceptable: i128,
     pub close_exec_fee: i128,
+    /// Escrowed fee for whoever executes the TP/SL trigger; refunded if the position ends otherwise.
+    pub trigger_fee: i128,
 }
 
 #[contracttype]

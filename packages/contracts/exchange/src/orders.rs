@@ -56,7 +56,8 @@ pub fn request_open(
     check_limits(env, &m, &market_id, is_long, net_collateral(&m, collateral, size)?, size)?;
 
     let cfg = storage::config(env);
-    let escrow = add(collateral, cfg.exec_fee)?;
+    let trigger_fee = if tp > 0 || sl > 0 { cfg.exec_fee } else { 0 };
+    let escrow = add(add(collateral, cfg.exec_fee)?, trigger_fee)?;
     pull(env, &trader, escrow);
     let mut b = storage::balances(env);
     b.escrow = add(b.escrow, escrow)?;
@@ -75,6 +76,7 @@ pub fn request_open(
         tp,
         sl,
         exec_fee: cfg.exec_fee,
+        trigger_fee,
         created_at,
     };
     storage::set_order(env, &order);
@@ -126,6 +128,7 @@ pub fn execute_open(env: &Env, executor: Address, order_id: u64) -> Result<OpenR
         close_at: 0,
         close_acceptable: 0,
         close_exec_fee: 0,
+        trigger_fee: order.trigger_fee,
     };
     position::add_to_side(&mut st, &pos)?;
     st.last_price = price;
@@ -134,6 +137,7 @@ pub fn execute_open(env: &Env, executor: Address, order_id: u64) -> Result<OpenR
     let cfg = storage::config(env);
     let (vault_fee, protocol_fee) = fees::split(open_fee, cfg.protocol_fee_bps)?;
     let mut b = storage::balances(env);
+    // The trigger fee (if any) stays in escrow with the position.
     b.escrow = sub(b.escrow, add(order.collateral, order.exec_fee)?)?;
     b.collateral = add(b.collateral, collateral)?;
     b.vault_assets = add(b.vault_assets, vault_fee)?;
@@ -207,10 +211,10 @@ fn check_limits(env: &Env, m: &MarketConfig, market_id: &Symbol, is_long: bool, 
 
 fn refund(env: &Env, order: &Order, executor: &Address, why: u32) -> Result<OpenResult, Error> {
     let mut b = storage::balances(env);
-    b.escrow = sub(b.escrow, add(order.collateral, order.exec_fee)?)?;
+    b.escrow = sub(b.escrow, add(add(order.collateral, order.exec_fee)?, order.trigger_fee)?)?;
     storage::set_balances(env, &b);
     storage::remove_order(env, order.id);
-    pay(env, &order.trader, order.collateral);
+    pay(env, &order.trader, add(order.collateral, order.trigger_fee)?);
     pay(env, executor, order.exec_fee);
     events::OrderCancelled { trader: order.trader.clone(), order_id: order.id, reason: why }.publish(env);
     Ok(OpenResult::Refunded(why))
