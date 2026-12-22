@@ -1,0 +1,74 @@
+{
+  "network": "testnet",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "passphrase": "Test SDF Network ; September 2015",
+  "deployed_at": "2026-12-22T11:52:55Z",
+  "contracts": {
+    "usdc": "CAGI73MMYNECUHJPA7B4HWMVPLP2SBC3ITBNTKEHRDP5EBAF2P3GF3A2",
+    "test_oracle": "CDY3VKASGDGCR4GYU7HICSU7TDPPT7NBWI7B72PNMMQXBP326GR2WKRM",
+    "oracle_adapter": "CC6QQARPW3DEDPIRZUNZINPIEZE5RLXIALXGHC3O4OKLJPKDRZGHNIEJ",
+    "exchange": "CBXSGNC6BZUPBGCLU63BAEEBXPXQHYJ7WH4CBL34WMUU7DBIUPAC3YSD"
+  },
+  "usdc_asset": "USDC:GC45TLBLXRJXV5EAW7FELSRGF27COKVJF6ZHQBAPCAD7VX47VR7GJYCO",
+  "accounts": {
+    "admin": "GC45TLBLXRJXV5EAW7FELSRGF27COKVJF6ZHQBAPCAD7VX47VR7GJYCO",
+    "lp": "GBD7KPBRILEKJT34AVV57OKP3ZPU2ACTB6WY2LCIY2CNMEGQBJFU2UDQ",
+    "trader": "GDOYV7VMJFOPMFZ673V4MAZ3UNW3L2VAOZDRFKDNZQVUO6HSFXXPBZS4",
+    "keeper": "GAHZUL5NWYF2O2M4YZFFOTBZZCMTKNZO52W2S55IMSQQSVYUE2OLJF52"
+  },
+  "markets": [
+    "XLM",
+    "EUR",
+    "XAU",
+    "MXN",
+    "ARS"
+  ],
+  "deploy_txs": {
+    "usdc_sac_deploy": "372fb6d97031cba7ad5e4a38c5dbb9c52ca3c25850291c3fb11fdc772f9e3e2f",
+    "trustline_orbitfx-lp": "e7a6a8de75e50353b047efe05d04b17a7b382029c92f9516a8c0d1122526216c",
+    "trustline_orbitfx-trader": "938ce774a5c67ed9daa270cd39cdb70011c2dead8b86df0c904dfee08b08b0a8",
+    "trustline_orbitfx-keeper": "1e42370c0d663387c6edb64aec761c6db925554b1acfc736bff82c16fcf29599",
+    "mint_lp": "4d90e9ea1982bd45bb666f829ea4e2218c0bd7b86c0b515d468244eceab625e9",
+    "mint_trader": "6fbad72475355ff65eba4cc7effab464dbb67c5a2884ac435a073c94ade78826",
+    "deploy_test_oracle": "ee815e2d8f855433dd22b62cbb59aad41bcdf5a1816ca15088aae940d9f61dba",
+    "deploy_oracle_adapter": "aff73bf9e163f8bc26aeeaf920a9bd0cbd0b8dec284e715afddb29f5b2d2eb51",
+    "deploy_exchange": "53d08fb77a2c420cbb955740ade315c922a28339c9b475d9dca5ed0c223ac126",
+    "adapter_market_XLM": "10da8aa22e28c958e750522e84f5303c4d69dda2825433dcf5dc790b047607e6",
+    "exchange_market_XLM": "872d21a462c320fa17ad671bcb5395511023d888497f94342fb505c225853ecc",
+    "adapter_market_EUR": "3c628c97b7b56b087b1ab46c5acad076684c99eb98832c8c7cb44de14547d1ae",
+    "exchange_market_EUR": "b926cb4becb2a4d4c0bea96c2fe659312b322ad1d431540f8292bc2e7eaef6e7",
+    "adapter_market_XAU": "285470a1e5bcc34bd3ef2dce2b515919a710531dd629215ce902382193e7ddf9",
+    "exchange_market_XAU": "9fe7ffd5a8cb3561b16dc1ff8e513353b582d4c8ca75c1b5e86dbfba7e4b0a07",
+    "adapter_market_MXN": "bd78fcadbcb1ca8ab44feced9c8145b28d95d8b66f33a14f01da6034420d3469",
+    "exchange_market_MXN": "bb0bd7c07b1b5205b5d9340c92cb5c12d556483ff78823cf0118f943f358e03f",
+    "adapter_market_ARS": "ec4410a99fd2d76a2398ff504dcc3815be47114aaa3044a70dccee70e5e30dbe",
+    "exchange_market_ARS": "41edf745489a8453f85e342f10e8392c61b713437b7353bc4e08f34607c3621b"
+  },
+  "e2e": {
+    "ran_at": "2026-12-22T11:56:20Z",
+    "eur_position": 2,
+    "xau_position_liquidated": 4,
+    "vault_after": {
+      "assets": "5000849565378",
+      "nav": "5000849565378",
+      "reserved": "0",
+      "total_shares": "5000000000000000000",
+      "trader_pnl": "0"
+    },
+    "txs": {
+      "seed_prices": "09bb7cead0b86622944bee3f61cb4823f0f88dc13aa991c9cf6b4d225aae2645",
+      "lp_deposit": "f20a24798701cc65608206632665548023b2ecd87140e933006d0603dcec0523",
+      "request_open_eur": "087ff8fc1696b2d0e76ed413c152e8b21cf9be3a9a7be299122f2c90cee992e2",
+      "round_fill_eur": "76f4689acf233286653e7944180d36084e9c733485cc7dd5311617598ff05aa4",
+      "execute_open_eur": "92e9788d667eec4ae2cdd1b6334d80076a6f32d6e062243eaf8bef6c08f3a475",
+      "request_close_eur": "e6cc4b452566149ea2b567b8cf781c40983520f93e2a6372f56cec68fffd0cda",
+      "round_close_eur": "a03fff5e1f9d754a084fc94ab7cdf5b8208e8b8a11d7fd93f220a162b979bc45",
+      "execute_close_eur": "52f00087119aa8bceac28aadafc9c56bdf18a07cf3ec74ba5cd7a412e10edd1c",
+      "request_open_xau": "b0434dd4d37fd33676982be445f23ca2d2b93d4109462c19a36b3fdb43306ddb",
+      "round_fill_xau": "a91aa3542203ba94e0eba51f9c3a41a14d4a751281a5567c1d81ada391c89b4b",
+      "execute_open_xau": "648ba91ee9b3051a5f3051fa67518f48cddbae8c20e8c3c3d43126a8cc935366",
+      "round_crash_xau": "c5026381657404b6f03a30ad72331cc9746cd6a2fec9f19d23dcf237aa866b34",
+      "liquidate_xau": "54c108d76fc73e5a58ddf13bb2294fe46a83af5dd9c4cf26fb9f26ce0848634a"
+    }
+  }
+}
