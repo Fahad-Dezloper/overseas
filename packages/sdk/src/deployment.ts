@@ -11,6 +11,10 @@ export interface Deployment {
   usdcAsset: string;
   accounts: Record<string, string>;
   markets: string[];
+  /** Scripted testnet market-activity accounts (bot traders and the bot LP). */
+  bots: { identity: string; label: string; address: string }[];
+  /** Account the API's testnet faucet pays test USDC from. */
+  faucet: string;
 }
 
 export const TESTNET: Deployment = {
@@ -26,4 +30,6 @@ export const TESTNET: Deployment = {
   usdcAsset: testnet.usdc_asset,
   accounts: testnet.accounts,
   markets: testnet.markets,
+  bots: testnet.bots,
+  faucet: testnet.faucet,
 };

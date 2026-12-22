@@ -70,5 +70,101 @@
       "round_crash_xau": "c5026381657404b6f03a30ad72331cc9746cd6a2fec9f19d23dcf237aa866b34",
       "liquidate_xau": "54c108d76fc73e5a58ddf13bb2294fe46a83af5dd9c4cf26fb9f26ce0848634a"
     }
-  }
+  },
+  "arb_demo": {
+    "ran_at": "2026-12-22T13:10:03.369Z",
+    "note": "Testnet-only demo books: EURC/GOLD/CETES issued by orbitfx-demo-issuer; XLM/EURC deliberately mispriced by 3%.",
+    "issuer": "GCLKNS75BHZ7RH5XCSKMFFTPT4X2RRDU3MDCY7UEB5PPLLXCDTYXYBIF",
+    "market_maker": "GAFXLXXGWHS5CAT656S2T5KNTHV2DMXXFFKF2ZG5IDZRHZQWML5G3OU3",
+    "arbitrageur": "GDMGXMAK6ZABUBTPNHZC4SLU5UUBHGVGYNJ7ZWTCQQZQLYBJRLXSU4BD",
+    "result": {
+      "loop": {
+        "size": 300,
+        "route": [
+          "EURC",
+          "XLM"
+        ],
+        "quotedProfit": 8.660322525004714,
+        "realisedProfit": 8.660323600000083
+      },
+      "oversized": {
+        "transaction": "tx_failed",
+        "operations": [
+          "op_too_few_offers"
+        ]
+      },
+      "deliver_EURC": {
+        "usdc": 50,
+        "received": 46.6776919,
+        "quoted": 46.6776919,
+        "route": [
+          "USDC",
+          "EURC"
+        ]
+      },
+      "deliver_GOLD": {
+        "usdc": 50,
+        "received": 0.0139671,
+        "quoted": 0.0139671,
+        "route": [
+          "USDC",
+          "GOLD"
+        ]
+      },
+      "deliver_CETES": {
+        "usdc": 50,
+        "received": 997.4525062,
+        "quoted": 997.4525062,
+        "route": [
+          "USDC",
+          "CETES"
+        ]
+      }
+    },
+    "txs": {
+      "mm_trustlines": "63ba7a6a5d4bed6674520658d6cf53f50975928aebd2391795fe8eacad0c14a9",
+      "issue_demo_assets": "d2e49793e3538d6190cdec104ed120a558b52761015f7a2340af627bc9783921",
+      "fund_mm_usdc": "907c85a85714f2fe70cc3dd574750e7fcdcb6bc5bb3159fba035505d6f0a730a",
+      "demo_offers": "6f514fa8e0967ef21064ec966cae31826322b3bf17b8c3f8a7a06df9159f6b85",
+      "arb_trustline": "919bb717d8c6aeff93cdc9c841662c2a3f25b61590a719197dcb5c9f4e416351",
+      "fund_arb_usdc": "24479be5faab7a807ae07ac6357b252ec0978fab597a23c4ea87b58fe24fad29",
+      "arb_loop": "bd5768d36d166e824a18d7800cc555d7acf2ba3e7d179bffbbd150110b179c0b",
+      "deliver_EURC": "4e0d22e0f434a8a60a3b55c373494ab62bf0e0905d3ad133b2fdedfed858c210",
+      "deliver_GOLD": "8756ec0a917baf887d802fb18c8af0e217ca1d46943f2d59c6b27c11440c691b",
+      "deliver_CETES": "5b9b72472de4a91e36d6b7baf93621a60a3d918231b639b10617e1496166baf4"
+    }
+  },
+  "bots": [
+    {
+      "identity": "orbitfx-bot-1",
+      "label": "bot-1 momentum",
+      "address": "GCQ5UQ5PFF5OFSZI47RH2OFKIUULZ3O4CTEDWCXLRZMC33EP34EQTGTU"
+    },
+    {
+      "identity": "orbitfx-bot-2",
+      "label": "bot-2 contrarian",
+      "address": "GDRYV7IF4RFDS4TQEUZMMDQFEGVDPJO5S5I6X5M3FHCU7DMJYJVA67GZ"
+    },
+    {
+      "identity": "orbitfx-bot-3",
+      "label": "bot-3 random swing",
+      "address": "GAG3IXDDIXX3OXAUUEKBN52Y54SWU2HFXCZW4WJ63TY6HGMEHSWPBAB7"
+    },
+    {
+      "identity": "orbitfx-bot-4",
+      "label": "bot-4 high leverage",
+      "address": "GCZAIVBRI3HBT6U3QUPNG3623GUOJK66VUGJLNKEHSIDEPQRWQCNSV4L"
+    },
+    {
+      "identity": "orbitfx-lp",
+      "label": "bot LP",
+      "address": "GBD7KPBRILEKJT34AVV57OKP3ZPU2ACTB6WY2LCIY2CNMEGQBJFU2UDQ"
+    }
+  ],
+  "keeper_channels": [
+    "GAGA26NQSQ5T3PGEYO3GSZGIOD7UQIYOPSQSHJME5EDSVI5T34LRG4QN",
+    "GBHIOFZDTX4JTFFWWVAYBIEIYSV3ZZ7Y4VZSTC33AXPXLMPCTDANJW75",
+    "GD2IO7OOLW3P3DYK3DGFWK7SGGO2TNWLON5MTMM57AQX34QEYRFPRL3C"
+  ],
+  "faucet": "GD5OJX5R3S7GIROE3YQVAQRYJ6VLTLVP74MTUJ3NN7COAWCFYAD27VS3"
 }
