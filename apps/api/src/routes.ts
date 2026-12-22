@@ -9,6 +9,7 @@ import { config } from "./config.js";
 import type { Db } from "./db.js";
 import type { Indexer } from "./indexer.js";
 import { toJson } from "./json.js";
+import { BadRequest, type SwapService } from "./swap/index.js";
 import { aprEstimate, livePosition, markets, sharePrice, vault } from "./live.js";
 
 const MARKET_IDS = new Set(MARKETS.map((m) => m.id));
@@ -20,10 +21,10 @@ export const VENUE = "orbitfx-soroban";
 const tag = <T extends object>(rows: T[]) => rows.map((r) => ({ venue: VENUE, ...r }));
 const limitOf = (v: string | undefined, def: number, max: number) => Math.min(Math.max(Number(v) || def, 1), max);
 
-export function routes(db: Db, indexer: Indexer, arb: ArbScanner, faucet: Faucet): Hono {
+export function routes(db: Db, indexer: Indexer, arb: ArbScanner, faucet: Faucet, swap: SwapService): Hono {
   const app = new Hono();
   app.use("*", cors());
-  app.onError((err, c) => c.json({ error: err.message }, 502));
+  app.onError((err, c) => c.json({ error: err.message }, err instanceof BadRequest ? 400 : 502));
 
   app.get("/health", (c) => {
     const now = Math.floor(Date.now() / 1000);
@@ -52,6 +53,9 @@ export function routes(db: Db, indexer: Indexer, arb: ArbScanner, faucet: Faucet
     const res = await faucet.send(body.address, ip);
     return c.json(res.body, res.status as 200);
   });
+
+  /** Live mainnet prices for Stellar USDC <-> instrument, best first. Quote-only. */
+  app.get("/swap/quote", async (c) => c.json(await swap.quote((c.req.query("instrument") ?? "").toUpperCase(), c.req.query("side") ?? "buy", c.req.query("amount") ?? "")));
 
   app.get("/arb", (c) => c.json(arbJson(arb.snapshot)));
 

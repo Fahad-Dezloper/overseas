@@ -9,6 +9,7 @@ import { openDb } from "./db.js";
 import { Indexer } from "./indexer.js";
 import { toJson } from "./json.js";
 import { routes } from "./routes.js";
+import { createSwapService } from "./swap/index.js";
 
 const db = openDb(config.dbPath);
 const clients = new Set<WSContext>();
@@ -26,7 +27,7 @@ const indexer = new Indexer(db, {
 
 const arb = new ArbScanner(config.arbScanMs);
 const faucet = Faucet.fromKeystore(config.faucet.identity, config.faucet.amount, config.faucet.cooldownMs);
-const app = routes(db, indexer, arb, faucet);
+const app = routes(db, indexer, arb, faucet, createSwapService());
 const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
 app.get(
   "/ws",
