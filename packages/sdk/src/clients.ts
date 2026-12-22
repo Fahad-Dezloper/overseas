@@ -1,5 +1,5 @@
 /** Factories for the generated, typed contract clients. */
-import type { contract } from "@stellar/stellar-sdk";
+import { contract } from "@stellar/stellar-sdk";
 import { Client as ExchangeClient } from "./generated/exchange/index.js";
 import { Client as AdapterClient } from "./generated/oracle_adapter/index.js";
 import { Client as OracleClient } from "./generated/test_oracle/index.js";
@@ -26,4 +26,13 @@ export function adapterClient(net: Network, contractId: string, signing?: Signin
 /** Any SEP-40 oracle with Reflector's interface: our test oracle or Reflector itself (read-only). */
 export function oracleClient(net: Network, contractId: string, signing?: Signing): OracleClient {
   return new OracleClient(options(net, contractId, signing));
+}
+
+interface TokenMethods {
+  balance(args: { id: string }): Promise<contract.AssembledTransaction<bigint>>;
+}
+
+/** SEP-41 token client (the SDK detects a Stellar Asset Contract and uses its built-in spec). */
+export async function tokenClient(net: Network, contractId: string): Promise<contract.Client & TokenMethods> {
+  return contract.Client.from<TokenMethods>(options(net, contractId));
 }

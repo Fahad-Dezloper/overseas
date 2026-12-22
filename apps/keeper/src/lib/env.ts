@@ -1,6 +1,6 @@
 /** Runtime configuration: testnet deployment defaults, overridable through environment variables. */
-import { NETWORKS, TESTNET } from "@orbitfx/sdk";
-import { rpc } from "@stellar/stellar-sdk";
+import { NETWORKS, padIdFootprint, TESTNET } from "@orbitfx/sdk";
+import { rpc, type Transaction } from "@stellar/stellar-sdk";
 
 const env = (name: string, fallback: string) => process.env[name] || fallback;
 
@@ -30,3 +30,6 @@ export const config = {
 };
 
 export const testnetServer = () => new rpc.Server(config.testnet.rpcUrl);
+
+/** Send option for calls that create an order or position (see `padIdFootprint`). */
+export const padIds = { adjust: (tx: Transaction) => padIdFootprint(tx, config.contracts.exchange) };

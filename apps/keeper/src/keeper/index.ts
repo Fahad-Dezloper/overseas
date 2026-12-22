@@ -1,3 +1,6 @@
-// Phase 2.2: keeper loop. Executes pending orders at the first oracle price newer than the order,
-// liquidates unhealthy positions, triggers TP/SL. Submits via fee-bump so users pay no XLM.
-export {};
+/** `pnpm keeper`: run only the keeper (orders, closes, liquidations, TP/SL). */
+import { logger } from "../lib/log.js";
+import { startKeeper } from "./run.js";
+
+const keeper = await startKeeper(logger("keeper"));
+for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => (keeper.stop(), process.exit(0)));

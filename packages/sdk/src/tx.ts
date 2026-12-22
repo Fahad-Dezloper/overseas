@@ -3,7 +3,7 @@
  * and wait for the result. One `TxSender` per account serialises its transactions so sequence
  * numbers never collide; transient failures (bad sequence, try-again-later, timeouts) are retried.
  */
-import { contract, FeeBumpTransaction, Keypair, rpc, Transaction, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { contract, FeeBumpTransaction, Keypair, rpc, scValToNative, Transaction, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { ContractCallError, contractErrorCode, exchangeCodeByName } from "./errors.js";
 
 type Assembled<T> = contract.AssembledTransaction<T>;
@@ -40,12 +40,21 @@ export function unwrap<T>(method: string, v: T): Unwrapped<T> {
 }
 
 /** Read-only call: simulate and return the decoded value. Throws `ContractCallError` on contract errors. */
-export async function view<T>(method: string, call: () => Promise<Assembled<T>>): Promise<Unwrapped<T>> {
-  try {
-    return simulated(method, await call());
-  } catch (e) {
-    throw asContractError(method, e);
+export async function view<T>(method: string, call: () => Promise<Assembled<T>>, attempts = 4): Promise<Unwrapped<T>> {
+  for (let i = 1; ; i++) {
+    try {
+      return simulated(method, await call());
+    } catch (e) {
+      const err = asContractError(method, e);
+      if (err instanceof ContractCallError || i >= attempts || !isTransient(err)) throw err;
+      await sleep(500 * 2 ** (i - 1) + Math.random() * 500);
+    }
   }
+}
+
+function isTransient(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
+  return TRANSIENT.test(text);
 }
 
 /**
@@ -68,17 +77,27 @@ export function asContractError(method: string, e: unknown): unknown {
   return code === undefined ? e : new ContractCallError(code, method);
 }
 
+export interface SendOptions {
+  /** Rewrite the simulated transaction before signing (e.g. `padIdFootprint`). */
+  adjust?: (tx: Transaction) => Transaction;
+}
+
 export interface TxSenderOptions {
   server: rpc.Server;
   passphrase: string;
   keypair: Keypair;
   /** Pays the fee through a fee-bump transaction, so `keypair` needs no XLM for fees. */
   sponsor?: Keypair;
-  /** Attempts for transient failures (default 4). */
+  /** Attempts for transient failures (default 6). */
   attempts?: number;
 }
 
-const TRANSIENT = /txBadSeq|TRY_AGAIN_LATER|timeout|ETIMEDOUT|ECONNRESET|socket hang up|503|502|429|DUPLICATE|NotFound.*account/i;
+/**
+ * Retried by rebuilding: sequence races, RPC hiccups, and footprint or budget misses. Those happen
+ * when another transaction changes state between simulation and inclusion (e.g. two traders'
+ * `request_open` racing for the same new order id); re-simulating fixes it.
+ */
+const TRANSIENT = /outside of the footprint|exceeds amount specified|preflight queue full|-32004|txBadSeq|TRY_AGAIN_LATER|timeout|ETIMEDOUT|ECONNRESET|socket hang up|503|502|429|DUPLICATE|NotFound.*account/i;
 
 export class TxSender {
   readonly publicKey: string;
@@ -99,33 +118,44 @@ export class TxSender {
    * Build (via `build`, which must simulate), sign and submit. Calls are queued per sender.
    * Contract errors throw `ContractCallError` immediately; transient errors rebuild and retry.
    */
-  send<T>(method: string, build: () => Promise<Assembled<T>>): Promise<SentResult<T>> {
-    const run = this.queue.then(() => this.sendWithRetry(method, build));
+  send<T>(method: string, build: () => Promise<Assembled<T>>, opts: SendOptions = {}): Promise<SentResult<T>> {
+    const run = this.queue.then(() => this.sendWithRetry(method, build, opts));
     this.queue = run.catch(() => undefined);
     return run;
   }
 
-  private async sendWithRetry<T>(method: string, build: () => Promise<Assembled<T>>): Promise<SentResult<T>> {
-    const attempts = this.opts.attempts ?? 4;
+  private async sendWithRetry<T>(method: string, build: () => Promise<Assembled<T>>, opts: SendOptions): Promise<SentResult<T>> {
+    const attempts = this.opts.attempts ?? 6;
     for (let i = 1; ; i++) {
       try {
-        return await this.sendOnce(method, build);
+        return await this.sendOnce(method, build, opts);
       } catch (e) {
         const err = asContractError(method, e);
-        const transient = !(err instanceof ContractCallError) && TRANSIENT.test(String((err as Error)?.message ?? err));
-        if (!transient || i >= attempts) throw err;
-        await sleep(1000 * 2 ** (i - 1));
+        if (err instanceof ContractCallError || !isTransient(err) || i >= attempts) throw err;
+        await sleep(1000 * 2 ** (i - 1) + Math.random() * 1000);
       }
     }
   }
 
-  private async sendOnce<T>(method: string, build: () => Promise<Assembled<T>>): Promise<SentResult<T>> {
+  private async signAssembled<T>(method: string, tx: Assembled<T>): Promise<Transaction> {
+    await tx.sign({ signTransaction: this.signer.signTransaction });
+    if (!tx.signed) throw new Error(`${method}: transaction was not signed`);
+    return tx.signed;
+  }
+
+  /** `AssembledTransaction.sign` rebuilds from the simulation, which would undo `adjust`, so sign directly. */
+  private signAdjusted<T>(method: string, tx: Assembled<T>, adjust: (tx: Transaction) => Transaction): Transaction {
+    if (!tx.built) throw new Error(`${method}: transaction was not built`);
+    const adjusted = adjust(tx.built);
+    adjusted.sign(this.opts.keypair);
+    return adjusted;
+  }
+
+  private async sendOnce<T>(method: string, build: () => Promise<Assembled<T>>, opts: SendOptions): Promise<SentResult<T>> {
     const tx = await build();
     // Surfaces simulation errors before anything is signed.
     simulated(method, tx);
-    await tx.sign({ signTransaction: this.signer.signTransaction });
-    const inner = tx.signed;
-    if (!inner) throw new Error(`${method}: transaction was not signed`);
+    const inner = opts.adjust ? this.signAdjusted(method, tx, opts.adjust) : await this.signAssembled(method, tx);
     const envelope = this.opts.sponsor ? this.feeBump(inner, this.opts.sponsor) : inner;
     const sent = await this.opts.server.sendTransaction(envelope);
     if (sent.status === "ERROR") {
@@ -135,8 +165,13 @@ export class TxSender {
     if (sent.status === "TRY_AGAIN_LATER") throw new Error(`${method}: TRY_AGAIN_LATER`);
     const final = await this.opts.server.pollTransaction(sent.hash, { attempts: 30, sleepStrategy: () => 1000 });
     if (final.status !== rpc.Api.GetTransactionStatus.SUCCESS) {
-      const why = final.status === rpc.Api.GetTransactionStatus.FAILED ? final.resultXdr.result.type : final.status;
-      throw new Error(`${method}: transaction ${sent.hash} failed: ${why}`);
+      if (final.status === rpc.Api.GetTransactionStatus.FAILED) {
+        const detail = failureDetail(final);
+        const code = contractErrorCode(detail);
+        if (code !== undefined) throw new ContractCallError(code, method, `tx ${sent.hash}`);
+        throw new Error(`${method}: transaction ${sent.hash} failed: ${final.resultXdr.result.type}${detail ? `: ${detail}` : ""}`);
+      }
+      throw new Error(`${method}: transaction ${sent.hash} ${final.status}`);
     }
     const ret = final.returnValue ?? xdr.ScVal.scvVoid();
     const value = unwrap(method, tx.options.parseResultXdr(ret) as T);
@@ -148,6 +183,27 @@ export class TxSender {
     bump.sign(sponsor);
     return bump;
   }
+}
+
+/** Error and log messages from a failed transaction's diagnostic events. */
+function failureDetail(res: rpc.Api.GetFailedTransactionResponse): string {
+  const messages: string[] = [];
+  for (const e of res.diagnosticEventsXdr ?? []) {
+    const body = e.event.body.value;
+    const topic = body.topics[0];
+    if (!topic || topic.type !== "scvSymbol" || !["error", "host_fn_failed"].includes(String(topic.sym))) continue;
+    try {
+      const parts = [...body.topics.slice(1), body.data].map((v) => scValToNative(v) as unknown);
+      messages.push(JSON.stringify(parts, (_k, v) => (typeof v === "bigint" ? v.toString() : isContractError(v) ? `Error(Contract, #${v.code})` : v)));
+    } catch {
+      // undecodable diagnostic: skip
+    }
+  }
+  return messages.join("; ").slice(0, 800);
+}
+
+function isContractError(v: unknown): v is { type: "contract"; code: number } {
+  return typeof v === "object" && v !== null && (v as { type?: unknown }).type === "contract" && typeof (v as { code?: unknown }).code === "number";
 }
 
 export function sleep(ms: number): Promise<void> {
