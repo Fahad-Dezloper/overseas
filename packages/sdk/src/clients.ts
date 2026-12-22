@@ -3,6 +3,7 @@ import { contract } from "@stellar/stellar-sdk";
 import { Client as ExchangeClient } from "./generated/exchange/index.js";
 import { Client as AdapterClient } from "./generated/oracle_adapter/index.js";
 import { Client as OracleClient } from "./generated/test_oracle/index.js";
+import { Client as RouterClient } from "./generated/swap_router/index.js";
 
 export interface Network {
   rpcUrl: string;
@@ -26,6 +27,10 @@ export function adapterClient(net: Network, contractId: string, signing?: Signin
 /** Any SEP-40 oracle with Reflector's interface: our test oracle or Reflector itself (read-only). */
 export function oracleClient(net: Network, contractId: string, signing?: Signing): OracleClient {
   return new OracleClient(options(net, contractId, signing));
+}
+
+export function routerClient(net: Network, contractId: string, signing?: Signing): RouterClient {
+  return new RouterClient(options(net, contractId, signing));
 }
 
 interface TokenMethods {

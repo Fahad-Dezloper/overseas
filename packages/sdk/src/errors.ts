@@ -21,6 +21,21 @@ export const EXCHANGE_ERRORS: Record<number, string> = Object.fromEntries(
   Object.entries(ExchangeErrorSpec).map(([code, { message }]) => [Number(code), message]),
 );
 
+/** `RouterError` in swap-router/src/lib.rs. Prefixed because some names also exist on the exchange. */
+export const ROUTER_ERRORS: Record<number, string> = {
+  900: "RouterPaused",
+  901: "RouterExpired",
+  902: "RouterBadAmount",
+  903: "RouterBadRoute",
+  904: "RouterTokenNotListed",
+  905: "RouterBadConfig",
+  906: "RouterBelowMinimum",
+  907: "RouterBelowOracle",
+  908: "RouterOracleUnavailable",
+  909: "RouterInputNotSpent",
+  910: "RouterOverflow",
+};
+
 export const ORACLE_ERRORS: Record<number, string> = { 1: "NonPositivePrice", 2: "TimestampNotIncreasing" };
 
 /** Error codes worth naming in callers. */
@@ -34,6 +49,9 @@ export const ErrorCode = {
   OpenInterestCap: 115,
   NotLiquidatable: 120,
   NotTriggered: 121,
+  RouterBelowMinimum: 906,
+  RouterBelowOracle: 907,
+  RouterOracleUnavailable: 908,
 } as const;
 
 /** A contract call that failed in simulation or on-chain with a known contract error code. */
@@ -49,7 +67,7 @@ export class ContractCallError extends Error {
 }
 
 export function errorName(code: number): string {
-  return EXCHANGE_ERRORS[code] ?? ADAPTER_ERRORS[code] ?? `Error${code}`;
+  return EXCHANGE_ERRORS[code] ?? ADAPTER_ERRORS[code] ?? ROUTER_ERRORS[code] ?? `Error${code}`;
 }
 
 const CONTRACT_ERROR = /Error\(Contract, #(\d+)\)/;

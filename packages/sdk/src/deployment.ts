@@ -2,11 +2,22 @@
 import testnet from "../../../deployments/testnet.json" with { type: "json" };
 import { NETWORKS } from "./constants.js";
 
+/** Where a token trades against test USDC. */
+export interface RouterPool {
+  /** Aquarius pool hash, hex. */
+  aquariusPool: string;
+  aquariusFeeBps: number;
+  /** Soroswap pair contract. */
+  soroswapPair: string;
+}
+
 export interface Deployment {
   rpcUrl: string;
   horizonUrl: string;
   passphrase: string;
-  contracts: { usdc: string; testOracle: string; adapter: string; exchange: string };
+  contracts: { usdc: string; testOracle: string; adapter: string; exchange: string; router: string };
+  /** Venues and demo pools behind the swap router. Pools are keyed by token code. */
+  router: { soroswap: string; aquarius: string; tokens: Record<string, string>; pools: Record<string, RouterPool> };
   /** Classic asset behind the test USDC contract, `CODE:ISSUER`. */
   usdcAsset: string;
   accounts: Record<string, string>;
@@ -26,7 +37,9 @@ export const TESTNET: Deployment = {
     testOracle: testnet.contracts.test_oracle,
     adapter: testnet.contracts.oracle_adapter,
     exchange: testnet.contracts.exchange,
+    router: testnet.contracts.swap_router,
   },
+  router: testnet.router,
   usdcAsset: testnet.usdc_asset,
   accounts: testnet.accounts,
   markets: testnet.markets,
