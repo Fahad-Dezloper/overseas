@@ -11,7 +11,7 @@ Trade gold and currencies from a Stellar wallet, at the best price available acr
 | Mode | What the user does | Where it fills | State |
 |---|---|---|---|
 | Swap | Turns Stellar USDC into gold, euros or another asset | Stellar DEX, NEAR Intents, LI.FI | Live quotes, screen and testnet route contract built; live orders off |
-| Pro | Goes long or short with leverage | Hyperliquid (trade.xyz markets) | To build |
+| Pro | Goes long or short with leverage | Hyperliquid (trade.xyz markets) | Live prices and order estimates built; trading not built |
 | Practice | Same Pro screens with test money | OrbitFX contracts on Stellar testnet | Contracts deployed; screens built |
 
 ## Swap
@@ -49,7 +49,19 @@ Fallback design: a normal EVM key created for the user in the browser. Faster to
 
 Rejected: OrbitFX opening hedges from its own account. It needs capital for every open position and makes OrbitFX the counterparty.
 
-Unproven, in the order likely to fail: moving USDC out of HyperCore from a contract, activation of a fresh account, trading trade.xyz markets through this account type, and builder fees on those markets.
+Checked read-only on 23 December:
+
+- Contract accounts already trade these markets through separate trading keys. In a sample of 87 accounts from recent trades, two have contract code, open trade.xyz positions and registered keys: `0xf99ac94e1630a28d4cb8d340efe16303933db63b` and `0x47472cd62c99b8b5ce7e84e733515133e9aec0bd`.
+- A trading key can move collateral only within the same account (`agentSendAsset` requires the destination to equal the source).
+- CCTP from HyperEVM to Stellar is enabled: `remoteTokenMessengers(27)` is set on both mainnet and testnet.
+
+Limits:
+
+- "Return-only" does not mean "safe if the key is stolen". A stolen key cannot withdraw, but it can lose the balance through bad trades.
+- The trading half cannot be tested for free. Circle documents that testnet deposits to HyperCore fail silently for an address with no mainnet state, and a new contract account has none. A full test needs a small mainnet deposit.
+- The rest can be tested on testnet: deposit from Stellar, and an exit that pays only the original Stellar address.
+
+Still unproven: moving USDC out of HyperCore from our own contract, activation of a fresh account, and builder fees on these markets.
 
 ## What can honestly be claimed
 

@@ -6,7 +6,7 @@ Gold and currencies from Stellar USDC, at the best price OrbitFX can find across
 |---|---|---|
 | **Swap** | Compares live mainnet prices from the Stellar DEX, NEAR Intents and LI.FI, and checks each one against the Reflector oracle | Prices are live. Live orders are switched off. Testnet swaps of demo assets go through our router contract |
 | **Practice** | Leveraged EUR, gold, MXN, ARS and XLM trading on our own Soroban contracts | Runs on testnet with test money |
-| **Pro** | Leveraged trading on outside liquidity | Not built |
+| **Pro** | Leveraged gold, silver, FX and metals on Hyperliquid's trade.xyz markets | Live prices, order book and cost estimates; no order can be placed |
 
 Design: [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md). Earlier plan for the practice exchange: [docs/PLAN.md](docs/PLAN.md).
 
@@ -24,6 +24,9 @@ Design: [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md). Earlier plan for the
 - **Failures.** A venue that fails or has no liquidity is listed with the reason; the others still answer.
 - **Different tokens.** One instrument can arrive as different tokens on different chains (EURC on Stellar, EURC on Base, EURe on Gnosis). Every route shows its token and chain.
 - **Limits.** Identical requests share one answer for 30 seconds. Without a key LI.FI allows 75 requests per two hours; set `LIFI_API_KEY` for more.
+
+### Pro
+`/pro` reads Hyperliquid's public API from the browser: price, chart, order book, trades and funding for gold, silver, platinum, copper, EUR, GBP and JPY. The order estimate walks the live book to give the average entry, price impact, venue fee and liquidation price, using the formulas in Hyperliquid's documentation ([`hyperliquid.ts`](packages/sdk/src/pro/hyperliquid.ts)). It assumes a new account with no fee discount and isolated margin. There is no order code: trading, deposits from Stellar and withdrawals are not built.
 
 ### Swap router contract
 [`packages/contracts/swap-router`](packages/contracts/swap-router/src/lib.rs), on testnet at [`CDNAHRLR…HD5RB`](https://stellar.expert/explorer/testnet/contract/CDNAHRLR53K6TBZCSJJOI4VG2ECRHFSBDOPWF4B5XQ4C5SI2WNFHD5RB). It splits an order over Soroswap and Aquarius and reverts the whole swap unless every rule holds:
