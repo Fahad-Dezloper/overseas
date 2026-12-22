@@ -16,7 +16,6 @@ pub fn mul_div(a: i128, b: i128, d: i128, round: Round) -> Result<i128, Error> {
     fx_mul_div(a, b, d, round).ok_or(Error::Overflow)
 }
 
-#[allow(dead_code)] // used from Phase 1.5
 pub fn bps(amount: i128, bps: u32, round: Round) -> Result<i128, Error> {
     mul_div(amount, bps as i128, fx_math::BPS, round)
 }

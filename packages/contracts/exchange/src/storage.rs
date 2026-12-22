@@ -86,6 +86,56 @@ pub struct PendingWithdrawal {
     pub unlock_at: u64,
 }
 
+/// A request to open a position, waiting for the next oracle round.
+#[contracttype]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Order {
+    pub id: u64,
+    pub trader: Address,
+    pub market: Symbol,
+    pub is_long: bool,
+    /// Collateral posted, before the open fee.
+    pub collateral: i128,
+    /// Notional in USDC.
+    pub size: i128,
+    /// Worst fill price accepted: a long fills at or below it, a short at or above it.
+    pub acceptable_price: i128,
+    /// Take-profit and stop-loss prices; 0 means unset.
+    pub tp: i128,
+    pub sl: i128,
+    pub exec_fee: i128,
+    pub created_at: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Position {
+    pub id: u64,
+    pub trader: Address,
+    pub market: Symbol,
+    pub is_long: bool,
+    pub size: i128,
+    /// Collateral after the open fee.
+    pub collateral: i128,
+    pub entry_price: i128,
+    /// size * PRICE_SCALE / entry_price, rounded down; this exact value is added to and removed
+    /// from the market side.
+    pub units: i128,
+    /// Profit cap of this position (collateral * max_profit_bps at open).
+    pub max_profit: i128,
+    pub borrow_index: i128,
+    pub funding_index: i128,
+    pub opened_at: u64,
+    pub tp: i128,
+    pub sl: i128,
+    /// TP/SL only trigger on oracle rounds published after this time (no look-ahead).
+    pub trigger_set_at: u64,
+    /// Pending close request: time requested (0 = none), worst accepted price, escrowed fee.
+    pub close_at: u64,
+    pub close_acceptable: i128,
+    pub close_exec_fee: i128,
+}
+
 #[contracttype]
 #[derive(Clone)]
 pub enum Key {
@@ -97,6 +147,9 @@ pub enum Key {
     Withdrawal(Address),
     Market(Symbol),
     MarketState(Symbol),
+    NextId,
+    Order(u64),
+    Position(u64),
 }
 
 pub fn bump_instance(env: &Env) {
@@ -192,4 +245,35 @@ pub fn market_state(env: &Env, market: &Symbol) -> MarketState {
 
 pub fn set_market_state(env: &Env, market: &Symbol, s: &MarketState) {
     set_persistent(env, &Key::MarketState(market.clone()), s);
+}
+
+/// Shared counter for order and position ids (never reused, starts at 1).
+pub fn next_id(env: &Env) -> u64 {
+    let id: u64 = env.storage().instance().get(&Key::NextId).unwrap_or(1);
+    env.storage().instance().set(&Key::NextId, &(id + 1));
+    id
+}
+
+pub fn order(env: &Env, id: u64) -> Result<Order, Error> {
+    get_persistent(env, &Key::Order(id)).ok_or(Error::OrderNotFound)
+}
+
+pub fn set_order(env: &Env, o: &Order) {
+    set_persistent(env, &Key::Order(o.id), o);
+}
+
+pub fn remove_order(env: &Env, id: u64) {
+    remove_persistent(env, &Key::Order(id));
+}
+
+pub fn position(env: &Env, id: u64) -> Result<Position, Error> {
+    get_persistent(env, &Key::Position(id)).ok_or(Error::PositionNotFound)
+}
+
+pub fn set_position(env: &Env, p: &Position) {
+    set_persistent(env, &Key::Position(p.id), p);
+}
+
+pub fn remove_position(env: &Env, id: u64) {
+    remove_persistent(env, &Key::Position(id));
 }

@@ -3,9 +3,10 @@
 extern crate std;
 
 mod market;
+mod trading;
 mod vault;
 
-use crate::{Exchange, ExchangeClient, MarketConfig};
+use crate::{CloseResult, Exchange, ExchangeClient, MarketConfig, OpenResult};
 use fx_math::sep40::Asset;
 use oracle_adapter::{OracleAdapter, OracleAdapterClient, Source};
 use soroban_sdk::{
@@ -140,6 +141,38 @@ impl T {
         let a = self.user(amount);
         self.ex.deposit(&a, &amount);
         a
+    }
+
+    /// Request a market order with no slippage limit; returns the order id.
+    pub fn request(&self, trader: &Address, market: &Symbol, is_long: bool, collateral: i128, size: i128) -> u64 {
+        let acceptable = if is_long { i128::MAX } else { 1 };
+        self.ex.request_open(trader, market, &is_long, &collateral, &size, &acceptable, &0, &0)
+    }
+
+    /// Request, publish the next round at `price`, execute. Returns the position id.
+    pub fn open(&self, trader: &Address, market: &Symbol, is_long: bool, collateral: i128, size: i128, price: i128) -> u64 {
+        let order = self.request(trader, market, is_long, collateral, size);
+        self.next_round(market, price);
+        match self.ex.execute_open(&self.keeper(), &order) {
+            OpenResult::Opened(id) => id,
+            r => panic!("order not filled: {r:?}"),
+        }
+    }
+
+    /// Request a close, publish the next round at `price`, execute. Returns the payout.
+    pub fn close(&self, position_id: u64, price: i128) -> i128 {
+        let market = self.ex.position(&position_id).market;
+        self.ex.request_close(&position_id, &0);
+        self.next_round(&market, price);
+        match self.ex.execute_close(&self.keeper(), &position_id) {
+            CloseResult::Closed(payout) => payout,
+            r => panic!("close not filled: {r:?}"),
+        }
+    }
+
+    /// A fixed keeper address (it collects execution fees).
+    pub fn keeper(&self) -> Address {
+        self.admin.clone()
     }
 
     /// USDC held by the exchange must equal the sum of its accounting buckets.

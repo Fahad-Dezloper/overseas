@@ -5,6 +5,9 @@
 //! - `vault`: LP deposits, cooldown withdrawals, NAV and share math
 //! - `market`: per-market risk and fee configuration
 //! - `admin`: global parameters, pause, roles
+//! - `orders`: two-step opening (request, execute at the next oracle round, refund, cancel)
+//! - `position`: two-step closing and settlement against the vault
+//! - `fees`: trading fee split
 //! - `storage`: storage layout and accessors
 //! - `math`: checked arithmetic and aggregate PnL
 //! - `oracle`: oracle adapter client
@@ -14,16 +17,21 @@
 mod admin;
 mod errors;
 mod events;
+mod fees;
 mod market;
 mod math;
 mod oracle;
+mod orders;
+mod position;
 mod storage;
 mod vault;
 
 pub use errors::Error;
 pub use market::MarketConfig;
 pub use oracle::Quote;
-pub use storage::{Balances, Config, MarketState, PendingWithdrawal, Side};
+pub use orders::{reason, OpenResult};
+pub use position::{CloseKind, CloseResult};
+pub use storage::{Balances, Config, MarketState, Order, PendingWithdrawal, Position, Side};
 pub use vault::VaultInfo;
 
 use soroban_sdk::{contract, contractimpl, Address, Env, Symbol, Vec};
@@ -104,6 +112,77 @@ impl Exchange {
 
     pub fn config(env: Env) -> Config {
         storage::config(&env)
+    }
+
+    // ---------------------------------------------------------------- trading
+
+    /// Request a new position. Escrows `collateral` plus the execution fee; the order fills at the
+    /// first oracle round after this call. `tp`/`sl` are optional trigger prices (0 = unset).
+    pub fn request_open(
+        env: Env,
+        trader: Address,
+        market: Symbol,
+        is_long: bool,
+        collateral: i128,
+        size: i128,
+        acceptable_price: i128,
+        tp: i128,
+        sl: i128,
+    ) -> Result<u64, Error> {
+        storage::bump_instance(&env);
+        orders::request_open(&env, trader, market, is_long, collateral, size, acceptable_price, tp, sl)
+    }
+
+    /// Fill or refund an order (anyone). The executor receives the execution fee.
+    pub fn execute_open(env: Env, executor: Address, order_id: u64) -> Result<OpenResult, Error> {
+        storage::bump_instance(&env);
+        orders::execute_open(&env, executor, order_id)
+    }
+
+    /// Refund an expired order whose fill round is unavailable (trader only).
+    pub fn cancel_order(env: Env, order_id: u64) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        orders::cancel_order(&env, order_id)
+    }
+
+    /// Request closing a position at the next oracle round. `acceptable_price` 0 = no limit.
+    pub fn request_close(env: Env, position_id: u64, acceptable_price: i128) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        position::request_close(&env, position_id, acceptable_price)
+    }
+
+    /// Fill a close request (anyone). The executor receives the execution fee.
+    pub fn execute_close(env: Env, executor: Address, position_id: u64) -> Result<CloseResult, Error> {
+        storage::bump_instance(&env);
+        position::execute_close(&env, executor, position_id)
+    }
+
+    /// Withdraw an expired close request whose fill round is unavailable (trader only).
+    pub fn cancel_close(env: Env, position_id: u64) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        position::cancel_close(&env, position_id)
+    }
+
+    pub fn order(env: Env, order_id: u64) -> Result<Order, Error> {
+        storage::order(&env, order_id)
+    }
+
+    pub fn position(env: Env, position_id: u64) -> Result<Position, Error> {
+        storage::position(&env, position_id)
+    }
+
+    /// Send accrued protocol fees to the fee recipient (fee recipient signs).
+    pub fn claim_protocol_fees(env: Env) -> Result<i128, Error> {
+        storage::bump_instance(&env);
+        let cfg = storage::config(&env);
+        cfg.fee_recipient.require_auth();
+        let mut b = storage::balances(&env);
+        let amount = b.protocol_fees;
+        b.protocol_fees = 0;
+        storage::set_balances(&env, &b);
+        orders::pay(&env, &cfg.fee_recipient, amount);
+        events::FeesClaimed { recipient: cfg.fee_recipient, amount }.publish(&env);
+        Ok(amount)
     }
 
     // ---------------------------------------------------------------- admin

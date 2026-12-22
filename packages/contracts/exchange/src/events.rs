@@ -53,3 +53,82 @@ pub struct ConfigSet {
     pub withdraw_cooldown: u64,
     pub order_expiry: u64,
 }
+
+#[contractevent(topics = ["order"])]
+pub struct OrderCreated {
+    #[topic]
+    pub trader: Address,
+    #[topic]
+    pub market: soroban_sdk::Symbol,
+    pub order_id: u64,
+    pub is_long: bool,
+    pub collateral: i128,
+    pub size: i128,
+    pub acceptable_price: i128,
+    pub created_at: u64,
+}
+
+#[contractevent(topics = ["order_cancel"])]
+pub struct OrderCancelled {
+    #[topic]
+    pub trader: Address,
+    pub order_id: u64,
+    /// See `crate::orders::reason`.
+    pub reason: u32,
+}
+
+#[contractevent(topics = ["open"])]
+pub struct PositionOpened {
+    #[topic]
+    pub trader: Address,
+    #[topic]
+    pub market: soroban_sdk::Symbol,
+    pub position_id: u64,
+    pub order_id: u64,
+    pub is_long: bool,
+    pub size: i128,
+    pub collateral: i128,
+    pub entry_price: i128,
+    pub open_fee: i128,
+    pub oracle_ts: u64,
+}
+
+#[contractevent(topics = ["close_req"])]
+pub struct CloseRequested {
+    #[topic]
+    pub trader: Address,
+    pub position_id: u64,
+    pub acceptable_price: i128,
+    pub requested_at: u64,
+}
+
+#[contractevent(topics = ["close_cancel"])]
+pub struct CloseCancelled {
+    #[topic]
+    pub trader: Address,
+    pub position_id: u64,
+    pub reason: u32,
+}
+
+#[contractevent(topics = ["close"])]
+pub struct PositionClosed {
+    #[topic]
+    pub trader: Address,
+    #[topic]
+    pub market: soroban_sdk::Symbol,
+    pub position_id: u64,
+    /// See `crate::position::CloseKind`.
+    pub kind: u32,
+    pub exit_price: i128,
+    pub pnl: i128,
+    pub fees: i128,
+    pub payout: i128,
+    pub oracle_ts: u64,
+}
+
+#[contractevent(topics = ["fees_claimed"])]
+pub struct FeesClaimed {
+    #[topic]
+    pub recipient: Address,
+    pub amount: i128,
+}
