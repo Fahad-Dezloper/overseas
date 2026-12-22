@@ -1453,3 +1453,30 @@ table.grid.compact td {
   height: 100%;
   border-radius: 2px;
 }
+
+/* ------------------------------------------------------------------ vault */
+
+.skew {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  height: 8px;
+}
+
+.skew-l,
+.skew-r {
+  display: flex;
+  background: var(--raised);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.skew-l {
+  justify-content: flex-end;
+}
+
+.skew-l > span,
+.skew-r > span {
+  display: block;
+  height: 100%;
+}
