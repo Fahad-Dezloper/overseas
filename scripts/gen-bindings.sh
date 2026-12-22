@@ -11,7 +11,7 @@ GEN="$ROOT/packages/sdk/node_modules/.bin/stellar-js"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-for c in exchange oracle_adapter test_oracle; do
+for c in exchange oracle_adapter test_oracle swap_router; do
   "$GEN" generate --wasm "$WASM/$c.wasm" --output-dir "$TMP/$c" --contract-name "$c" --overwrite >/dev/null
   rm -rf "${OUT:?}/$c"
   mkdir -p "$OUT/$c"
