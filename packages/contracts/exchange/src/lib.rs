@@ -3,25 +3,30 @@
 //!
 //! Module map:
 //! - `vault`: LP deposits, cooldown withdrawals, NAV and share math
+//! - `market`: per-market risk and fee configuration
+//! - `admin`: global parameters, pause, roles
 //! - `storage`: storage layout and accessors
 //! - `math`: checked arithmetic and aggregate PnL
 //! - `oracle`: oracle adapter client
 //! - `events`, `errors`
 #![no_std]
 
+mod admin;
 mod errors;
 mod events;
+mod market;
 mod math;
 mod oracle;
 mod storage;
 mod vault;
 
 pub use errors::Error;
+pub use market::MarketConfig;
 pub use oracle::Quote;
 pub use storage::{Balances, Config, MarketState, PendingWithdrawal, Side};
 pub use vault::VaultInfo;
 
-use soroban_sdk::{contract, contractimpl, Address, Env};
+use soroban_sdk::{contract, contractimpl, Address, Env, Symbol, Vec};
 
 pub const DEFAULT_WITHDRAW_COOLDOWN: u64 = 3_600;
 pub const DEFAULT_ORDER_EXPIRY: u64 = 900;
@@ -85,8 +90,8 @@ impl Exchange {
     }
 
     /// Queued withdrawal of `owner`: empty or exactly one entry.
-    pub fn pending_withdrawal(env: Env, owner: Address) -> soroban_sdk::Vec<PendingWithdrawal> {
-        let mut v = soroban_sdk::Vec::new(&env);
+    pub fn pending_withdrawal(env: Env, owner: Address) -> Vec<PendingWithdrawal> {
+        let mut v = Vec::new(&env);
         if let Some(w) = storage::withdrawal(&env, &owner) {
             v.push_back(w);
         }
@@ -99,6 +104,57 @@ impl Exchange {
 
     pub fn config(env: Env) -> Config {
         storage::config(&env)
+    }
+
+    // ---------------------------------------------------------------- admin
+
+    /// Add or update a market (admin). The market must exist in the oracle adapter.
+    pub fn set_market(env: Env, market: Symbol, cfg: MarketConfig) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        admin::require_admin(&env);
+        let enabled = cfg.enabled;
+        market::set(&env, market.clone(), cfg)?;
+        events::MarketSet { market, enabled }.publish(&env);
+        Ok(())
+    }
+
+    /// Global parameters (admin).
+    pub fn set_params(env: Env, protocol_fee_bps: u32, exec_fee: i128, withdraw_cooldown: u64, order_expiry: u64) -> Result<(), Error> {
+        storage::bump_instance(&env);
+        admin::set_params(&env, protocol_fee_bps, exec_fee, withdraw_cooldown, order_expiry)
+    }
+
+    /// Pause new risk: deposits and new positions. Closing, liquidations and withdrawals continue.
+    pub fn set_paused(env: Env, paused: bool) {
+        storage::bump_instance(&env);
+        admin::set_paused(&env, paused)
+    }
+
+    /// Hand over the admin role; both the current and the new admin must sign.
+    pub fn set_admin(env: Env, new_admin: Address) {
+        storage::bump_instance(&env);
+        admin::set_admin(&env, new_admin)
+    }
+
+    pub fn set_fee_recipient(env: Env, recipient: Address) {
+        storage::bump_instance(&env);
+        admin::set_fee_recipient(&env, recipient)
+    }
+
+    pub fn is_paused(env: Env) -> bool {
+        storage::paused(&env)
+    }
+
+    pub fn market(env: Env, market: Symbol) -> Result<MarketConfig, Error> {
+        market::get(&env, &market)
+    }
+
+    pub fn markets(env: Env) -> Vec<Symbol> {
+        storage::markets(&env)
+    }
+
+    pub fn market_state(env: Env, market: Symbol) -> MarketState {
+        storage::market_state(&env, &market)
     }
 }
 

@@ -3,7 +3,8 @@
 //! Conventions (used everywhere, never mixed):
 //! - Prices: i128 with `PRICE_DECIMALS` (14) decimals, asset priced in USD.
 //! - Token amounts (USDC): i128 in the token's 7 decimals ("stroops").
-//! - Rates and fees: basis points (1 bp = 0.01%) or `RATE_SCALE` (1e9) for per-second rates.
+//! - Rates and fees: basis points (1 bp = 0.01%) or `RATE_SCALE` (1e18) for per-second rates
+//!   (1e18 keeps a 1% APR rate exact to ~9 significant digits).
 //!
 //! All helpers return `None` on overflow or division by zero; callers turn that into a contract error.
 #![no_std]
@@ -11,7 +12,7 @@
 pub const PRICE_DECIMALS: u32 = 14;
 pub const PRICE_SCALE: i128 = 100_000_000_000_000; // 1e14
 pub const BPS: i128 = 10_000;
-pub const RATE_SCALE: i128 = 1_000_000_000; // 1e9
+pub const RATE_SCALE: i128 = 1_000_000_000_000_000_000; // 1e18
 
 /// Rounding direction. Always round against the trader and in favour of the vault.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

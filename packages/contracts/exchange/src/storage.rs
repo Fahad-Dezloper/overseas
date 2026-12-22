@@ -95,6 +95,7 @@ pub enum Key {
     Markets,
     Shares(Address),
     Withdrawal(Address),
+    Market(Symbol),
     MarketState(Symbol),
 }
 
@@ -141,7 +142,6 @@ pub fn paused(env: &Env) -> bool {
     env.storage().instance().get(&Key::Paused).unwrap_or(false)
 }
 
-#[allow(dead_code)] // used from Phase 1.4
 pub fn set_paused(env: &Env, paused: bool) {
     env.storage().instance().set(&Key::Paused, &paused);
 }
@@ -157,7 +157,6 @@ pub fn markets(env: &Env) -> Vec<Symbol> {
     env.storage().instance().get(&Key::Markets).unwrap_or(Vec::new(env))
 }
 
-#[allow(dead_code)] // used from Phase 1.4
 pub fn set_markets(env: &Env, list: &Vec<Symbol>) {
     env.storage().instance().set(&Key::Markets, list);
 }
@@ -191,7 +190,6 @@ pub fn market_state(env: &Env, market: &Symbol) -> MarketState {
     get_persistent(env, &Key::MarketState(market.clone())).unwrap_or_default()
 }
 
-#[allow(dead_code)] // used from Phase 1.4
 pub fn set_market_state(env: &Env, market: &Symbol, s: &MarketState) {
     set_persistent(env, &Key::MarketState(market.clone()), s);
 }

@@ -31,3 +31,25 @@ pub struct Withdraw {
     pub amount: i128,
     pub shares: i128,
 }
+
+#[contractevent(topics = ["market_set"])]
+pub struct MarketSet {
+    #[topic]
+    pub market: soroban_sdk::Symbol,
+    pub enabled: bool,
+}
+
+#[contractevent(topics = ["paused"])]
+pub struct PausedSet {
+    pub paused: bool,
+}
+
+#[contractevent(topics = ["config"])]
+pub struct ConfigSet {
+    pub admin: Address,
+    pub fee_recipient: Address,
+    pub protocol_fee_bps: u32,
+    pub exec_fee: i128,
+    pub withdraw_cooldown: u64,
+    pub order_expiry: u64,
+}

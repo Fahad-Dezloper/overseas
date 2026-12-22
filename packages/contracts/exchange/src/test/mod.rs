@@ -2,9 +2,10 @@
 #![allow(dead_code)] // shared harness; not every helper is used by every phase
 extern crate std;
 
+mod market;
 mod vault;
 
-use crate::{Exchange, ExchangeClient};
+use crate::{Exchange, ExchangeClient, MarketConfig};
 use fx_math::sep40::Asset;
 use oracle_adapter::{OracleAdapter, OracleAdapterClient, Source};
 use soroban_sdk::{
@@ -43,6 +44,25 @@ pub fn xlm() -> Symbol {
     symbol_short!("XLM")
 }
 
+/// A sane market: 0.05% open/close fee, 0.5% maintenance, 0.25% liquidation fee, 1M OI caps,
+/// no borrow or funding (tests that need them set them), 900% max profit.
+pub fn market_cfg(max_leverage: u32) -> MarketConfig {
+    MarketConfig {
+        max_leverage,
+        min_collateral: 10 * USDC,
+        open_fee_bps: 5,
+        close_fee_bps: 5,
+        maintenance_margin_bps: 50,
+        liquidation_fee_bps: 25,
+        max_oi_long: 1_000_000 * USDC,
+        max_oi_short: 1_000_000 * USDC,
+        borrow_rate: 0,
+        funding_factor: 0,
+        max_profit_bps: 90_000,
+        enabled: true,
+    }
+}
+
 pub fn setup() -> T {
     let env = Env::default();
     env.mock_all_auths();
@@ -72,6 +92,9 @@ pub fn setup() -> T {
 
     let ex_id = env.register(Exchange, (admin.clone(), sac.address(), adapter_id));
     let ex = ExchangeClient::new(&env, &ex_id);
+    ex.set_market(&eur(), &market_cfg(25));
+    ex.set_market(&xau(), &market_cfg(20));
+    ex.set_market(&xlm(), &market_cfg(10));
     T { env, admin, usdc, usdc_admin, oracle, adapter, ex }
 }
 
