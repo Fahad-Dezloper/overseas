@@ -1752,3 +1752,16 @@ table.grid.compact td {
   background: var(--accent-bg);
   color: var(--accent);
 }
+
+/* The side navigation leaves less room for the market header. */
+@media (max-width: 1460px) {
+  .market-header {
+    gap: 10px;
+  }
+  .mh-stats {
+    gap: 14px;
+  }
+  .mh-price {
+    min-width: 90px;
+  }
+}
