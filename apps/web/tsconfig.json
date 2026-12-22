@@ -1,0 +1,1 @@
+{ "extends": "@orbitfx/tsconfig/base.json", "compilerOptions": { "jsx": "preserve", "noEmit": true, "lib": ["dom","dom.iterable","es2022"], "plugins": [{ "name": "next" }] }, "include": ["next-env.d.ts","**/*.ts","**/*.tsx"], "exclude": ["node_modules"] }
