@@ -15,6 +15,7 @@
     "reconcile": "tsx scripts/reconcile.ts",
     "arb:scan": "tsx scripts/arb-scan.ts",
     "arb:demo": "tsx scripts/arb-testnet-demo.ts",
+    "router:demo": "tsx scripts/router-testnet-demo.ts",
     "bots": "tsx src/bots/index.ts",
     "topup": "tsx scripts/topup-xlm.ts",
     "soak:report": "tsx scripts/soak-report.ts"

@@ -20,6 +20,7 @@ export const config = {
     exchange: env("EXCHANGE_CONTRACT_ID", TESTNET.contracts.exchange),
     adapter: env("ORACLE_ADAPTER_CONTRACT_ID", TESTNET.contracts.adapter),
     testOracle: env("TEST_ORACLE_CONTRACT_ID", TESTNET.contracts.testOracle),
+    router: env("SWAP_ROUTER_CONTRACT_ID", TESTNET.contracts.router),
     usdc: env("USDC_CONTRACT_ID", TESTNET.contracts.usdc),
   },
   usdcAsset: TESTNET.usdcAsset,
