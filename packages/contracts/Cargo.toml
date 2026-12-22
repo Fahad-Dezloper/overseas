@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["fx-math", "test-oracle", "oracle-adapter", "exchange"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+soroban-sdk = "30.1.0"
+fx-math = { path = "fx-math" }
+test-oracle = { path = "test-oracle" }
+oracle-adapter = { path = "oracle-adapter" }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
