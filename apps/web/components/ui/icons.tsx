@@ -69,3 +69,27 @@ export const Logo = ({ size = 20 }: { size?: number }) => (
     <circle cx="19.5" cy="6.5" r="2.5" fill="currentColor" />
   </svg>
 );
+export const Swap = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />
+  </svg>
+);
+export const Loop = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" />
+  </svg>
+);
+export const Candles = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 3v4M7 15v4M17 5v4M17 17v4" />
+    <rect x="4.5" y="7" width="5" height="8" rx="1" />
+    <rect x="14.5" y="9" width="5" height="8" rx="1" />
+  </svg>
+);
+export const Vault = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4" width="18" height="15" rx="2" />
+    <circle cx="12" cy="11.5" r="3" />
+    <path d="M6 19v2M18 19v2" />
+  </svg>
+);

@@ -4,15 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { DATA_SOURCE } from "@/lib/config";
 import { feedStatus } from "@/lib/live";
-import { DEFAULT_MARKET } from "@/lib/markets";
 import { Logo, Moon, Sun } from "../ui/icons";
 import { WalletButton } from "../wallet/WalletButton";
-
-const NAV = [
-  { href: `/trade/${DEFAULT_MARKET}`, match: "/trade", label: "Trade" },
-  { href: "/vault", match: "/vault", label: "Vault" },
-  { href: "/arb", match: "/arb", label: "Arbitrage" },
-];
+import { NAV } from "./SideNav";
 
 function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -73,7 +67,7 @@ export function TopBar() {
         <span className="hide-sm">
           <FeedPill />
         </span>
-        <span className="pill hide-sm" title="All activity runs on Stellar testnet">
+        <span className="pill hide-sm" title="Every transaction runs on Stellar testnet. Swap prices are live mainnet quotes.">
           Testnet
         </span>
         <ThemeToggle />

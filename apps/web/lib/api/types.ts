@@ -2,6 +2,8 @@
  * JSON shapes served by apps/api (REST + WebSocket). i128 amounts and prices arrive as decimal
  * strings in contract fixed-point units: prices 14 decimals (asset in USD), USDC 7 decimals.
  */
+import type { Side, SwapQuote } from "@orbitfx/sdk";
+
 export type Dec = string;
 
 export interface ApiMarketConfig {
@@ -234,4 +236,5 @@ export interface Api {
   trades(market?: string, limit?: number): Promise<{ trades: ApiTrade[] }>;
   vault(): Promise<ApiVault>;
   arb(): Promise<ApiArb>;
+  swapQuote(instrument: string, side: Side, amount: string): Promise<SwapQuote>;
 }

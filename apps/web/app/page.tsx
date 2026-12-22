@@ -16,14 +16,14 @@ export default function Home() {
   return (
     <div className="page home">
       <section className="hero">
-        <h1>Gold and FX perpetuals, settled in USDC on Stellar.</h1>
-        <p>Go long or short gold, the euro, the Mexican and Argentine peso, and XLM with up to 25x leverage. Prices come from Reflector, Stellar&apos;s on-chain oracle.</p>
+        <h1>Gold and currencies from Stellar USDC, at the best price.</h1>
+        <p>OrbitFX compares Stellar&apos;s own exchange with cross-chain routes and checks every quote against the Reflector oracle. Practise leveraged gold and FX trading on testnet with test money.</p>
         <div className="row" style={{ gap: 8, marginTop: 16 }}>
-          <Link href={`/trade/${DEFAULT_MARKET}`} className="btn primary lg">
-            Open the terminal
+          <Link href="/swap" className="btn accent lg">
+            Compare prices
           </Link>
-          <Link href="/arb" className="btn lg">
-            Arbitrage scanner
+          <Link href={`/trade/${DEFAULT_MARKET}`} className="btn lg">
+            Practise trading
           </Link>
         </div>
       </section>
@@ -32,7 +32,7 @@ export default function Home() {
 
       <section className="col" style={{ gap: 8 }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
-          <h2 className="section-title">Markets</h2>
+          <h2 className="section-title">Practice markets</h2>
           <span className="faint" style={{ fontSize: 11 }}>
             FX and gold: Sun 21:00 to Fri 21:00 UTC · XLM: 24/7
           </span>
@@ -53,7 +53,7 @@ export default function Home() {
       </section>
 
       <section className="callout disclosure" role="note">
-        <strong>Testnet disclosure.</strong> OrbitFX runs on Stellar testnet with test USDC; nothing here is real money. Oracle prices are live mainnet Reflector rounds relayed to testnet. To keep
+        <strong>Testnet disclosure.</strong> Every OrbitFX transaction runs on Stellar testnet with test assets. Swap shows live mainnet prices, but live orders are switched off. Oracle prices are live mainnet Reflector rounds relayed to testnet. To keep
         markets active, a few keeper-run bot accounts trade on testnet; their fills are labelled <span className="tag">bot</span> everywhere they appear.
       </section>
     </div>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Banners } from "@/components/shell/Banners";
 import { Providers } from "@/components/shell/Providers";
+import { SideNav } from "@/components/shell/SideNav";
 import { StatusBar } from "@/components/shell/StatusBar";
 import { TopBar } from "@/components/shell/TopBar";
 import { Toaster } from "@/components/ui/Toaster";
@@ -11,8 +12,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "OrbitFX: FX and gold perpetuals on Stellar", template: "%s · OrbitFX" },
-  description: "Trade gold, EUR, MXN, ARS and XLM perpetuals with USDC margin, priced by Reflector oracles on Stellar.",
+  title: { default: "OrbitFX: gold and currencies on Stellar", template: "%s · OrbitFX" },
+  description: "Compare live prices for gold and currencies from Stellar USDC, and practise leveraged trading on testnet.",
 };
 
 export const viewport: Viewport = {
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="shell">
             <TopBar />
             <Banners />
-            <main className="main">{children}</main>
+            <div className="shell-body">
+              <SideNav />
+              <main className="main">{children}</main>
+            </div>
             <StatusBar />
           </div>
           <Toaster />

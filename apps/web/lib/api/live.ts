@@ -44,4 +44,5 @@ export const liveApi: Api = {
   trades: (market, limit) => get(`/trades${q({ market, limit })}`),
   vault: () => get("/vault"),
   arb: () => get("/arb"),
+  swapQuote: (instrument, side, amount) => get(`/swap/quote${q({ instrument, side, amount })}`),
 };

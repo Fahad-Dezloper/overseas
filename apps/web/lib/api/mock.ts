@@ -3,6 +3,7 @@
  * NEXT_PUBLIC_DATA_SOURCE=mock so the terminal runs with no backend. Every value is generated
  * and the UI labels it "Demo data".
  */
+import { instrumentOf, rankQuotes, type Side, type SwapQuote, type VenueId } from "@orbitfx/sdk";
 import { ROUND_SECONDS } from "../config";
 import type { Api, ApiArbReport, ApiCandle, ApiMarket, ApiTrade } from "./types";
 
@@ -144,6 +145,22 @@ for (const r of ARB) {
   });
 }
 
+/** Demo price per unit, only for running the UI without a backend. */
+const DEMO_USD: Record<string, number> = { XAU: 3580, EUR: 1.07, GBP: 1.28, JPY: 0.0062, MXN: 0.05, BRL: 0.176, CETES: 0.06, USTRY: 1.12, PYUSD: 1, XLM: 0.111 };
+
+function swapQuote(id: string, side: Side, amount: string): SwapQuote {
+  const instrument = instrumentOf(id)!;
+  const usd = DEMO_USD[id] ?? 1;
+  const fair = side === "buy" ? Number(amount) / usd : Number(amount) * usd;
+  const quotes = instrument.tokens.flatMap((t) =>
+    ([t.stellar && "stellar-dex", t.near && "near-intents", t.lifi && "lifi"].filter(Boolean) as VenueId[]).map((venue, i) => {
+      const out = fair * (venue === "stellar-dex" ? 0.9995 : 0.997 - i * 0.0004);
+      return { venue, via: [], token: { symbol: t.symbol, chain: t.chain }, amountOut: out.toFixed(7), minOut: (out * 0.99).toFixed(7), gasUsd: 0, etaSeconds: venue === "stellar-dex" ? 6 : 34, signatures: 1, needsEvmWallet: side === "sell" && t.chain !== "stellar" };
+    }),
+  );
+  return { instrument: id, side, amountIn: amount, quotedAt: new Date().toISOString(), reference: { usd, timestamp: Date.now() / 1000 }, referenceOk: true, routes: rankQuotes(quotes, side, Number(amount), usd), unavailable: [], execution: "quote-only" };
+}
+
 export const mockApi: Api = {
   kind: "mock",
   health: () =>
@@ -174,5 +191,6 @@ export const mockApi: Api = {
       aprWindowHours: 26,
       trades24h: 412,
     }),
+  swapQuote: (instrument, side, amount) => wait(swapQuote(instrument, side, amount)),
   arb: () => wait({ scannedAt: new Date().toISOString(), network: "mainnet" as const, reports: ARB, error: null, note: "Demo data." }),
 };

@@ -83,7 +83,7 @@ export async function quoteDelivery(asset: string, usdc: number): Promise<Delive
 /** Convert USDC into the asset (adds the trustline in the same transaction if missing). */
 export function executeDelivery(address: string, q: DeliveryQuote, slippageBps = 50) {
   const to = DEMO_ASSETS[q.asset]!;
-  return classicTx(`Take delivery: ${q.usdc} USDC → ${q.asset}`, (account) => {
+  return classicTx(`Swap ${q.usdc} USDC → ${q.asset}`, (account) => {
     const trusts = account.balances.some((b) => "asset_code" in b && b.asset_code === to.getCode() && b.asset_issuer === to.getIssuer());
     return [
       ...(trusts ? [] : [Operation.changeTrust({ asset: to })]),
