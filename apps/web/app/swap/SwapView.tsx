@@ -1,8 +1,8 @@
 "use client";
 /**
  * Swap between Stellar USDC and gold, currencies or Stellar assets.
- * Live prices: real mainnet quotes, ranked; nothing can be signed. Testnet: a real path payment
- * between demo assets on the testnet DEX.
+ * Live prices: real mainnet quotes, ranked; nothing can be signed. Testnet: a real swap of demo
+ * assets through the OrbitFX router contract.
  */
 import { CHAIN_NAMES, INSTRUMENTS, instrumentOf, VENUE_NAMES, type RankedQuote, type Side, type SwapQuote } from "@orbitfx/sdk";
 import { useEffect, useState } from "react";
@@ -13,12 +13,13 @@ import { useNow } from "@/hooks/useNow";
 import { revalidate, useQuery } from "@/hooks/useQuery";
 import { useAccount, useWallet } from "@/hooks/useWallet";
 import { api } from "@/lib/api";
-import { executeDelivery, quoteDelivery, type DeliveryQuote } from "@/lib/chain/paths";
+import { executeRouter, quoteRouter, type RouterQuote } from "@/lib/chain/router";
+import { DEMO_ISSUER } from "@/lib/config";
 import { DASH, fmtNum, fmtUsd } from "@/lib/format";
 
 type Mode = "live" | "testnet";
 
-/** Demo assets with testnet order books, by instrument. */
+/** Demo assets listed on the testnet router, by instrument. */
 const TESTNET_ASSET: Record<string, string> = { XAU: "GOLD", EUR: "EURC", CETES: "CETES" };
 /** Ask the user to refresh a quote older than this. */
 const STALE_SECONDS = 60;
@@ -96,6 +97,29 @@ function LiveDetails({ q, r, unit, base }: { q: SwapQuote; r: RankedQuote; unit:
   );
 }
 
+const VENUE = { soroswap: "Soroswap", aquarius: "Aquarius" };
+
+function TestnetDetails({ q, unit }: { q: RouterQuote; unit: string }) {
+  return (
+    <div style={{ padding: "4px 4px 0" }}>
+      <div className="kv">
+        <span>Route</span>
+        <span>{q.legs.map((l) => `${Math.round((Number(l.amountIn) / 1e7 / q.amountIn) * 100)}% ${VENUE[l.venue]}`).join(" + ")}</span>
+      </div>
+      <div className="kv">
+        <span>Minimum received, enforced by the contract</span>
+        <span>
+          {fmtAmount(q.minimum)} {unit}
+        </span>
+      </div>
+      <div className="kv">
+        <span>Oracle check</span>
+        <span>{q.costPct === null ? <span className="warn">Not available</span> : q.costPct >= 0 ? `${fmtNum(q.costPct)}% below oracle` : `${fmtNum(-q.costPct)}% better than oracle`}</span>
+      </div>
+    </div>
+  );
+}
+
 function LiveNotes({ q, r }: { q: SwapQuote; r: RankedQuote }) {
   const chain = CHAIN_NAMES[r.token.chain];
   return (
@@ -122,9 +146,11 @@ export function SwapView() {
   const [amount, setAmount] = useState("1000");
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Asset the user agreed to swap without an oracle check. Consent does not carry to another asset. */
+  const [consent, setConsent] = useState<string | null>(null);
 
   const live = mode === "live";
-  const buying = side === "buy" || !live;
+  const buying = side === "buy";
   const instrument = instrumentOf(id)!;
   const demo = TESTNET_ASSET[id];
   const amt = useDebounced(amount, 600).replace(/\.$/, "");
@@ -132,7 +158,7 @@ export function SwapView() {
   const valid = Number(amt) > 0;
 
   const lq = useQuery<SwapQuote>(live && valid ? `swap:${id}:${side}:${amt}` : null, () => api.swapQuote(id, side, amt));
-  const tq = useQuery<DeliveryQuote | null>(!live && valid && demo ? `delivery:${demo}:${Number(amt)}` : null, () => quoteDelivery(demo!, Number(amt)), { refreshMs: 30_000 });
+  const tq = useQuery<RouterQuote | null>(!live && valid && demo ? `router:${demo}:${side}:${Number(amt)}` : null, () => quoteRouter(demo!, side, Number(amt)), { refreshMs: 30_000 });
 
   const quote = settled ? lq.data : undefined;
   const usable = quote?.routes.filter((r) => !r.blocked) ?? [];
@@ -143,8 +169,12 @@ export function SwapView() {
   const test = settled ? tq.data : undefined;
   const received = live ? route?.netOut : test?.received;
   const loading = valid && (!settled || (live ? lq.loading : tq.loading));
-  const outUnit = !live ? (demo ?? "") : buying ? (route?.token.symbol ?? instrument.unit) : "USDC";
-  const short = !live && !!acc.data && acc.data.usdc < Number(amt);
+  const outUnit = !buying ? "USDC" : !live ? (demo ?? "") : (route?.token.symbol ?? instrument.unit);
+  const demoLine = acc.data?.balances.find((b) => "asset_code" in b && b.asset_code === demo && b.asset_issuer === DEMO_ISSUER);
+  const balance = buying ? (acc.data?.usdc ?? 0) : Number(demoLine?.balance ?? 0);
+  const short = !live && !!acc.data && balance < Number(amt);
+  const unchecked = consent === id;
+  const needsConsent = !live && !!test && test.oracle === null;
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -190,18 +220,16 @@ export function SwapView() {
         <div className="swap-box">
           <div className="swap-box-label">
             <span>You pay</span>
-            {!live && acc.data?.hasUsdcTrust && <span className="num">Balance {fmtNum(acc.data.usdc)}</span>}
+            {!live && acc.data?.exists && <span className="num">Balance {fmtAmount(balance)}</span>}
           </div>
           <div className="swap-line">
             <input aria-label="Amount to pay" inputMode="decimal" placeholder="0" value={amount} onChange={(e) => /^\d{0,12}(\.\d{0,6})?$/.test(e.target.value) && setAmount(e.target.value)} />
             {buying ? usdc : picker}
           </div>
         </div>
-        {live && (
-          <button className="swap-flip" aria-label="Switch direction" onClick={flip}>
-            <SwapIcon size={16} />
-          </button>
-        )}
+        <button className="swap-flip" aria-label="Switch direction" onClick={flip}>
+          <SwapIcon size={16} />
+        </button>
         <div className="swap-box">
           <div className="swap-box-label">
             <span>You receive{live ? ", after network fees" : ""}</span>
@@ -216,15 +244,16 @@ export function SwapView() {
 
         {live && quote && route && <LiveDetails q={quote} r={route} unit={outUnit} base={instrument.unit} />}
         {live && quote && route && <LiveNotes q={quote} r={route} />}
-        {!live && test && (
-          <div className="kv" style={{ padding: "4px 4px 0" }}>
-            <span>Route on the testnet DEX</span>
-            <span>{test.route.join(" → ")}</span>
-          </div>
+        {!live && test && <TestnetDetails q={test} unit={outUnit} />}
+        {needsConsent && (
+          <label className="callout warn row" style={{ gap: 8, cursor: "pointer" }}>
+            <input type="checkbox" checked={unchecked} onChange={(e) => setConsent(e.target.checked ? id : null)} />
+            <span>There is no oracle price to compare with right now. Swap anyway, protected only by the minimum received.</span>
+          </label>
         )}
         {live && lq.error && settled && <div className="callout bad">Prices could not be loaded: {lq.error.message}</div>}
         {!live && tq.error && settled && <div className="callout bad">The testnet quote could not be loaded. Try again shortly.</div>}
-        {!live && valid && settled && tq.data === null && !tq.loading && <div className="callout warn">The testnet order book cannot fill this amount. Try a smaller one.</div>}
+        {!live && valid && settled && tq.data === null && !tq.loading && <div className="callout warn">The testnet pools cannot fill this amount. Try a smaller one.</div>}
 
         {live ? (
           <button className="btn lg block" disabled>
@@ -237,21 +266,21 @@ export function SwapView() {
         ) : (
           <button
             className="btn accent lg block"
-            disabled={!test || loading || busy || short}
+            disabled={!test || loading || busy || short || (needsConsent && !unchecked)}
             onClick={async () => {
               if (!test) return;
               setBusy(true);
-              await executeDelivery(w.address!, test);
+              await executeRouter(test, needsConsent && unchecked);
               setBusy(false);
               revalidate(`account:${w.address}`);
-              revalidate("delivery:");
+              revalidate("router:");
             }}
           >
-            {busy && <span className="spinner" />} {short ? "Not enough test USDC" : `Swap to ${demo}`}
+            {busy && <span className="spinner" />} {short ? `Not enough ${buying ? "test USDC" : demo}` : `Swap to ${outUnit}`}
           </button>
         )}
         <div className="note" style={{ textAlign: "center" }}>
-          {live ? "Real mainnet prices, for comparison only. Use Testnet swap to try a transaction." : "Demo assets issued by OrbitFX on Stellar testnet. They have no value. Maximum slippage 0.5%."}
+          {live ? "Real mainnet prices, for comparison only. Use Testnet swap to try a transaction." : "Demo assets with no value, swapped in real Soroswap and Aquarius testnet pools. Maximum slippage 0.5%."}
         </div>
         {!live && w.address && <AccountSetup compact />}
       </div>

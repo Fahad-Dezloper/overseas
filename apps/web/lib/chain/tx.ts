@@ -12,17 +12,18 @@ import { signAuth, signTx, wallet } from "./wallet";
 
 export const USDC = new Asset(USDC_ASSET.code, USDC_ASSET.issuer);
 export const horizon = new Horizon.Server(NETWORK.horizonUrl);
-const net = { rpcUrl: NETWORK.rpcUrl, passphrase: NETWORK.passphrase };
+export const net = { rpcUrl: NETWORK.rpcUrl, passphrase: NETWORK.passphrase };
 
 /** Read-only exchange client (simulation only). */
 export const readExchange = exchangeClient(net, CONTRACTS.exchange);
 
-function signingExchange(address: string): Exchange.Client {
-  return exchangeClient(net, CONTRACTS.exchange, {
+/** Generated-client options that sign with the connected wallet. */
+export function walletSigning(address: string) {
+  return {
     publicKey: address,
     signTransaction: async (xdrStr: string) => ({ signedTxXdr: await signTx(xdrStr, address), signerAddress: address }),
     signAuthEntry: async (entry: string) => ({ signedAuthEntry: await signAuth(entry, address), signerAddress: address }),
-  });
+  };
 }
 
 function requireAddress(): string {
@@ -37,17 +38,25 @@ export interface TxResult<T> {
 }
 
 /**
- * Run a contract write with status toasts. `build` receives a client bound to the wallet.
+ * Run an exchange write with status toasts. `build` receives a client bound to the wallet.
  * Returns undefined when the call failed (the toast already explains why).
  */
 export async function contractTx<T>(
   label: string,
   build: (ex: Exchange.Client, address: string) => Promise<contract.AssembledTransaction<T>>,
 ): Promise<TxResult<ReturnType<typeof unwrap<T>>> | undefined> {
+  return walletTx(label, (address) => build(exchangeClient(net, CONTRACTS.exchange, walletSigning(address)), address));
+}
+
+/** The same for any contract. */
+export async function walletTx<T>(
+  label: string,
+  build: (address: string) => Promise<contract.AssembledTransaction<T>>,
+): Promise<TxResult<ReturnType<typeof unwrap<T>>> | undefined> {
   const id = toast({ kind: "pending", title: label, body: "Simulating…" });
   try {
     const address = requireAddress();
-    const tx = await build(signingExchange(address), address);
+    const tx = await build(address);
     const sim = tx.simulation;
     if (sim && rpc.Api.isSimulationError(sim)) {
       const code = contractErrorCode(sim.error);

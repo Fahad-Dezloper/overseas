@@ -29,6 +29,13 @@ const MESSAGES: Record<string, string> = {
   CloseAlreadyRequested: "A close is already pending for this position.",
   NoCloseRequested: "No close request is pending for this position.",
   NotLiquidatable: "Position is healthy, so it can't be liquidated.",
+  // swap router (900+)
+  RouterPaused: "Swaps are paused by the admin.",
+  RouterExpired: "The quote expired before it was signed. Try again.",
+  RouterBelowMinimum: "The price moved and you would receive less than your minimum. Nothing was swapped.",
+  RouterBelowOracle: "This swap would settle too far below the oracle price, so the contract refused it. Try a smaller amount.",
+  RouterOracleUnavailable: "There is no fresh oracle price to check this swap against.",
+  RouterTokenNotListed: "This token is not listed on the router.",
   NotTriggered: "Take-profit / stop-loss not triggered at the latest round.",
 };
 
