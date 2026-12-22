@@ -1401,3 +1401,55 @@ table.grid.compact td {
     font-size: 22px;
   }
 }
+
+/* ------------------------------------------------------------------ arbitrage */
+
+.route {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.route-asset {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+}
+
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0;
+}
+
+.ladder-row {
+  display: grid;
+  grid-template-columns: 72px minmax(60px, 1fr) 72px 90px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-11);
+}
+
+.ladder-row > span:nth-child(3),
+.ladder-row > span:nth-child(4) {
+  text-align: right;
+}
+
+.ladder-bar {
+  height: 6px;
+  background: var(--raised);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.ladder-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
