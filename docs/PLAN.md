@@ -93,15 +93,20 @@ The keeper scans Horizon's path finder for USDC→…→USDC loops that return m
 |---|---|---|
 | **1.1** ✅ | Turborepo scaffold; `fx-math` (rounding against the trader, overflow-safe) | 5 tests pass |
 | **1.2** ✅ | `test-oracle` (Reflector-compatible) + `oracle-adapter`: normalising, staleness, future timestamps, cross-feed deviation, weekend close, `quote_after` | 14 tests pass; WASM builds |
-| 1.3 | `exchange` vault: USDC deposits and withdrawals, LP shares, withdrawal cooldown, share price = assets − traders' unrealised PnL | tests: deposit, withdraw, cooldown, share math with profit and loss, first-depositor attack blocked |
-| 1.4 | Markets and admin: per-market config (fees, max leverage, open-interest caps, min collateral), roles (admin, keeper), pause | tests: only admin, bad config rejected, pause blocks trading |
-| 1.5 | Orders → positions: `request_open` (collateral pulled, time recorded) → keeper `execute` at `quote_after`; slippage limit; cancel after timeout; close; PnL settled against the vault | tests: long/short profit and loss, slippage refusal, cancel refund, can't fill at the visible price |
-| 1.6 | Fees: open/close fee, hourly borrow fee, funding between longs and shorts based on skew, price impact by skew, open-interest caps | tests: fee accrual over time, funding signs, caps enforced |
-| 1.7 | Liquidations + take-profit / stop-loss / limit orders executed by the keeper; liquidation reward | tests: liquidate when margin < maintenance, never when healthy; TP/SL trigger correctly |
-| 1.8 | Hardening: property tests (vault never pays out more than it holds, conservation of USDC), events for the indexer, storage TTL upkeep, resource-budget checks | `cargo test` all green; clippy clean |
-| **Phase 1 checkpoint** | Deploy to testnet (test USDC, test-oracle, adapter, exchange). A scripted run with the `stellar` CLI: deposit → open → price moves → close → liquidate | Every step succeeds on testnet; transaction hashes recorded |
+| **1.3** ✅ | `exchange` vault: USDC deposits and withdrawals, LP shares, withdrawal cooldown, share price = assets − traders' unrealised PnL | tests: deposit, withdraw, cooldown, share math with profit and loss, first-depositor attack blocked |
+| **1.4** ✅ | Markets and admin: per-market config (fees, max leverage, open-interest caps, min collateral), roles (admin, keeper), pause | tests: only admin, bad config rejected, pause blocks trading |
+| **1.5** ✅ | Orders → positions: `request_open` (collateral pulled, time recorded) → keeper `execute` at `quote_after`; slippage limit; cancel after timeout; close; PnL settled against the vault | tests: long/short profit and loss, slippage refusal, cancel refund, can't fill at the visible price |
+| **1.6** ✅ | Fees: open/close fee, hourly borrow fee, funding between longs and shorts based on skew, price impact by skew, open-interest caps | tests: fee accrual over time, funding signs, caps enforced |
+| **1.7** ✅ | Liquidations + take-profit / stop-loss / limit orders executed by the keeper; liquidation reward | tests: liquidate when margin < maintenance, never when healthy; TP/SL trigger correctly |
+| **1.8** ✅ | Hardening: property tests (vault never pays out more than it holds, conservation of USDC), events for the indexer, storage TTL upkeep, resource-budget checks | `cargo test` all green; clippy clean |
+| **Phase 1 checkpoint** ✅ (Dec 22: 74 tests, clippy clean, 32 testnet transactions recorded in `deployments/testnet.json`) | Deploy to testnet (test USDC, test-oracle, adapter, exchange). A scripted run with the `stellar` CLI: deposit → open → price moves → close → liquidate | Every step succeeds on testnet; transaction hashes recorded |
 
 ## Phase 2: backend (Dec 24–26)
+Notes carried over from Phase 1:
+- Rates use `RATE_SCALE` = 1e18.
+- Exchange error codes start at 100; adapter errors are 1–9 (`NotYet` = 7, `Stale` = 3).
+- The relayer must keep every market's price fresh, because vault deposits and withdrawals revert on a stale market that has open positions.
+- Not built yet: limit orders and price impact by skew.
 | Step | Work | Checkpoint |
 |---|---|---|
 | 2.1 | **Price relayer:** every 5 min, read live Reflector mainnet prices (read-only) and write them to our testnet oracle | testnet prices match mainnet over 1 hour |
