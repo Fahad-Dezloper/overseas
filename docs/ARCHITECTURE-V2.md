@@ -10,7 +10,7 @@ Trade gold and currencies from a Stellar wallet, at the best price available acr
 
 | Mode | What the user does | Where it fills | State |
 |---|---|---|---|
-| Swap | Turns Stellar USDC into gold, euros or another asset | Stellar DEX, NEAR Intents, LI.FI | To build |
+| Swap | Turns Stellar USDC into gold, euros or another asset | Stellar DEX, NEAR Intents, LI.FI | Live quotes and screen built; route contract to build; live orders off |
 | Pro | Goes long or short with leverage | Hyperliquid (trade.xyz markets) | To build |
 | Practice | Same Pro screens with test money | OrbitFX contracts on Stellar testnet | Contracts deployed; screens built |
 

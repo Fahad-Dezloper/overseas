@@ -1,15 +1,38 @@
 # OrbitFX
 
-FX and gold perpetuals on Stellar. Deposit USDC, go long or short EUR, gold, MXN, ARS or XLM, priced by Reflector. A USDC vault takes the other side of every trade.
+Gold and currencies from Stellar USDC, at the best price OrbitFX can find across Stellar and other chains.
 
-Status and phases: [docs/PLAN.md](docs/PLAN.md)
+| Part | What it does | State |
+|---|---|---|
+| **Swap** | Compares live mainnet prices from the Stellar DEX, NEAR Intents and LI.FI, and checks each one against the Reflector oracle | Prices are live. Live orders are switched off. A testnet swap between demo assets works |
+| **Practice** | Leveraged EUR, gold, MXN, ARS and XLM trading on our own Soroban contracts | Runs on testnet with test money |
+| **Pro** | Leveraged trading on outside liquidity | Not built |
+
+Design: [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md). Earlier plan for the practice exchange: [docs/PLAN.md](docs/PLAN.md).
+
+### What is not finished
+- No live swap can be signed or sent. Cross-chain routes have only been quoted, never settled.
+- The minimum received is enforced by Stellar's path payment on testnet. The Soroban route contract is not built yet.
+- The testnet swap uses demo EURC, GOLD and CETES issued by OrbitFX. They have no value.
+- The contracts have not been audited.
+
+## Swap
+`GET /swap/quote?instrument=XAU&side=buy&amount=1000` asks every venue that can reach the asset at the same time and returns the routes, best first.
+
+- **Ranking** is by the amount received after network fees, not the headline amount.
+- **Price check.** A route more than 3% away from the Reflector price is blocked. Treasury tokens and PYUSD have no independent feed, so they are not checked, and the screen says so.
+- **Failures.** A venue that fails or has no liquidity is listed with the reason; the others still answer.
+- **Different tokens.** One instrument can arrive as different tokens on different chains (EURC on Stellar, EURC on Base, EURe on Gnosis). Every route shows its token and chain.
+- **Limits.** Identical requests share one answer for 30 seconds. Without a key LI.FI allows 75 requests per two hours; set `LIFI_API_KEY` for more.
+
+Assets: gold, EUR, GBP, JPY, MXN, BRL, CETES, USTRY, PYUSD and XLM ([`packages/sdk/src/swap/instruments.ts`](packages/sdk/src/swap/instruments.ts)).
 
 ## Layout (Turborepo)
 - `packages/contracts`: Soroban contracts (Rust)
-- `packages/sdk`: shared market config and contract client
+- `packages/sdk`: shared market and swap config, quote ranking, contract client
 - `apps/keeper`: order executor, liquidator, testnet price relayer, arbitrage scanner
-- `apps/api`: indexer and REST/WebSocket API
-- `apps/web`: Next.js trading terminal
+- `apps/api`: swap quotes, indexer and REST/WebSocket API
+- `apps/web`: Next.js app
 
 ## Contracts
 Four Soroban contracts in `packages/contracts`:
@@ -43,7 +66,7 @@ scripts/e2e-testnet.sh        # oracle round → LP deposit → 20x EUR long →
 Contract IDs and every transaction hash are in [`deployments/testnet.json`](deployments/testnet.json). Exchange: [`CBXSGNC6…C3YSD`](https://stellar.expert/explorer/testnet/contract/CBXSGNC6BZUPBGCLU63BAEEBXPXQHYJ7WH4CBL34WMUU7DBIUPAC3YSD).
 
 ## Frontend
-`apps/web` is the trading terminal (Next.js 15, React 19, TradingView Lightweight Charts, Stellar Wallets Kit).
+`apps/web` is the app (Next.js 15, React 19, TradingView Lightweight Charts, Stellar Wallets Kit).
 
 ```bash
 pnpm install
@@ -56,6 +79,7 @@ NEXT_PUBLIC_DATA_SOURCE=mock pnpm --filter @orbitfx/web dev
 | Page | What it does |
 |---|---|
 | `/` | live markets table (price, 24h, sparkline, OI, funding, session), why Stellar, testnet and bot disclosure |
+| `/swap` | live route comparison for ten assets in both directions, and a testnet swap signed in the wallet |
 | `/trade/[market]` | market header, oracle-round candles with your entry / liq / TP / SL lines, fills and oracle-round tape, order ticket (collateral, leverage bounded by the market, slippage, TP/SL, fee and liquidation preview), positions / orders / history with close, TP/SL edit and cancel-after-expiry |
 | `/vault` | NAV, share price, utilisation, APR estimate, exposure by market, deposit, cooldown withdrawals |
 | `/arb` | read-only mainnet loop scan, atomic loop execution and take-delivery (USDC → EURC / GOLD / CETES) on testnet |
@@ -94,7 +118,7 @@ pnpm --filter @orbitfx/keeper arb:scan               # mainnet loop scan (read-o
 pnpm --filter @orbitfx/keeper arb:demo               # testnet: atomic loop + take delivery on labelled demo books
 ```
 
-API: `GET /health /markets /prices/:market /candles/:market?tf=5m|15m|1h|4h|1d /positions/:address /orders/:address /trades /vault /arb /bots`, `POST /faucet {"address":"G…"}` (testnet USDC, needs the trustline, once per hour per address and IP), WebSocket `/ws` (`price`, `trade`). Market, order, position and trade rows carry a `venue` field so another venue can be indexed beside the Soroban exchange. Amounts are strings in contract units (prices 14 decimals, USDC 7).
+API: `GET /swap/quote /health /markets /prices/:market /candles/:market?tf=5m|15m|1h|4h|1d /positions/:address /orders/:address /trades /vault /arb /bots`, `POST /faucet {"address":"G…"}` (testnet USDC, needs the trustline, once per hour per address and IP), WebSocket `/ws` (`price`, `trade`). Market, order, position and trade rows carry a `venue` field so another venue can be indexed beside the Soroban exchange. Amounts are strings in contract units (prices 14 decimals, USDC 7).
 
 **Bots.** The testnet deployment has activity from scripted bots, not users: four bot traders (`bot-1 momentum`, `bot-2 contrarian`, `bot-3 random swing`, `bot-4 high leverage`) and a bot LP, trading test USDC against the live relayed prices. Their addresses are in [`deployments/testnet.json`](deployments/testnet.json) (`bots`) and at `GET /bots`; every log line they write is tagged `bots.*`.
 
