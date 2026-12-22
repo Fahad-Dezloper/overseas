@@ -10,7 +10,7 @@ Trade gold and currencies from a Stellar wallet, at the best price available acr
 
 | Mode | What the user does | Where it fills | State |
 |---|---|---|---|
-| Swap | Turns Stellar USDC into gold, euros or another asset | Stellar DEX, NEAR Intents, LI.FI | Live quotes and screen built; route contract to build; live orders off |
+| Swap | Turns Stellar USDC into gold, euros or another asset | Stellar DEX, NEAR Intents, LI.FI | Live quotes, screen and testnet route contract built; live orders off |
 | Pro | Goes long or short with leverage | Hyperliquid (trade.xyz markets) | To build |
 | Practice | Same Pro screens with test money | OrbitFX contracts on Stellar testnet | Contracts deployed; screens built |
 
@@ -18,7 +18,7 @@ Trade gold and currencies from a Stellar wallet, at the best price available acr
 
 1. The user enters an amount. The quote service asks every venue at once and ranks by amount received after known fees.
 2. The user sees every route with its price, time, fee and number of signatures, then picks one or accepts the best.
-3. The user signs on Stellar. A route contract enforces the minimum received for Stellar DEX swaps, and records the route.
+3. The user signs on Stellar. For swaps on Stellar, a route contract enforces the minimum received and an oracle floor, and records the route. It uses Soroswap and Aquarius: contracts cannot call the classic order books.
 4. The app tracks the transfer until it arrives or is refunded.
 
 Measured from Stellar USDC on 22 December:

@@ -4,7 +4,7 @@ Gold and currencies from Stellar USDC, at the best price OrbitFX can find across
 
 | Part | What it does | State |
 |---|---|---|
-| **Swap** | Compares live mainnet prices from the Stellar DEX, NEAR Intents and LI.FI, and checks each one against the Reflector oracle | Prices are live. Live orders are switched off. A testnet swap between demo assets works |
+| **Swap** | Compares live mainnet prices from the Stellar DEX, NEAR Intents and LI.FI, and checks each one against the Reflector oracle | Prices are live. Live orders are switched off. Testnet swaps of demo assets go through our router contract |
 | **Practice** | Leveraged EUR, gold, MXN, ARS and XLM trading on our own Soroban contracts | Runs on testnet with test money |
 | **Pro** | Leveraged trading on outside liquidity | Not built |
 
@@ -12,8 +12,8 @@ Design: [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md). Earlier plan for the
 
 ### What is not finished
 - No live swap can be signed or sent. Cross-chain routes have only been quoted, never settled.
-- The minimum received is enforced by Stellar's path payment on testnet. The Soroban route contract is not built yet.
-- The testnet swap uses demo EURC, GOLD and CETES issued by OrbitFX. They have no value.
+- The testnet swap uses demo EURC, GOLD and CETES issued by OrbitFX, in pools we funded on the public Soroswap and Aquarius testnet deployments. They have no value.
+- The router reaches Soroswap and Aquarius. It cannot use Stellar's classic order books, because contracts cannot call them, and it does not send anything to other chains.
 - The contracts have not been audited.
 
 ## Swap
@@ -25,6 +25,22 @@ Design: [docs/ARCHITECTURE-V2.md](docs/ARCHITECTURE-V2.md). Earlier plan for the
 - **Different tokens.** One instrument can arrive as different tokens on different chains (EURC on Stellar, EURC on Base, EURe on Gnosis). Every route shows its token and chain.
 - **Limits.** Identical requests share one answer for 30 seconds. Without a key LI.FI allows 75 requests per two hours; set `LIFI_API_KEY` for more.
 
+### Swap router contract
+[`packages/contracts/swap-router`](packages/contracts/swap-router/src/lib.rs), on testnet at [`CDNAHRLR…HD5RB`](https://stellar.expert/explorer/testnet/contract/CDNAHRLR53K6TBZCSJJOI4VG2ECRHFSBDOPWF4B5XQ4C5SI2WNFHD5RB). It splits an order over Soroswap and Aquarius and reverts the whole swap unless every rule holds:
+
+- the user gets at least the minimum they signed for, measured from token balances and not from what a venue reports,
+- the result is no more than 3% below the Reflector price. Without a fresh price (weekends for gold and FX, or a token with no feed) the user must opt in, and the event records that the swap was unchecked,
+- all input is spent and nothing stays in the contract.
+
+A first purchase needs one signature: the contract adds the missing trustline in the same call (CAP-73, Protocol 26). Each swap emits an event with the amount in and out per venue. The admin can list tokens and pause; it cannot move funds, change venues or upgrade the contract.
+
+```bash
+scripts/deploy-router.sh                      # after deploy-testnet.sh and arb:demo
+pnpm --filter @orbitfx/keeper relayer         # fresh oracle prices, in another terminal
+pnpm --filter @orbitfx/keeper router:demo     # pools, a split buy from a new account, two refused swaps, a sale
+```
+`router:demo` also moves the demo pools back to the live price. Run it again before a demo. Transaction hashes are in [`deployments/testnet.json`](deployments/testnet.json) under `router`.
+
 Assets: gold, EUR, GBP, JPY, MXN, BRL, CETES, USTRY, PYUSD and XLM ([`packages/sdk/src/swap/instruments.ts`](packages/sdk/src/swap/instruments.ts)).
 
 ## Layout (Turborepo)
@@ -35,7 +51,7 @@ Assets: gold, EUR, GBP, JPY, MXN, BRL, CETES, USTRY, PYUSD and XLM ([`packages/s
 - `apps/web`: Next.js app
 
 ## Contracts
-Four Soroban contracts in `packages/contracts`:
+Soroban crates in `packages/contracts`:
 
 | Crate | What it does |
 |---|---|
@@ -43,6 +59,7 @@ Four Soroban contracts in `packages/contracts`:
 | `test-oracle` | Reflector-compatible oracle we write to (tests, and the testnet price relayer) |
 | `oracle-adapter` | one safe price per market: staleness, future timestamps, cross-feed deviation, weekend FX close, `quote_after` |
 | `exchange` | USDC vault (LP shares, cooldown withdrawals), two-step orders, positions, borrow + funding fees, liquidations, TP/SL |
+| `swap-router` | splits a swap over Soroswap and Aquarius, enforces the minimum received and an oracle floor |
 
 How the exchange stays safe with 5-minute oracle rounds:
 - **Two-step orders.** `request_open` escrows collateral and records the time; anyone can call `execute_open`, which fills at the first oracle round *after* the request. Nobody can see the fill price in advance, so the executor is permissionless. Slippage, a closed market or a pause refund the order instead of leaving it stuck.
