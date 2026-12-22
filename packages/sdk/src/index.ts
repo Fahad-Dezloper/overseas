@@ -17,3 +17,4 @@ export * from "./arb/scan.js";
 export * from "./swap/instruments.js";
 export * from "./swap/rank.js";
 export * from "./swap/route.js";
+export * from "./pro/hyperliquid.js";
