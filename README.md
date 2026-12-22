@@ -41,3 +41,26 @@ scripts/deploy-testnet.sh     # identities (friendbot), test USDC + SAC, oracle,
 scripts/e2e-testnet.sh        # oracle round → LP deposit → 20x EUR long → close → gold long → liquidation
 ```
 Contract IDs and every transaction hash are in [`deployments/testnet.json`](deployments/testnet.json). Exchange: [`CBXSGNC6…C3YSD`](https://stellar.expert/explorer/testnet/contract/CBXSGNC6BZUPBGCLU63BAEEBXPXQHYJ7WH4CBL34WMUU7DBIUPAC3YSD).
+
+## Frontend
+`apps/web` is the trading terminal (Next.js 15, React 19, TradingView Lightweight Charts, Stellar Wallets Kit).
+
+```bash
+pnpm install
+pnpm --filter @orbitfx/api dev          # REST + WebSocket on :4000 (prices, candles, positions, vault, arb)
+pnpm --filter @orbitfx/web dev          # http://localhost:3000
+# no backend? run on generated demo data:
+NEXT_PUBLIC_DATA_SOURCE=mock pnpm --filter @orbitfx/web dev
+```
+
+| Page | What it does |
+|---|---|
+| `/` | live markets table (price, 24h, sparkline, OI, funding, session), why Stellar, testnet and bot disclosure |
+| `/trade/[market]` | market header, oracle-round candles with your entry / liq / TP / SL lines, fills and oracle-round tape, order ticket (collateral, leverage bounded by the market, slippage, TP/SL, fee and liquidation preview), positions / orders / history with close, TP/SL edit and cancel-after-expiry |
+| `/vault` | NAV, share price, utilisation, APR estimate, exposure by market, deposit, cooldown withdrawals |
+| `/arb` | read-only mainnet loop scan, atomic loop execution and take-delivery (USDC → EURC / GOLD / CETES) on testnet |
+
+- **Wallets:** Varial (formerly Freighter), xBull, Albedo, LOBSTR, Hana and Rabet through Stellar Wallets Kit. A banner appears if the wallet is not on testnet. The wallet menu walks a new account through test XLM (friendbot), the test-USDC trustline and test USDC (the API's `POST /faucet` if present, otherwise a swap on the testnet DEX).
+- **Transactions:** every write is simulated first, signed in the wallet, then followed with a toast that ends in a stellar.expert link or a plain-language error mapped from the contract error code.
+- **Venue interface:** the UI talks to `lib/venue/types.ts`, not to the contract. `lib/venue/soroban.tsx` is the OrbitFX exchange (fills at the next oracle round); another venue (for example an order book with instant fills) plugs in by implementing the same interface.
+- **Env:** see `apps/web/.env.example` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_DATA_SOURCE`, `NEXT_PUBLIC_RPC_URL`).
