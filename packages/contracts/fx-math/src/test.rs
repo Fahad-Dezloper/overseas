@@ -15,7 +15,7 @@ fn mul_div_rounding() {
 
 #[test]
 fn bps() {
-    assert_eq!(bps_of(1_000_0000000, 6, Round::Up), Some(6000000)); // 0.06% of 1,000 USDC = 0.6 USDC
+    assert_eq!(bps_of(10_000_000_000, 6, Round::Up), Some(6_000_000)); // 0.06% of 1,000 USDC = 0.6 USDC
     assert_eq!(bps_of(1, 1, Round::Up), Some(1));
     assert_eq!(bps_of(1, 1, Round::Down), Some(0));
 }
@@ -37,7 +37,7 @@ fn deviation() {
 
 #[test]
 fn pnl_long_short() {
-    let size = 1_000_0000000; // 1,000 USDC notional
+    let size = 10_000_000_000; // 1,000 USDC notional
     let e = PRICE_SCALE; // 1.0
     let up = PRICE_SCALE * 101 / 100; // +1%
     assert_eq!(pnl(size, e, up, true), Some(10_0000000));

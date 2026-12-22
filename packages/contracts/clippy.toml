@@ -1,0 +1,2 @@
+# Contract entry points take their parameters directly (no builder types across the ABI).
+too-many-arguments-threshold = 12

@@ -77,11 +77,7 @@ pub fn pnl(size: i128, entry_price: i128, exit_price: i128, is_long: bool) -> Op
     if entry_price <= 0 || exit_price <= 0 || size < 0 {
         return None;
     }
-    let delta = if is_long {
-        exit_price.checked_sub(entry_price)?
-    } else {
-        entry_price.checked_sub(exit_price)?
-    };
+    let delta = if is_long { exit_price.checked_sub(entry_price)? } else { entry_price.checked_sub(exit_price)? };
     // Round down: profits are rounded toward the vault (a negative result floors to a bigger loss).
     mul_div(size, delta, entry_price, Round::Down)
 }

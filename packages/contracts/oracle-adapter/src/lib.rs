@@ -11,9 +11,7 @@
 #![no_std]
 use fx_math::sep40::{Asset, PriceData, Sep40Client};
 use fx_math::{deviation_bps, normalize_price};
-use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, Env, Symbol, Vec,
-};
+use soroban_sdk::{contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, Env, Symbol, Vec};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
@@ -99,7 +97,16 @@ impl OracleAdapter {
     }
 
     /// Add or replace a market's price configuration. Decimals are read from the feeds once here.
-    pub fn set_market(env: Env, market: Symbol, primary: Source, check: Vec<Source>, strict_check: bool, max_age: u64, max_deviation_bps: u32, fx_hours: bool) {
+    pub fn set_market(
+        env: Env,
+        market: Symbol,
+        primary: Source,
+        check: Vec<Source>,
+        strict_check: bool,
+        max_age: u64,
+        max_deviation_bps: u32,
+        fx_hours: bool,
+    ) {
         Self::admin(env.clone()).require_auth();
         if check.len() > 1 || max_age == 0 || max_age > 3_600 || max_deviation_bps == 0 || max_deviation_bps > 2_000 {
             panic_with_error!(&env, AdapterError::BadConfig);
@@ -144,19 +151,15 @@ impl OracleAdapter {
         let cfg = Self::load(&env, &market);
         let feed = Sep40Client::new(&env, &cfg.primary.oracle);
         let res = feed.resolution() as u64;
-        let pd = if res > 0 {
-            let next_round = (after / res + 1) * res;
-            feed.price(&cfg.primary.asset, &next_round)
-        } else {
-            None
+        let pd = match after.checked_div(res) {
+            Some(round) => feed.price(&cfg.primary.asset, &((round + 1) * res)),
+            None => None,
         };
         let pd = match pd {
             Some(p) => p,
             None => {
                 // Round not stored under the aligned key: fall back to the latest one if it is newer.
-                let last = feed
-                    .lastprice(&cfg.primary.asset)
-                    .unwrap_or_else(|| panic_with_error!(&env, AdapterError::NoPrice));
+                let last = feed.lastprice(&cfg.primary.asset).unwrap_or_else(|| panic_with_error!(&env, AdapterError::NoPrice));
                 if last.timestamp <= after {
                     panic_with_error!(&env, AdapterError::NotYet);
                 }
@@ -193,8 +196,7 @@ impl OracleAdapter {
         if pd.price <= 0 {
             panic_with_error!(env, AdapterError::NoPrice);
         }
-        let price = normalize_price(pd.price, cfg.primary_decimals)
-            .unwrap_or_else(|| panic_with_error!(env, AdapterError::Overflow));
+        let price = normalize_price(pd.price, cfg.primary_decimals).unwrap_or_else(|| panic_with_error!(env, AdapterError::Overflow));
         if price <= 0 {
             panic_with_error!(env, AdapterError::NoPrice);
         }
@@ -206,8 +208,8 @@ impl OracleAdapter {
                 .map(|c| c.price > 0 && c.timestamp <= now + FUTURE_SKEW && now.saturating_sub(c.timestamp) <= cfg.max_age)
                 .unwrap_or(false);
             if fresh {
-                let cp = normalize_price(c.unwrap().price, cfg.check_decimals)
-                    .unwrap_or_else(|| panic_with_error!(env, AdapterError::Overflow));
+                let cp =
+                    normalize_price(c.unwrap().price, cfg.check_decimals).unwrap_or_else(|| panic_with_error!(env, AdapterError::Overflow));
                 let dev = deviation_bps(price, cp).unwrap_or_else(|| panic_with_error!(env, AdapterError::Deviation));
                 if dev > cfg.max_deviation_bps as i128 {
                     panic_with_error!(env, AdapterError::Deviation);

@@ -1,6 +1,10 @@
 extern crate std;
 use super::*;
-use soroban_sdk::{symbol_short, testutils::{Address as _, Ledger}, vec, Address, Env};
+use soroban_sdk::{
+    symbol_short,
+    testutils::{Address as _, Ledger},
+    vec, Address, Env,
+};
 use test_oracle::{TestOracle, TestOracleClient};
 
 const P14: i128 = 100_000_000_000_000;
@@ -134,7 +138,15 @@ fn fx_weekend_boundaries() {
 fn crypto_market_ignores_weekend() {
     let t = setup();
     let xlm = Asset::Other(symbol_short!("XLM"));
-    t.ad.set_market(&symbol_short!("XLM"), &Source { oracle: t.fx.address.clone(), asset: xlm.clone() }, &vec![&t.env], &false, &900, &100, &false);
+    t.ad.set_market(
+        &symbol_short!("XLM"),
+        &Source { oracle: t.fx.address.clone(), asset: xlm.clone() },
+        &vec![&t.env],
+        &false,
+        &900,
+        &100,
+        &false,
+    );
     let sat = TUE + 4 * 86_400;
     t.env.ledger().set_timestamp(sat);
     t.fx.set_prices(&vec![&t.env, (xlm, 25 * P14 / 100)], &sat);
@@ -163,7 +175,15 @@ fn quote_after_uses_next_round_not_visible_one() {
 fn unknown_market_and_bad_config() {
     let t = setup();
     assert_eq!(t.ad.try_quote(&symbol_short!("GBP")).err().unwrap().unwrap(), AdapterError::UnknownMarket.into());
-    let r = t.ad.try_set_market(&symbol_short!("EUR"), &Source { oracle: t.fx.address.clone(), asset: eur() }, &vec![&t.env], &false, &0, &100, &true);
+    let r = t.ad.try_set_market(
+        &symbol_short!("EUR"),
+        &Source { oracle: t.fx.address.clone(), asset: eur() },
+        &vec![&t.env],
+        &false,
+        &0,
+        &100,
+        &true,
+    );
     assert_eq!(r.err().unwrap().unwrap(), AdapterError::BadConfig.into());
 }
 
