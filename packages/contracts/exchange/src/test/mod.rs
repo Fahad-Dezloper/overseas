@@ -2,7 +2,10 @@
 #![allow(dead_code)] // shared harness; not every helper is used by every phase
 extern crate std;
 
+mod budget;
+mod events;
 mod fees;
+mod invariants;
 mod liquidation;
 mod market;
 mod trading;
@@ -13,7 +16,7 @@ use fx_math::sep40::Asset;
 use oracle_adapter::{OracleAdapter, OracleAdapterClient, Source};
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Ledger},
+    testutils::{Address as _, EnvTestConfig, Ledger},
     token::{StellarAssetClient, TokenClient},
     vec, Address, Env, Symbol,
 };
@@ -67,7 +70,7 @@ pub fn market_cfg(max_leverage: u32) -> MarketConfig {
 }
 
 pub fn setup() -> T {
-    let env = Env::default();
+    let env = Env::new_with_config(EnvTestConfig { capture_snapshot_at_drop: false });
     env.mock_all_auths();
     env.cost_estimate().disable_resource_limits();
     env.ledger().set_timestamp(TUE);
