@@ -1,5 +1,5 @@
 "use client";
-import { CandlestickSeries, ColorType, createChart, CrosshairMode, LineStyle, type IChartApi, type IPriceLine, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
+import { CandlestickSeries, createChart, LineStyle, type IChartApi, type IPriceLine, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCandles, useTick, useVenueAccount } from "@/hooks/useVenue";
 import { useWallet } from "@/hooks/useWallet";
@@ -7,6 +7,7 @@ import { chartCandles, type ChartCandle } from "@/lib/derive";
 import { toDisplay } from "@/lib/format";
 import { metaOf } from "@/lib/markets";
 import { venue } from "@/lib/venue";
+import { cssVar, seriesColors, themeOptions } from "../ui/chartTheme";
 
 const TIMEFRAMES = [
   { id: "5m", sec: 300 },
@@ -17,30 +18,6 @@ const TIMEFRAMES = [
 ] as const;
 
 type Tf = (typeof TIMEFRAMES)[number]["id"];
-
-function cssVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-function themeOptions() {
-  return {
-    layout: { background: { type: ColorType.Solid, color: cssVar("--panel") }, textColor: cssVar("--text-3"), fontSize: 11, fontFamily: "Inter, ui-sans-serif, system-ui" },
-    grid: { vertLines: { color: cssVar("--chart-grid") }, horzLines: { color: cssVar("--chart-grid") } },
-    rightPriceScale: { borderColor: cssVar("--border") },
-    timeScale: { borderColor: cssVar("--border"), timeVisible: true, secondsVisible: false },
-    crosshair: {
-      mode: CrosshairMode.Normal,
-      vertLine: { color: cssVar("--text-3"), labelBackgroundColor: cssVar("--raised"), style: LineStyle.Dashed },
-      horzLine: { color: cssVar("--text-3"), labelBackgroundColor: cssVar("--raised"), style: LineStyle.Dashed },
-    },
-  };
-}
-
-function seriesColors() {
-  const up = cssVar("--up");
-  const down = cssVar("--down");
-  return { upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down };
-}
 
 export function PriceChart({ market }: { market: string }) {
   const [tf, setTf] = useState<Tf>("15m");

@@ -50,6 +50,7 @@ function FeedPill() {
 
 export function TopBar() {
   const path = usePathname();
+  const pro = path.startsWith("/pro"); // mainnet prices, with its own feed status
   return (
     <header className="topbar">
       <Link href="/" className="brand" aria-label="OrbitFX home">
@@ -65,10 +66,10 @@ export function TopBar() {
       </nav>
       <div className="topbar-right">
         <span className="hide-sm">
-          <FeedPill />
+          {!pro && <FeedPill />}
         </span>
-        <span className="pill hide-sm" title="Every transaction runs on Stellar testnet. Swap prices are live mainnet quotes.">
-          Testnet
+        <span className="pill hide-sm" title={pro ? "Real market prices. Orders are switched off." : "Every transaction runs on Stellar testnet. Swap prices are live mainnet quotes."}>
+          {pro ? "Prices only" : "Testnet"}
         </span>
         <ThemeToggle />
         <WalletButton />

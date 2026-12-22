@@ -11,6 +11,11 @@ export const ChevronDown = (p: P) => (
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
+export const Chart = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 4v16h16M8 14l4-4 3 3 5-6" />
+  </svg>
+);
 export const Close = (p: P) => (
   <svg {...base(p)}>
     <path d="M18 6 6 18M6 6l12 12" />

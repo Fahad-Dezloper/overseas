@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DEFAULT_MARKET } from "@/lib/markets";
-import { Candles, Loop, Swap, Vault } from "../ui/icons";
+import { Candles, Chart, Loop, Swap, Vault } from "../ui/icons";
 
 export const NAV = [
   { href: "/swap", match: "/swap", label: "Swap", group: "Live prices", icon: Swap },
+  { href: "/pro/GOLD", match: "/pro", label: "Pro", group: "Live prices", icon: Chart },
   { href: "/arb", match: "/arb", label: "Arbitrage", group: "Live prices", icon: Loop },
   { href: `/trade/${DEFAULT_MARKET}`, match: "/trade", label: "Practice", group: "Testnet", icon: Candles },
   { href: "/vault", match: "/vault", label: "Practice vault", group: "Testnet", icon: Vault },

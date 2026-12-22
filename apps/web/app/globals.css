@@ -1254,6 +1254,47 @@ table.grid.compact td {
   padding-right: 10px;
 }
 
+.book-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 0 10px;
+  font-size: var(--fs-12);
+  line-height: 21px;
+}
+
+.book-row > span:not(.book-bar) {
+  position: relative;
+  text-align: right;
+}
+
+.book-row > span:not(.book-bar):nth-last-child(3) {
+  text-align: left;
+}
+
+.book-bar {
+  position: absolute;
+  inset: 1px 0 1px auto;
+  opacity: 0.12;
+}
+
+.book-bar.bid {
+  background: var(--up);
+}
+
+.book-bar.ask {
+  background: var(--down);
+}
+
+.book-spread {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 10px;
+  margin: 3px 0;
+  font-size: var(--fs-12);
+  border-block: 1px solid var(--border);
+}
+
 .bot-tag {
   margin-left: 6px;
   height: 15px;

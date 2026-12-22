@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { useNow } from "@/hooks/useNow";
 import { useQuery } from "@/hooks/useQuery";
 import { api, type ApiHealthStatus } from "@/lib/api";
@@ -14,6 +15,7 @@ export function StatusBar() {
   const status = useSyncExternalStore(feedStatus.subscribe, feedStatus.get, () => "connecting" as const);
   const h = health.data;
   const next = now ? nextRound(now, ROUND_SECONDS) - now : NaN;
+  if (usePathname().startsWith("/pro")) return <footer className="statusbar">Market data from Hyperliquid&apos;s public API</footer>;
   return (
     <footer className="statusbar">
       <span>
