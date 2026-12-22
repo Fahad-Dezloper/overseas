@@ -64,3 +64,38 @@ NEXT_PUBLIC_DATA_SOURCE=mock pnpm --filter @orbitfx/web dev
 - **Transactions:** every write is simulated first, signed in the wallet, then followed with a toast that ends in a stellar.expert link or a plain-language error mapped from the contract error code.
 - **Venue interface:** the UI talks to `lib/venue/types.ts`, not to the contract. `lib/venue/soroban.tsx` is the OrbitFX exchange (fills at the next oracle round); another venue (for example an order book with instant fills) plugs in by implementing the same interface.
 - **Env:** see `apps/web/.env.example` (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_DATA_SOURCE`, `NEXT_PUBLIC_RPC_URL`).
+
+## Backend
+Three services, all TypeScript (`apps/keeper`, `apps/api`, shared code in `packages/sdk`). Every write goes to **testnet**; mainnet is only read (Reflector prices and Horizon order books).
+
+| Service | What it does |
+|---|---|
+| price relayer | copies each live mainnet Reflector round (EUR, XAU, MXN, ARS, XLM) into the testnet oracle within ~40 s and logs whether every value matches mainnet |
+| keeper | fills orders and close requests at the first oracle round after the request, liquidates, fires TP/SL, earns the execution fee; spreads work over channel accounts, idempotent, retries with backoff |
+| API (`:4000`) | indexes exchange events into SQLite; REST + WebSocket (below) |
+| arb scanner | read-only scan of mainnet USDC → X → … → USDC loops (XLM, EURC, PYUSD, CETES, USTRY, ARS, GOLD, AQUA): net return after fees and the largest size that stays profitable |
+
+```bash
+pnpm install
+scripts/setup-actors.sh                       # once: keeper channels, bots, faucet (keys stay in the stellar CLI keystore)
+pnpm dev                                      # relayer + keeper + API (+ web)
+pnpm --filter @orbitfx/keeper bots            # labelled bot traders + bot LP (see below)
+```
+
+Checks you can run against testnet while `pnpm dev` is up:
+```bash
+pnpm --filter @orbitfx/keeper verify:prices          # testnet rounds == mainnet Reflector rounds
+pnpm --filter @orbitfx/keeper checkpoint:orders 100  # 100 orders: each fills at the first round after it, then closes
+pnpm --filter @orbitfx/keeper reconcile              # USDC held == vault + collateral + escrow + fees
+pnpm --filter @orbitfx/keeper soak:report <ledger>   # activity, stuck orders, bad debt, reconciliation since a ledger
+pnpm --filter @orbitfx/api verify:candles            # API candles == oracle rounds read from chain
+pnpm --filter @orbitfx/api watch:ws                  # live price / trade pushes
+pnpm --filter @orbitfx/keeper arb:scan               # mainnet loop scan (read-only)
+pnpm --filter @orbitfx/keeper arb:demo               # testnet: atomic loop + take delivery on labelled demo books
+```
+
+API: `GET /health /markets /prices/:market /candles/:market?tf=5m|15m|1h|4h|1d /positions/:address /orders/:address /trades /vault /arb /bots`, `POST /faucet {"address":"G…"}` (testnet USDC, needs the trustline, once per hour per address and IP), WebSocket `/ws` (`price`, `trade`). Market, order, position and trade rows carry a `venue` field so another venue can be indexed beside the Soroban exchange. Amounts are strings in contract units (prices 14 decimals, USDC 7).
+
+**Bots.** The testnet deployment has activity from scripted bots, not users: four bot traders (`bot-1 momentum`, `bot-2 contrarian`, `bot-3 random swing`, `bot-4 high leverage`) and a bot LP, trading test USDC against the live relayed prices. Their addresses are in [`deployments/testnet.json`](deployments/testnet.json) (`bots`) and at `GET /bots`; every log line they write is tagged `bots.*`.
+
+**Testnet fees.** Soroban resource fees on testnet are currently high (a fill costs roughly 15–60 test XLM) and the keeper also pays the bots' fees, so `pnpm --filter @orbitfx/keeper topup` merges friendbot-funded throwaway accounts into the keeper before long runs.
