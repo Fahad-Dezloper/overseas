@@ -1,43 +1,50 @@
 /*
- * OrbitFX design system. Charcoal surfaces, white text, one gold accent for the main action.
- * Green and red are only used for price direction and results.
+ * OrbitFX design system. Neutral greys on near-black, white text, and white for the main action.
+ * Green and red are only used for buying, selling, price direction and results. Blue is for links.
  */
 
 :root {
   color-scheme: dark;
 
   /* surfaces, from the page upwards */
-  --bg: #121316;
-  --surface: #191b1f;
-  --field: #212429;
-  --raised: #2b2f35;
-  --hover: #343941;
-  --line: #2a2d33;
-  --line-strong: #3c414a;
+  --bg: #0a0a0a;
+  --surface: #171717;
+  --field: #262626;
+  --raised: #333333;
+  --hover: #404040;
+  --line: #262626;
+  --line-strong: #404040;
 
   /* text: all pass 4.5:1 on --surface */
-  --text: #ffffff;
-  --text-2: #b0b6c1;
-  --text-3: #8d95a2;
+  --text: #fafafa;
+  --text-2: #a3a3a3;
+  --text-3: #929292;
 
-  --accent: #f2c661;
-  --accent-hover: #f7d27c;
-  --accent-ink: #17130a;
-  --accent-soft: rgb(242 198 97 / 0.12);
-  --accent-line: rgb(242 198 97 / 0.55);
+  --accent: #fafafa;
+  --accent-hover: #e5e5e5;
+  --accent-ink: #0a0a0a;
+  --accent-soft: rgb(250 250 250 / 0.1);
+  --accent-line: rgb(250 250 250 / 0.4);
 
-  --up: #3ddc97;
-  --up-soft: rgb(61 220 151 / 0.22);
-  --down: #ff6b7a;
-  --down-soft: rgb(255 107 122 / 0.22);
-  --warn: #ffa766;
-  --warn-soft: rgb(255 167 102 / 0.1);
+  --up: #22c55e;
+  --up-soft: rgb(34 197 94 / 0.18);
+  --down: #f87171;
+  --down-soft: rgb(248 113 113 / 0.18);
+  --warn: #f8c840;
+  --warn-soft: rgb(248 200 64 / 0.1);
+  /* text on a green or red tint */
+  --up-text: #86efac;
+  --down-text: #fca5a5;
+  --link: #60a5fa;
+  --brand: #f2c661;
+  /* a hairline of light along the top edge of cards */
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.08);
   --chart-grid: rgb(255 255 255 / 0.04);
 
   --r-sm: 8px;
   --r: 12px;
   --r-lg: 16px;
-  --r-xl: 28px;
+  --r-xl: 24px;
   --r-full: 999px;
 
   /* motion: presses are fastest, panels slowest */
@@ -65,7 +72,8 @@ body {
   min-height: 100dvh;
   color: var(--text);
   background: var(--bg);
-  font: 400 14px/20px var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif;
+  font: 400 14px/20px var(--font-inter), InterVariable, Inter, ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "calt", "liga", "cv01", "cv03", "cv04", "cv09";
   -webkit-font-smoothing: antialiased;
 }
 
@@ -264,14 +272,12 @@ svg {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: var(--text-2);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 3px;
+  color: var(--link);
   transition: color var(--fast) var(--out);
 }
 .link:hover {
-  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .tag {
@@ -317,10 +323,10 @@ svg {
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: var(--r);
+  border-radius: var(--r-full);
   background: var(--raised);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   transition: background var(--base) var(--in-out), color var(--base) var(--in-out), opacity var(--base) var(--in-out), scale var(--fast) var(--out);
 }
@@ -349,7 +355,7 @@ svg {
   color: var(--accent);
 }
 .btn.soft:hover:not(:disabled) {
-  background: rgb(242 198 97 / 0.2);
+  background: rgb(250 250 250 / 0.16);
 }
 .btn.ghost {
   background: none;
@@ -373,9 +379,8 @@ svg {
 }
 .btn.cta {
   width: 100%;
-  height: 58px;
-  border-radius: var(--r-lg);
-  font-size: 17px;
+  height: 52px;
+  font-size: 16px;
 }
 .btn.cta:active:not(:disabled) {
   scale: 0.99;
@@ -482,17 +487,20 @@ svg {
   background: var(--hover);
   color: var(--text);
 }
+.seg.side {
+  background: #000;
+}
 .seg.side button {
   height: 40px;
   font-size: 14px;
 }
 .seg.side button[aria-pressed="true"][data-side="buy"] {
   background: var(--up-soft);
-  color: var(--up);
+  color: var(--up-text);
 }
 .seg.side button[aria-pressed="true"][data-side="sell"] {
   background: var(--down-soft);
-  color: var(--down);
+  color: var(--down-text);
 }
 .network-switch button {
   height: 30px;
@@ -598,13 +606,13 @@ svg {
   color: var(--warn);
 }
 .note.bad {
-  background: rgb(255 107 122 / 0.1);
+  background: rgb(248 113 113 / 0.1);
 }
 .note.bad > svg {
   color: var(--down);
 }
 .note.good {
-  background: rgb(61 220 151 / 0.1);
+  background: rgb(34 197 94 / 0.1);
 }
 .note.good > svg {
   color: var(--up);
@@ -771,7 +779,6 @@ svg {
   gap: 24px;
   height: var(--bar);
   padding: 0 20px;
-  border-bottom: 1px solid var(--line);
   background: var(--bg);
 }
 .brand {
@@ -880,11 +887,11 @@ svg {
   scale: 1;
 }
 .modal::backdrop {
-  background: rgb(10 11 13 / 0);
+  background: rgb(0 0 0 / 0);
   transition: background var(--base) var(--in-out), backdrop-filter var(--base) var(--in-out), overlay var(--slow) allow-discrete, display var(--slow) allow-discrete;
 }
 .modal[open]::backdrop {
-  background: rgb(10 11 13 / 0.6);
+  background: rgb(0 0 0 / 0.6);
   backdrop-filter: blur(8px);
 }
 @starting-style {
@@ -893,7 +900,7 @@ svg {
     scale: 0.95;
   }
   .modal[open]::backdrop {
-    background: rgb(10 11 13 / 0);
+    background: rgb(0 0 0 / 0);
     backdrop-filter: blur(0);
   }
 }
@@ -1029,9 +1036,9 @@ svg {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--line);
   border-radius: var(--r-xl);
   background: var(--surface);
+  box-shadow: var(--edge);
 }
 .swap-card > * {
   min-width: 0;
@@ -1126,7 +1133,7 @@ svg {
 }
 .amount-input::placeholder,
 .amount-input.blank {
-  color: #6d7583;
+  color: #737373;
 }
 .amount-usd {
   color: var(--text-3);
@@ -1410,9 +1417,9 @@ svg {
 
 .panel {
   min-width: 0;
-  border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--edge);
 }
 .panel-head {
   display: flex;
@@ -1670,10 +1677,10 @@ button.book-row:focus-visible {
   transition: transform var(--slow) var(--out);
 }
 .book-bar.ask {
-  background: rgb(255 107 122 / 0.13);
+  background: rgb(248 113 113 / 0.16);
 }
 .book-bar.bid {
-  background: rgb(61 220 151 / 0.13);
+  background: rgb(34 197 94 / 0.16);
 }
 .book-mid {
   display: flex;

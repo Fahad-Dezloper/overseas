@@ -40,7 +40,7 @@ export function WalletButton() {
 
   if (w.status !== "connected" || !w.address) {
     return (
-      <button className="btn soft pill" onClick={connect} disabled={w.status === "connecting"}>
+      <button className="btn accent pill" onClick={connect} disabled={w.status === "connecting"}>
         {w.status === "connecting" && <span className="spinner" />}
         <span>
           Connect<span className="show-sm"> wallet</span>

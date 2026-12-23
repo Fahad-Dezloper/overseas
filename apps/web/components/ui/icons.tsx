@@ -49,7 +49,7 @@ export const Logo = ({ size = 20 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
     <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
     <circle cx="12" cy="12" r="3" fill="currentColor" />
-    <circle cx="19" cy="6.5" r="2.8" fill="var(--accent)" />
+    <circle cx="19" cy="6.5" r="2.8" fill="var(--brand)" />
   </svg>
 );
 export const Swap = (p: P) => (
