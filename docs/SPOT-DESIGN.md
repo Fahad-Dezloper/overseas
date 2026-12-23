@@ -1,6 +1,6 @@
 # OrbitFX spot exchange: design
 
-Status: proposed on 23 December 2026. Replaces the Pro and Practice parts of [ARCHITECTURE-V2.md](ARCHITECTURE-V2.md). Nothing in "Remote account" is built yet.
+Status: approved and in progress since 23 December 2026.
 
 ## Goal
 
@@ -44,15 +44,17 @@ Circle CCTP carries both the money and the instruction. A CCTP message names the
 
 - it came from Stellar (domain 27) through Circle's contracts,
 - the target account is the one derived from `messageSender`,
-- the order has not expired, and enough gas was supplied.
+- Circle's message has not been used before.
 
-The account has two exits only: a swap to or from USDC, and a CCTP burn to its own Stellar address. There is no owner key, admin or upgrade. The token, pool, minimum output, deadline and maximum relay fee are in the order the user signs, so the relayer cannot change them.
+The account has two exits only: a swap to or from USDC, and a CCTP burn to its own Stellar address. There is no owner key, admin or upgrade. The token, pool, minimum output, deadline and maximum relay fee are in the order the user signs, so the relayer cannot change them. The relay fee is also capped at 2 USDC in both contracts, whatever was signed.
 
 ### Buy
-1. The user signs one Stellar transaction calling the OrbitFX gateway contract. It takes our fee, then approves and burns USDC through CCTP with the user as the caller, and attaches the order.
+1. The user signs one Stellar transaction calling the OrbitFX gateway contract. It approves and burns USDC through CCTP with the user as the caller, and attaches the order.
 2. Circle attests in about 5 seconds.
-3. A relayer submits it to the Base router: mint USDC to the account, create the account if new, pay the relay fee, swap with the signed minimum.
-4. If the swap fails, the same transaction burns the USDC back to the user's Stellar address, less the relay fee.
+3. A relayer submits it to the Base router: mint USDC to the account, create the account if new, pay the relay fee, take our fee and swap with the signed minimum.
+4. If the price is past the minimum, the delivery reverts as a whole and the message can be delivered again. After the deadline (5 minutes) the only thing it can do is burn the USDC back to the user's Stellar address, less the relay fee. Our fee is charged only on orders that fill.
+
+Reverting matters. Anyone can deliver an order, so if one failed swap could end it, an attacker could push the price for one transaction, collect the relay fee and leave the user with a refund. The first version had that flaw, and our security review found it.
 
 ### Sell
 1. The user signs a burn of 0.000001 USDC carrying the sell order. The tiny burn exists to prove who sent it.
@@ -83,30 +85,22 @@ Per order, so no wallet tracking is needed. Splitting a Stellar order avoids the
 - **Location.** Gold bought here is on Base, not in the Stellar wallet. The portfolio shows both, with the account address.
 - **Recovery.** Losing the Stellar key loses the remote account too.
 - **Relayer.** If ours is down, orders wait; anyone can submit them.
+- **Price.** Orders can be seen before they fill, so expect to get close to the signed minimum on a busy market. That is why the app keeps the minimum tight and shows it.
+- **One market.** An asset on Base can only be sold in a pool against USDC. If its liquidity left or its issuer froze it, it would be stuck there.
 
-## Unproven, in the order to test
+## What has been proven
 
-1. The gateway's single signature. Circle's contract requires the caller's authorisation and a prior token approval; the gateway must do both while `messageSender` stays the user.
-2. A full round trip on testnet: burn, hook, swap, return.
-3. The automatic return when a swap fails.
-4. Real gas use. Costs so far are estimates.
+| Claim | Evidence |
+|---|---|
+| One signature sends an order, and Circle records the user as its sender | Testnet order [`009f8150…`](https://stellar.expert/explorer/testnet/tx/009f815064667205958d11f26ebbc168a19fbb7e0b9d8169ce8b8549fd7910d7) |
+| The Base router accepts that message, and an expired order sends the money back | Same message, run on a local copy of Base Sepolia |
+| The contracts work with Circle's live contracts and the real gold, franc, SGD and pound pools | Fork tests in `packages/evm/test/fork`; 100 USDC in and out returned 99.50 to 99.54 |
+| A buy, a sale and a refund run through our relayer with one signature each | 23 December: real testnet orders [`a7c00415…`](https://stellar.expert/explorer/testnet/tx/a7c00415920bf6604d91d9d715c249803e491c129d9a803799363e8faa9d04b9), [`e2cad35b…`](https://stellar.expert/explorer/testnet/tx/e2cad35bbfbe2ea46e47f7d6af871be8c3cbb2f27648986607931bfd156ebe39) and [`ba23c142…`](https://stellar.expert/explorer/testnet/tx/ba23c1420404584382b9a868a470204043625f69daf48e8de545eece93616365), confirmed by Circle and delivered to a local copy of Base Sepolia. Bought 33 seconds and sold 22 seconds after signing |
+| Not yet proven: a full round trip on the public test networks | `pnpm --filter @orbitfx/keeper remote:demo` |
 
 ## Testnet demo
 
 Stellar testnet and Base Sepolia, with Circle's test USDC. EURC has an official test token there. Gold, francs, Singapore dollars and pounds have none, so we issue clearly labelled mock tokens and open small Uniswap pools for them. Circle's faucet gives 20 USDC per 2 hours, so demo orders are a few dollars.
-
-## Build plan
-
-| Day | Work | Checkpoint |
-|---|---|---|
-| 24 | Gateway on Stellar, router and account on Base Sepolia | One buy and one sell complete on testnet |
-| 25 | Failure return, relayer, price limits, fees | A failed swap returns the money |
-| 26 | Swap screen uses both routes; spot screen with Stellar's order book; portfolio; perp screens removed | Works with a real wallet |
-| 27 | Security pass and attack tests | No path pays anyone but the owner |
-| 28 | README, deck, video, clean-machine test | Another person can run it |
-| 29 | Buffer, submission before 20:00 UTC | Submitted |
-
-If the first round trip does not work by the end of 25 December, the Base route ships as live prices only and the demo is the Stellar route.
 
 ## Sources
 
