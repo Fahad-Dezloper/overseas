@@ -4,7 +4,7 @@ import type { MarketOrder } from "@/hooks/useMarketOrder";
 import type { Asset } from "@/lib/assets";
 import { fmtAmount, fmtNum, fmtPct } from "@/lib/format";
 import { useSlippage } from "@/lib/settings";
-import { IMPACT_WARN_PCT, type Side } from "@/lib/trade/rules";
+import { IMPACT_WARN_PCT, REFERENCE_WARN_PCT, type Side } from "@/lib/trade/rules";
 import { ChevronDown, Swap } from "../ui/icons";
 
 function Line({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -28,6 +28,7 @@ export function OrderDetails({ order, asset, side }: { order: MarketOrder; asset
   if (!q) return null;
   const perToken = side === "buy" ? q.amountIn / q.received : q.received / q.amountIn;
   const impact = q.impact;
+  const off = order.offReference;
   return (
     <div className="details">
       <div className="details-head">
@@ -47,6 +48,11 @@ export function OrderDetails({ order, asset, side }: { order: MarketOrder; asset
           <Line label="Cost against market price">
             {impact === null ? "Not known" : <span className={impact > IMPACT_WARN_PCT ? "warn-text" : ""}>{impact <= 0.005 ? "None" : fmtPct(impact)}</span>}
           </Line>
+          {off !== null && (
+            <Line label="Against Chainlink price" hint="An independent price. All fees are included here.">
+              <span className={off > REFERENCE_WARN_PCT ? "warn-text" : ""}>{Math.abs(off) < 0.005 ? "Same" : `${fmtPct(Math.abs(off))} ${off > 0 ? "worse" : "better"}`}</span>
+            </Line>
+          )}
           {q.fees.map((f) => (
             <Line key={f.label} label={f.label} hint={f.hint}>
               {f.value}

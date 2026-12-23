@@ -3,9 +3,10 @@
 import { assetsOf, realAsset, XLM, type Asset } from "@/lib/assets";
 import { poolPrice } from "@/lib/chain/router";
 import type { NetworkId } from "@/lib/config";
-import { fetchBaseCandles, fetchBasePrices, fetchBaseSparks, type BasePrice } from "@/lib/gecko";
+import { fetchBaseCandles, fetchBasePrices, fetchBaseSparks, type BaseChart, type BasePrice } from "@/lib/gecko";
 import { fetchBook, fetchCandles, fetchTrades, type Timeframe } from "@/lib/horizon";
 import { useNetwork } from "@/lib/network";
+import { fetchReferences } from "@/lib/reference";
 import { dayStats, type Candle } from "@/lib/trade/book";
 import { useQuery } from "./useQuery";
 
@@ -26,7 +27,7 @@ const DAY = 86_400;
 async function stellarStat(n: NetworkId, a: Asset): Promise<MarketStat> {
   const real = realAsset(a);
   // A test asset keeps its own price, and shows the daily change of the real one.
-  const bars = real.route === "stellar" ? fetchCandles("mainnet", real, HOUR, 48) : fetchBaseCandles(real, "1H");
+  const bars = real.route === "stellar" ? fetchCandles("mainnet", real, HOUR, 48) : fetchBaseCandles(real, "1H").then((c) => c.rows);
   const [book, hours] = await Promise.all([fetchBook(n, a, 1), a.test ? bars.catch(() => []) : bars]);
   const now = Date.now() / 1000;
   const recent = hours.filter((c) => c.time > now - 2 * DAY);
@@ -58,7 +59,7 @@ export function useMarkets() {
   const { id } = useNetwork();
   const stellar = useQuery<Stats>(`markets:${id}`, () => stellarStats(id), { refreshMs: 60_000 });
   // Tokens on Base have no testnet market, so testnet shows their real price too.
-  const base = useQuery<Record<string, BasePrice>>("markets:base", fetchBasePrices, { refreshMs: 60_000 });
+  const base = useQuery<Record<string, BasePrice>>("markets:base", fetchBasePrices, { refreshMs: 30_000 });
   const sparks = useQuery("markets:base-sparks", fetchBaseSparks, { refreshMs: 120_000 });
   const stats: Stats = { ...stellar.data };
   for (const [k, v] of Object.entries(base.data ?? {})) stats[k] = { ...v, spark: sparks.data?.[k] ?? [] };
@@ -85,5 +86,8 @@ export function useTrades(a: Asset) {
 export function useCandles(asset: Asset, tf: Timeframe) {
   const a = realAsset(asset);
   const stellar = a.route === "stellar";
-  return useQuery<Candle[]>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles("mainnet", a, tf.sec) : fetchBaseCandles(a, tf.id)), { refreshMs: stellar ? 30_000 : 60_000 });
+  return useQuery<{ source: "stellar" | BaseChart["source"]; rows: Candle[] }>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles("mainnet", a, tf.sec).then((rows) => ({ source: "stellar" as const, rows })) : fetchBaseCandles(a, tf.id)), { refreshMs: a.binance ? 5_000 : stellar ? 30_000 : 60_000 });
 }
+
+/** Chainlink prices of the real assets, by asset id. */
+export const useReferences = () => useQuery("references", fetchReferences, { refreshMs: 60_000 });

@@ -56,7 +56,7 @@ pnpm install
 pnpm --filter @orbitfx/web dev      # http://localhost:3000, no server or keys needed
 ```
 
-Everything on screen is read from public sources: Stellar Horizon and RPC, Base RPC, Circle. Use the switch at the top for testnet or mainnet. On testnet, the wallet menu gets you test money.
+Everything on screen is read from public sources, without keys: Stellar Horizon and RPC, Base RPC, Circle, Binance (gold chart) and GeckoTerminal (other Base charts). Orders are always quoted from the market that fills them. Chainlink's prices on Base are an independent check: the app warns when a mainnet quote is 1.5% worse, and blocks it at 5%. Use the switch at the top for testnet or mainnet. On testnet, the wallet menu gets you test money.
 
 The testnet also needs our two relayers for prices and for orders on Base. Restart them after a new deployment. To run your own, see [.env.example](.env.example), then:
 

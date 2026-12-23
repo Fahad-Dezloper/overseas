@@ -11,6 +11,9 @@ export const MIN_BASE_USDC = 20;
 /** Price impact in percent at which we warn, and at which we refuse. */
 export const IMPACT_WARN_PCT = 0.5;
 export const IMPACT_MAX_PCT = 3;
+/** The same against Chainlink, all fees included. Looser, because those prices may lag by half a percent. */
+export const REFERENCE_WARN_PCT = 1.5;
+export const REFERENCE_MAX_PCT = 5;
 /** XLM kept aside for network fees on top of the account reserve. */
 export const XLM_FEE_BUFFER = 0.05;
 /** Extra XLM Stellar locks for each new trustline or open order. */
@@ -33,6 +36,8 @@ export interface OrderInput {
   /** Dollar value of the order, or null while the price is unknown. */
   usd: number | null;
   impact: number | null;
+  /** Percent worse than Chainlink's price, when there is one to compare with. */
+  offReference?: number | null;
   /** Largest order right now, when the quote reports one. */
   maxUsdc?: number;
 }
@@ -46,12 +51,14 @@ export interface Problem {
 const money = (n: number) => `${n.toLocaleString("en-US")} USDC`;
 
 /** Limits that apply whoever the user is. Balance checks are in `walletProblem`. */
-export function orderProblem({ asset, amountIn, usd, impact, maxUsdc }: OrderInput): Problem | null {
+export function orderProblem({ asset, amountIn, usd, impact, offReference = null, maxUsdc }: OrderInput): Problem | null {
   if (!(amountIn > 0)) return null;
   if (usd !== null && asset.limitUsdc !== undefined && usd > asset.limitUsdc * 1.0001) return { level: "block", text: `The limit for ${asset.code} is ${money(asset.limitUsdc)} per order. Larger orders would move the price against you.` };
   if (usd !== null && asset.route === "base" && !asset.test && usd < MIN_BASE_USDC * 0.999) return { level: "block", text: `The smallest order for ${asset.code} is ${money(MIN_BASE_USDC)}, because it crosses to another network.` };
   if (usd !== null && maxUsdc !== undefined && usd > maxUsdc * 1.0001) return { level: "block", text: `There is room for about ${money(Math.floor(maxUsdc))} of ${asset.code} right now. Try a smaller amount.` };
   if (impact !== null && impact > IMPACT_MAX_PCT) return { level: "block", text: `This order would cost ${impact.toFixed(1)}% against the market price, so it is blocked. Try a smaller amount.` };
+  if (offReference !== null && offReference > REFERENCE_MAX_PCT) return { level: "block", text: `This price is ${offReference.toFixed(1)}% worse than Chainlink's price for ${asset.code}, so the order is blocked. The market may be too thin or manipulated.` };
+  if (offReference !== null && offReference > REFERENCE_WARN_PCT) return { level: "warn", text: `This price is ${offReference.toFixed(1)}% worse than Chainlink's price for ${asset.code}. Check it before you go on.` };
   if (impact !== null && impact > IMPACT_WARN_PCT) return { level: "warn", text: `This order costs ${impact.toFixed(2)}% against the market price. A smaller amount may get a better price.` };
   return null;
 }

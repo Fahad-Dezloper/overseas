@@ -1,9 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useMarkets } from "@/hooks/useMarkets";
+import { useMarkets, useReferences } from "@/hooks/useMarkets";
 import { useWallet } from "@/hooks/useWallet";
-import { assetOf, assetsOf, type Asset } from "@/lib/assets";
+import { assetOf, assetsOf, realAsset, type Asset } from "@/lib/assets";
 import { explorer } from "@/lib/config";
 import { fmtUsd, fmtUsdCompact, NONE } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
@@ -23,6 +23,7 @@ function Header({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
   const net = useNetwork();
   const m = useMarkets();
   const s = m.stats[asset.id];
+  const reference = useReferences().data?.[realAsset(asset).id];
   const base = asset.route === "base";
   const href = base ? explorer.baseToken(net.id, asset.base!.address) : explorer.asset(net.id, asset.stellar!.code, asset.stellar!.issuer!);
   return (
@@ -47,6 +48,12 @@ function Header({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
           <div>
             <dt>24h volume</dt>
             <dd className="num">{typeof s?.volume === "number" ? fmtUsdCompact(s.volume) : NONE}</dd>
+          </div>
+        )}
+        {reference && (
+          <div>
+            <dt>Chainlink price</dt>
+            <dd className="num">{fmtUsd(reference.price, asset.dp)}</dd>
           </div>
         )}
         <div>

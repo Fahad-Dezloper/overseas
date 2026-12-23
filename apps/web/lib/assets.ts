@@ -28,6 +28,10 @@ export interface Asset {
   stellar?: { code: string; issuer?: string };
   /** Base route: token contract on this network, and the mainnet pool its chart is read from. */
   base?: { address: string; decimals: number; pool: string };
+  /** Binance market of the same token, for its chart. */
+  binance?: string;
+  /** Chainlink price contract on Base mainnet, and how often it promises to update, in seconds. */
+  feed?: { address: `0x${string}`; heartbeat: number };
   /** Largest order in USDC. Undefined on testnet demo assets. */
   limitUsdc?: number;
   /** Demo asset without value. */
@@ -45,19 +49,19 @@ const xlm: Asset = { id: "XLM", code: "XLM", name: "Stellar Lumens", category: "
 
 const BASE_ASSETS: Asset[] = [
   {
-    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", limitUsdc: 50_000,
+    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", binance: "PAXGUSDC", feed: { address: "0xd49c546D32D5472a7F7704EC183128512a1B2fcb", heartbeat: 86_400 }, limitUsdc: 50_000,
     base: { address: "0xe904AEA5E1b110c9174728fA2efFc8aeD19E98Ef", decimals: 18, pool: "0x108c5c97155d35847c61683f1a254d9c0470a591" },
   },
   {
-    id: "ZCHF", code: "ZCHF", name: "Swiss franc", category: "currency", logo: "/tokens/zchf.png", route: "base", dp: 4, about: "Franc token from the Frankencoin protocol, backed by collateral on chain.", limitUsdc: 50_000,
+    id: "ZCHF", code: "ZCHF", name: "Swiss franc", category: "currency", logo: "/tokens/zchf.png", route: "base", dp: 4, about: "Franc token from the Frankencoin protocol, backed by collateral on chain.", feed: { address: "0x3A1d6444fb6a402470098E23DaD0B7E86E14252F", heartbeat: 86_400 }, limitUsdc: 50_000,
     base: { address: "0xD4dD9e2F021BB459D5A5f6c24C12fE09c5D45553", decimals: 18, pool: "0x80891885537e20e240987385490017fc03d9d7ed" },
   },
   {
-    id: "XSGD", code: "XSGD", name: "Singapore dollar", category: "currency", logo: "/tokens/xsgd.png", route: "base", dp: 4, about: "Singapore dollar token issued by StraitsX.", limitUsdc: 50_000,
+    id: "XSGD", code: "XSGD", name: "Singapore dollar", category: "currency", logo: "/tokens/xsgd.png", route: "base", dp: 4, about: "Singapore dollar token issued by StraitsX.", feed: { address: "0x81575495532fB311Efc5C993B612564274F0949b", heartbeat: 86_400 }, limitUsdc: 50_000,
     base: { address: "0x0A4C9cb2778aB3302996A34BeFCF9a8Bc288C33b", decimals: 6, pool: "0x08537fb017485dab8bdd9af3fb7d9cd56e98cb61" },
   },
   {
-    id: "tGBP", code: "tGBP", name: "British pound", category: "currency", logo: "/tokens/tgbp.png", route: "base", dp: 4, about: "Tokenised pound.", limitUsdc: 5_000,
+    id: "tGBP", code: "tGBP", name: "British pound", category: "currency", logo: "/tokens/tgbp.png", route: "base", dp: 4, about: "Tokenised pound.", feed: { address: "0xCceA6576904C118037695eB71195a5425E69Fa15", heartbeat: 86_400 }, limitUsdc: 5_000,
     base: { address: "0x27f6c8289550fCE67f6B50BeD1F519966aFE5287", decimals: 18, pool: "0xe530b3f533193d00ba65d16f19fe227779fab2fc" },
   },
 ];
@@ -72,12 +76,12 @@ const LISTS: Record<NetworkId, Asset[]> = {
   mainnet: [
     BASE_ASSETS[0]!,
     {
-      id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Euro token issued by Circle.", limitUsdc: 25_000,
+      id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Euro token issued by Circle.", feed: { address: "0x9867186e52d2F1C2c565CDA6E747101Fa56501e0", heartbeat: 3_600 }, limitUsdc: 25_000,
       stellar: { code: "EURC", issuer: "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2" },
     },
     ...BASE_ASSETS.slice(1),
     {
-      id: "ZARZ", code: "ZARZ", name: "South African rand", category: "currency", logo: "/tokens/zarz.png", route: "stellar", dp: 5, about: "Rand token issued by Zeam.", limitUsdc: 2_500,
+      id: "ZARZ", code: "ZARZ", name: "South African rand", category: "currency", logo: "/tokens/zarz.png", route: "stellar", dp: 5, about: "Rand token issued by Zeam.", feed: { address: "0x2ecc8A8B370fC6a217166b2782a35339bEBEe98B", heartbeat: 3_600 }, limitUsdc: 2_500,
       stellar: { code: "ZARZ", issuer: "GAROH4EV3WVVTRQKEY43GZK3XSRBEYETRVZ7SVG5LHWOAANSMCTJBB3U" },
     },
     { id: "USTRY", code: "USTRY", name: "US treasuries", category: "bond", logo: "/tokens/ustry.png", route: "stellar", dp: 4, about: "A bond token from Etherfuse that earns yield. It is not cash.", limitUsdc: 100_000, stellar: { code: "USTRY", issuer: ETHERFUSE } },

@@ -2,11 +2,13 @@
 import { CandlestickSeries, createChart, HistogramSeries, LineStyle, type IChartApi, type ISeriesApi, type UTCTimestamp } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 import { useCandles } from "@/hooks/useMarkets";
-import { realAsset, type Asset } from "@/lib/assets";
+import type { Asset } from "@/lib/assets";
 import { TIMEFRAMES, type Timeframe } from "@/lib/horizon";
 import { trimWicks, type Candle } from "@/lib/trade/book";
 import { cssVar, seriesColors, themeOptions } from "../ui/chartTheme";
 import { Empty } from "../ui/Feedback";
+
+const SOURCE = { binance: "Binance PAXG/USDC, live", pool: "Pool on Base, from GeckoTerminal", stellar: "Trades on Stellar mainnet" };
 
 /** Bars in view when a timeframe opens. The rest is reached by dragging. */
 const VISIBLE = 90;
@@ -29,7 +31,7 @@ export function SpotChart({ asset }: { asset: Asset }) {
   const chart = useRef<{ api: IChartApi; bars: ISeriesApi<"Candlestick">; volume: ISeriesApi<"Histogram"> } | null>(null);
   const shown = useRef("");
   const data = useRef<Candle[]>([]);
-  const rows = q.data;
+  const rows = q.data?.rows;
 
   useEffect(() => {
     if (!el.current) return;
@@ -71,7 +73,6 @@ export function SpotChart({ asset }: { asset: Asset }) {
     }
   }, [rows, tf]);
 
-  const base = realAsset(asset).route === "base";
   return (
     <section className="panel chart-panel" aria-label={`${asset.code} price chart`}>
       <div className="panel-head">
@@ -83,7 +84,7 @@ export function SpotChart({ asset }: { asset: Asset }) {
           ))}
         </div>
         <span className="help push">{asset.test && "Real price: "}
-          {base ? "Base mainnet pool, from GeckoTerminal" : "trades on Stellar mainnet"}</span>
+          {q.data && SOURCE[q.data.source]}</span>
       </div>
       <div className="chart-body">
         <div ref={el} className="chart-canvas" />

@@ -31,6 +31,11 @@ describe("limits", () => {
     expect(order({ impact: 0.8 })?.level).toBe("warn");
     expect(order({ impact: 3.1 })?.level).toBe("block");
     expect(order({ impact: -1 })).toBeNull();
+    // A pool can agree with itself and still be wrong.
+    expect(order({ offReference: 1.4 })).toBeNull();
+    expect(order({ offReference: -8 })).toBeNull();
+    expect(order({ offReference: 2 })?.level).toBe("warn");
+    expect(order({ offReference: 6 })?.level).toBe("block");
   });
 
   it("follows the room the quote reports, and lets test orders be small", () => {

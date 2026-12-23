@@ -1,9 +1,10 @@
 /** Server-side reader of GeckoTerminal's public API, with a shared cache. */
 import { unstable_cache } from "next/cache";
 import type { Asset } from "../assets";
-import type { BasePrice } from "../gecko";
+import type { BaseChart, BasePrice } from "../gecko";
 import { DataError, getJson } from "../horizon";
 import { mergeCandles, type Candle } from "../trade/book";
+import { binanceCandles } from "./binance";
 
 const API = "https://api.geckoterminal.com/api/v2";
 /** GeckoTerminal counts calls per address, so one refusal pauses every request to it. */
@@ -53,8 +54,16 @@ const SERIES = [
   { from: 0, path: "minute?aggregate=5&limit=600", ttl: 120 },
 ];
 
-/** Bars oldest first. */
-export async function baseCandles(a: Asset, seconds: number): Promise<Candle[]> {
+/** Bars oldest first. Binance where the token trades there, because it is live. The pool on Base otherwise. */
+export async function baseCandles(a: Asset, seconds: number): Promise<BaseChart> {
+  if (a.binance) {
+    const rows = await binanceCandles(a.binance, seconds).catch(() => null);
+    if (rows) return { source: "binance", rows };
+  }
+  return { source: "pool", rows: await poolCandles(a, seconds) };
+}
+
+async function poolCandles(a: Asset, seconds: number): Promise<Candle[]> {
   const s = SERIES.find((x) => seconds >= x.from)!;
   const r = await cached<{ data: { attributes: { ohlcv_list: number[][] } } }>(`/networks/base/pools/${a.base!.pool}/ohlcv/${s.path}&currency=usd&token=${a.base!.address}`, s.ttl);
   const rows = r.data.attributes.ohlcv_list.map((c) => ({ time: c[0]!, open: c[1]!, high: c[2]!, low: c[3]!, close: c[4]!, volume: c[5]! })).sort((x, y) => x.time - y.time);

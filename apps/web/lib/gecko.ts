@@ -1,6 +1,6 @@
 /**
  * Prices and charts of the tokens on Base. The price is read from the pools themselves, the same way an order
- * is quoted. Daily changes and charts come from GeckoTerminal through this app's own cached endpoint.
+ * is quoted. Daily changes and charts come from Binance and GeckoTerminal through this app's own cached endpoint.
  */
 import { baseClient, quotePools, REMOTE } from "@orbitfx/sdk";
 import type { Asset } from "./assets";
@@ -12,6 +12,11 @@ export interface BasePrice {
   changePct: number | null;
   /** 24 h volume in USD. */
   volume: number | null;
+}
+
+export interface BaseChart {
+  source: "binance" | "pool";
+  rows: Candle[];
 }
 
 const SOURCE = "The price service for Base";
@@ -43,4 +48,4 @@ export async function fetchBasePrices(): Promise<Record<string, BasePrice>> {
   );
 }
 export const fetchBaseSparks = () => getJson<Record<string, number[]>>("/api/base/sparks", SOURCE);
-export const fetchBaseCandles = (a: Asset, tf: string) => getJson<Candle[]>(`/api/base/candles?${new URLSearchParams({ asset: a.id, tf })}`, SOURCE);
+export const fetchBaseCandles = (a: Asset, tf: string) => getJson<BaseChart>(`/api/base/candles?${new URLSearchParams({ asset: a.id, tf })}`, SOURCE);

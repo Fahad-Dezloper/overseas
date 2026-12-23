@@ -15,10 +15,10 @@ import { setNetwork, useNetwork } from "@/lib/network";
 import { remote, RemoteUnavailableError, type RemoteHolding, type RemoteOrder } from "@/lib/remote";
 import { useSlippage } from "@/lib/settings";
 import { getQuote, type Quote } from "@/lib/trade/quote";
-import { orderProblem, walletProblem, type Problem, type Side } from "@/lib/trade/rules";
+import { impactPct, orderProblem, walletProblem, type Problem, type Side } from "@/lib/trade/rules";
 import { toast, updateToast } from "@/lib/toast";
 import { useDebounced } from "./useDebounced";
-import { useMarkets } from "./useMarkets";
+import { useMarkets, useReferences } from "./useMarkets";
 import { useNow } from "./useNow";
 import { revalidate, useQuery } from "./useQuery";
 import { useAccount, useWallet } from "./useWallet";
@@ -55,6 +55,7 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
   const holdings = useRemoteHoldings(w.address);
   const slippageBps = useSlippage();
   const { stats } = useMarkets();
+  const references = useReferences();
   const now = useNow();
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<OrderOutcome | null>(null);
@@ -79,7 +80,10 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
   const price = stats[asset.id]?.price ?? null;
   const amountIn = Number(clean || NaN);
   const usd = side === "buy" ? amountIn : quote ? quote.received : price === null ? null : amountIn * price;
-  const problem: Problem | null = orderProblem({ asset, side, amountIn, usd: Number.isFinite(usd) ? usd : null, impact: quote?.impact ?? null, maxUsdc: quote?.maxUsdc });
+  // Test pools keep the price they were opened with, so comparing them with the real market says nothing.
+  const reference = asset.test ? undefined : references.data?.[asset.id];
+  const offReference = quote && reference ? impactPct(side, quote.amountIn, quote.received, reference.price) : null;
+  const problem: Problem | null = orderProblem({ asset, side, amountIn, usd: Number.isFinite(usd) ? usd : null, impact: quote?.impact ?? null, offReference, maxUsdc: quote?.maxUsdc });
 
   // What the user pays with, and what is left of it.
   const pay = side === "buy" ? USDC[n] : asset;
@@ -168,6 +172,7 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
     refetch: q.refetch,
     noRoute,
     problem,
+    offReference,
     issue,
     wrongNetwork,
     closed: closed ? (available.reason ?? "This asset is not available yet.") : null,
