@@ -20,6 +20,9 @@ const DELAYED_AFTER = 90;
 const NEVER_SENT_AFTER = 330;
 const DAY = 86_400;
 
+/** Orders whose state was read from the chains since the page opened. */
+const checked = new Set<string>();
+
 const USDC_DECIMALS = 6;
 const usdc = (v: bigint) => formatUnits(v, USDC_DECIMALS);
 const now = () => Math.floor(Date.now() / 1000);
@@ -123,6 +126,7 @@ export const api: RemoteApi = {
     const net = live(network);
     const status = await trackOrder(net, id);
     const order = status.stage === "confirming" && (await neverHappened(net, stored)) ? dropped(stored) : view(net, stored, status);
+    checked.add(id);
     rememberOrder({ ...stored, last: order });
     return order;
   },
@@ -132,7 +136,7 @@ export const api: RemoteApi = {
     const known = new Set(loadOrders(network).map((o) => o.id));
     // Best effort: without it the list still shows what this browser placed.
     for (const o of await findOrders(net, stellarAddress).catch(() => [])) if (!known.has(o.id)) rememberOrder(o);
-    return loadOrders(network).filter((o) => o.owner === stellarAddress).map((o) => o.last ?? view(net, o, { stage: "confirming" }));
+    return loadOrders(network).filter((o) => o.owner === stellarAddress).map((o) => listed(net, o, checked.has(o.id)));
   },
 };
 
@@ -225,6 +229,13 @@ export function view(net: RemoteNetwork, stored: StoredOrder, s: OrderStatus, at
     default:
       return { ...order, state: "failed", message: "The order could not be read. Your USDC is in your Base account. Bring it back from Portfolio." };
   }
+}
+
+/** An order in the list. What happened while nobody looked is unknown, so an old order is not called delayed on a guess. */
+export function listed(net: RemoteNetwork, o: StoredOrder, isChecked: boolean, at = now()): RemoteOrder {
+  const order = o.last ?? view(net, o, { stage: "confirming" }, at);
+  if (isFinal(order) || isChecked || at - o.createdAt < DELAYED_AFTER) return order;
+  return { ...order, state: "checking", message: undefined };
 }
 
 function late(order: RemoteOrder, at: number, deadline?: number): RemoteOrder {

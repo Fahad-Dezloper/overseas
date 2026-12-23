@@ -2,7 +2,7 @@ import { type OrderStatus, REMOTE } from "@orbitfx/sdk";
 import { describe, expect, it } from "vitest";
 import type { StoredOrder } from "./history";
 import { readEvent } from "./discover";
-import { api, view } from "./live";
+import { api, listed, view } from "./live";
 
 const T0 = 1_000_000;
 const net = { ...REMOTE.mainnet };
@@ -40,6 +40,15 @@ describe("what the user sees for a Base order", () => {
 
   it("admits when an order is slow", () => {
     expect(view(net, order(), { stage: "delivering", outbound }, T0 + 200).state).toBe("delayed");
+  });
+
+  it("does not guess that an old order is delayed before checking it", () => {
+    const old = view(net, order(), { stage: "delivering", outbound }, T0 + 200);
+    expect(listed(net, order(), false, T0 + 7_200).state).toBe("checking");
+    expect(listed(net, { ...order(), last: old }, false, T0 + 7_200)).toMatchObject({ state: "checking", message: undefined });
+    expect(listed(net, { ...order(), last: old }, true, T0 + 7_200).state).toBe("delayed");
+    expect(listed(net, order(), false, T0 + 10).state).toBe("active");
+    expect(listed(net, { ...order(), last: { ...old, state: "done" } }, false, T0 + 7_200).state).toBe("done");
   });
 
   it("recognises an order placed on another device", () => {

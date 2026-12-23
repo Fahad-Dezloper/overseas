@@ -13,13 +13,14 @@ import { OrderProgress } from "./OrderProgress";
 
 const STATUS: Record<RemoteOrder["state"], { text: string; tone: string }> = {
   active: { text: "In progress", tone: "" },
+  checking: { text: "Checking…", tone: "" },
   delayed: { text: "Delayed", tone: "warn-text" },
   done: { text: "Complete", tone: "up" },
   refunding: { text: "Refund on its way", tone: "warn-text" },
   refunded: { text: "Refunded", tone: "" },
   failed: { text: "Not filled", tone: "down" },
 };
-const moving = (o: RemoteOrder) => o.state === "active" || o.state === "delayed" || o.state === "refunding";
+const moving = (o: RemoteOrder) => o.state === "active" || o.state === "checking" || o.state === "delayed" || o.state === "refunding";
 
 export function BaseOrders({ address, asset }: { address?: string; asset?: Asset }) {
   const { id: n } = useNetwork();

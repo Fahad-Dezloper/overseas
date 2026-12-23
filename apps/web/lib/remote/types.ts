@@ -60,6 +60,8 @@ export type RemoteStage = (typeof REMOTE_STAGES)[number];
 
 export type RemoteOrderState =
   | "active"
+  /** An older order whose current state has not been read from the chains yet. */
+  | "checking"
   /** Longer than expected. Funds are safe; nothing to do. */
   | "delayed"
   | "done"

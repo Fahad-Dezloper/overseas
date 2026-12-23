@@ -8,7 +8,7 @@ import { remote, REMOTE_STAGES, type RemoteOrder, type RemoteStage } from "@/lib
 import { Check, Close, External } from "../ui/icons";
 import { Note } from "../ui/Feedback";
 
-const LIVE = new Set<RemoteOrder["state"]>(["active", "delayed", "refunding"]);
+const LIVE = new Set<RemoteOrder["state"]>(["active", "checking", "delayed", "refunding"]);
 
 const LABELS: Record<RemoteOrder["side"], Record<RemoteStage, string>> = {
   buy: { signed: "Signed on Stellar", bridged: "Confirmed by Circle", swapped: "Bought on Base", done: "In your account on Base" },
@@ -17,6 +17,7 @@ const LABELS: Record<RemoteOrder["side"], Record<RemoteStage, string>> = {
 
 const HEADLINE: Record<RemoteOrder["state"], string> = {
   active: "Order in progress",
+  checking: "Checking where this order is",
   delayed: "Taking longer than usual",
   done: "Order complete",
   refunding: "Not filled, money on its way back",
@@ -59,6 +60,7 @@ export function OrderProgress({ order, asset, onChange }: { order: RemoteOrder; 
           );
         })}
       </ol>
+      {o.state === "checking" && q.error && <Note tone="warn">This order could not be checked just now. Trying again by itself.</Note>}
       {o.state === "done" && o.received && (
         <Note tone="good">
           You received {fmtAmount(Number(o.received))} {o.side === "buy" ? asset.code : "USDC"}.
