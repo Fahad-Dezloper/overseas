@@ -14,7 +14,7 @@ You pay in USDC on Stellar and sign once. If the asset has a good market on Stel
 | | Testnet | Mainnet |
 |---|---|---|
 | Stellar route | Works: real testnet swaps through our router contract | Live prices. Orders are switched off |
-| Base route | Gateway live on Stellar testnet. Orders are confirmed by Circle. The Base side is deployed next | Live quotes from the real pools. No contracts deployed |
+| Base route | Works: orders fill in real pools on Base Sepolia and the money returns to Stellar ([evidence](docs/SPOT-DESIGN.md#evidence)) | Live quotes from the real pools. No contracts deployed |
 
 Known limits:
 - **The contracts have not been audited.** Mainnet deployment is blocked by a flag for that reason.
@@ -58,7 +58,7 @@ pnpm --filter @orbitfx/web dev      # http://localhost:3000, no server or keys n
 
 Everything on screen is read from public sources: Stellar Horizon and RPC, Base RPC, Circle. Use the switch at the top for testnet or mainnet. On testnet, the wallet menu gets you test money.
 
-The testnet also needs our two relayers for prices and for orders on Base. To run your own, see [.env.example](.env.example), then:
+The testnet also needs our two relayers for prices and for orders on Base. Restart them after a new deployment. To run your own, see [.env.example](.env.example), then:
 
 ```bash
 pnpm --filter @orbitfx/keeper start

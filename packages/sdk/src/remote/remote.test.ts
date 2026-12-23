@@ -5,7 +5,7 @@ import { routerAbi } from "./abi.js";
 import { REMOTE } from "./network.js";
 import { readOrder } from "./order.js";
 import { circleFee, impactBps, MAX_RELAY_FEE, relayCost } from "./quote.js";
-import { expiresAtBlock, isHomebound, isOutbound, isRefund, readExecution } from "./track.js";
+import { blocksWhen, expiresAtBlock, isHomebound, isOutbound, isRefund, readExecution } from "./track.js";
 
 const OWNER_G = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
 const OWNER = "0x3b9911380efe988ba0a8900eb1cfe44f366f7dbe946bed077240f7f624df15c5" as Hex;
@@ -127,6 +127,24 @@ describe("reading what happened on Base", () => {
 
   it("ignores other orders in the same transaction", () => {
     expect(read(log("SentHome", "uint256", [98n], pad("0x08", { size: 32 })))).toBeNull();
+  });
+});
+
+describe("finding the block an order arrived in", () => {
+  it("narrows any age down to a range one log query allows", async () => {
+    const latest = 75_000_000n;
+    for (const arrived of [latest, latest - 1n, latest - 199n, latest - 200n, latest - 201n, latest - 50_000n, 201n, 1n, 0n]) {
+      let calls = 0;
+      const range = await blocksWhen(async (b) => (calls++, b >= arrived), latest, 200n);
+      expect(range!.from <= arrived && arrived <= range!.to, `${arrived}`).toBe(true);
+      expect(range!.to - range!.from + 1n <= 200n).toBe(true);
+      expect(range!.from >= 0n).toBe(true);
+      expect(calls).toBeLessThan(35);
+    }
+  });
+
+  it("finds nothing for an order that has not arrived", async () => {
+    expect(await blocksWhen(async () => false, 1_000n, 200n)).toBeNull();
   });
 });
 

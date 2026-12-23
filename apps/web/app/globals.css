@@ -1780,7 +1780,7 @@ button.book-row:focus-visible {
   font-weight: 400;
 }
 
-.history li {
+.history > li {
   display: flex;
   align-items: center;
   gap: 12px;

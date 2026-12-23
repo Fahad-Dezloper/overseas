@@ -1,6 +1,6 @@
 "use client";
 /** Orders that cross to Base, newest first. The ones still moving are open; the rest open on click. */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useQuery } from "@/hooks/useQuery";
 import { assetOf, type Asset } from "@/lib/assets";
 import { fmtAgo, fmtAmount } from "@/lib/format";
@@ -26,7 +26,10 @@ export function BaseOrders({ address, asset }: { address?: string; asset?: Asset
   const { ready, reason } = remote.availability(n);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const q = useQuery<RemoteOrder[]>(ready && address ? `remote:orders:${n}:${address}` : null, () => remote.orders(n, address!), { refreshMs: 10_000 });
-  const rows = (q.data ?? []).filter((o) => !asset || o.assetId === asset.id);
+  /** An open row checks its order more often than the list does, so its news counts here too. */
+  const [news, setNews] = useState<Record<string, RemoteOrder>>({});
+  const keep = useCallback((o: RemoteOrder) => setNews((v) => (v[o.id] === o ? v : { ...v, [o.id]: o })), []);
+  const rows = (q.data ?? []).map((o) => (moving(o) ? (news[o.id] ?? o) : o)).filter((o) => !asset || o.assetId === asset.id);
   return (
     <section className="panel" aria-labelledby="base-orders">
       <div className="panel-head">
@@ -73,7 +76,7 @@ export function BaseOrders({ address, asset }: { address?: string; asset?: Asset
                   </span>
                   <ChevronDown size={14} />
                 </button>
-                {shown && <OrderProgress order={o} asset={a} />}
+                {shown && <OrderProgress order={o} asset={a} onChange={keep} />}
               </li>
             );
           })}

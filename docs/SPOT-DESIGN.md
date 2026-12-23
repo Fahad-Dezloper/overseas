@@ -88,7 +88,7 @@ Per order, so no wallet tracking is needed. Splitting a Stellar order avoids the
 - **Price.** Orders can be seen before they fill, so expect to get close to the signed minimum on a busy market. That is why the app keeps the minimum tight and shows it.
 - **One market.** An asset on Base can only be sold in a pool against USDC. If its liquidity left or its issuer froze it, it would be stuck there.
 
-## What has been proven
+## Evidence
 
 | Claim | Evidence |
 |---|---|
@@ -96,7 +96,10 @@ Per order, so no wallet tracking is needed. Splitting a Stellar order avoids the
 | The Base router accepts that message, and an expired order sends the money back | Same message, run on a local copy of Base Sepolia |
 | The contracts work with Circle's live contracts and the real gold, franc, SGD and pound pools | Fork tests in `packages/evm/test/fork`; 100 USDC in and out returned 99.50 to 99.54 |
 | A buy, a sale and a refund run through our relayer with one signature each | 23 December: real testnet orders [`a7c00415…`](https://stellar.expert/explorer/testnet/tx/a7c00415920bf6604d91d9d715c249803e491c129d9a803799363e8faa9d04b9), [`e2cad35b…`](https://stellar.expert/explorer/testnet/tx/e2cad35bbfbe2ea46e47f7d6af871be8c3cbb2f27648986607931bfd156ebe39) and [`ba23c142…`](https://stellar.expert/explorer/testnet/tx/ba23c1420404584382b9a868a470204043625f69daf48e8de545eece93616365), confirmed by Circle and delivered to a local copy of Base Sepolia. Bought 33 seconds and sold 22 seconds after signing |
-| Not yet proven: a full round trip on the public test networks | `pnpm --filter @orbitfx/keeper remote:demo` |
+| A full round trip on the public test networks: 10 USDC to gold on Base and back | 23 December. Buy, 17 seconds: [`f17c364e…`](https://stellar.expert/explorer/testnet/tx/f17c364efe42b626f7aca15eb6f590641d18c4247fba80da550b03f5f17cfbb5) then [`0x7d4ebec1…`](https://sepolia.basescan.org/tx/0x7d4ebec18fd522b95494bb1d02eb1af642ab6cd17c17496424c5c7a15b3c9699). Sale, 31 seconds: [`a042178f…`](https://stellar.expert/explorer/testnet/tx/a042178fa93aabd52c72f57307df27045f838a07948d6504bc027e30f5695cb0), [`0xd785def5…`](https://sepolia.basescan.org/tx/0xd785def5280f33dcfc20757180e4a1fd5e31a7e34c30d278e74ee4cb5c181121), paid out in [`4437fe34…`](https://stellar.expert/explorer/testnet/tx/4437fe3457503c397064ca62738a92967d8c8fd59557389ed3983b2c9be2ebe5). 9.91 USDC came back |
+| A purchase that cannot fill is refunded to the Stellar wallet | Same day: [`21fb49ac…`](https://stellar.expert/explorer/testnet/tx/21fb49acb5cad0ae3b47eb4e7f461131acb4b75b0aa7e0b80b4d9406ec578598), refunded in [`0x34650b7e…`](https://sepolia.basescan.org/tx/0x34650b7ed34ab541529e2fc299227031f0199879d50c95316a66427944d64c01). It cost 0.02 USDC. Two relayers raced to deliver it and it was paid once |
+
+Repeat it with `pnpm --filter @orbitfx/keeper remote:demo`.
 
 ## Testnet demo
 

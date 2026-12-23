@@ -12,6 +12,7 @@
     "start": "tsx src/main.ts",
     "router:demo": "tsx scripts/router-testnet-demo.ts",
     "remote": "tsx src/remote/index.ts",
+    "base:fund": "tsx scripts/fund-base.ts",
     "circle:usdc": "tsx scripts/circle-usdc.ts",
     "remote:demo": "tsx scripts/remote-testnet-demo.ts",
     "topup": "tsx scripts/topup-xlm.ts"

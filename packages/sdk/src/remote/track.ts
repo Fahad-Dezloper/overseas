@@ -132,23 +132,44 @@ export function readExecution(net: RemoteNetwork, receipt: Pick<TransactionRecei
   return x;
 }
 
-/** Public Base nodes limit how far back one log query may look. */
-const LOG_WINDOW = 9_000n;
+/** Public Base nodes answer log queries over 200 blocks at most, which is 40 seconds. */
+const LOG_WINDOW = 200n;
 
+/**
+ * Narrows down when something that stays true became true: the result is at most `width` blocks ending at a
+ * block where it holds, and holding it did not start before them. Null if it never held up to `latest`.
+ */
+export async function blocksWhen(holds: (block: bigint) => Promise<boolean>, latest: bigint, width: bigint): Promise<{ from: bigint; to: bigint } | null> {
+  if (!(await holds(latest))) return null;
+  let to = latest;
+  let before = -1n;
+  // Step back in growing jumps first, because most orders are recent.
+  for (let jump = width; to - jump >= 0n; jump *= 8n) {
+    if (!(await holds(to - jump))) {
+      before = to - jump;
+      break;
+    }
+    to -= jump;
+  }
+  while (to - before > width) {
+    const middle = (to + before) / 2n;
+    if (await holds(middle)) to = middle;
+    else before = middle;
+  }
+  return { from: before + 1n, to };
+}
+
+/** Circle's contract on Base remembers every delivered message, so its past state shows when ours arrived. */
 async function findExecution(net: RemoteNetwork, nonce: Hex, client: PublicClient): Promise<Execution | null> {
   if (!net.base.router) return null;
-  const latest = await client.getBlockNumber();
+  const deliveredBy = async (blockNumber: bigint) =>
+    (await client.readContract({ address: net.base.messageTransmitter, abi: transmitterAbi, functionName: "usedNonces", args: [nonce], blockNumber })) !== 0n;
+  const range = await blocksWhen(deliveredBy, await client.getBlockNumber(), LOG_WINDOW);
+  if (!range) return null;
   const events = routerAbi.filter((x) => x.type === "event");
-  // About a day of blocks, newest first.
-  for (let i = 0n; i < 5n; i++) {
-    const toBlock = latest - i * LOG_WINDOW;
-    if (toBlock <= 0n) break;
-    const fromBlock = toBlock > LOG_WINDOW ? toBlock - LOG_WINDOW + 1n : 0n;
-    const logs = await client.getLogs({ address: net.base.router, events, fromBlock, toBlock });
-    const hit = logs.find((l) => "nonce" in l.args && l.args.nonce === nonce);
-    if (hit) return readExecution(net, await client.getTransactionReceipt({ hash: hit.transactionHash }), nonce);
-  }
-  return null;
+  const logs = await client.getLogs({ address: net.base.router, events, fromBlock: range.from, toBlock: range.to });
+  const hit = logs.find((l) => "nonce" in l.args && l.args.nonce === nonce);
+  return hit ? readExecution(net, await client.getTransactionReceipt({ hash: hit.transactionHash }), nonce) : null;
 }
 
 /** Pass the previous status to skip steps that are already known. */

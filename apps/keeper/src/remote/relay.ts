@@ -18,6 +18,8 @@ import { isClosed, type Job, type Store } from "./store.js";
 /** Most gas an order may use. Listed markets need about a third of it. If it runs out, nothing has happened. */
 const EXECUTE_GAS = 1_700_000n;
 const TICK_MS = 2_500;
+/** About 2 seconds, so a short reorganisation of Base cannot make us forget an order. */
+const CONFIRMATIONS = 10;
 /** Stellar RPC keeps about a week of events. On a first start, look back one day. */
 const FIRST_LOOKBACK_LEDGERS = 17_280;
 
@@ -153,7 +155,7 @@ export class Relay {
   }
 
   private async confirm(job: Job, hash: Hash, nonce: Hex): Promise<void> {
-    const receipt = await this.client.waitForTransactionReceipt({ hash, confirmations: 2, timeout: 60_000 });
+    const receipt = await this.client.waitForTransactionReceipt({ hash, confirmations: CONFIRMATIONS, timeout: 60_000 });
     if (receipt.status !== "success") {
       // Someone else may have delivered it first, which is fine.
       if (await isDelivered(this.o.net, nonce, this.client)) return;
@@ -216,4 +218,8 @@ export class Relay {
   }
 }
 
-const message = (e: unknown) => (e instanceof Error ? ((e as { shortMessage?: string }).shortMessage ?? e.message) : String(e)).slice(0, 400);
+const message = (e: unknown) => {
+  if (!(e instanceof Error)) return String(e).slice(0, 400);
+  const { shortMessage, details } = e as { shortMessage?: string; details?: string };
+  return [shortMessage ?? e.message, details].filter(Boolean).join(" ").slice(0, 400);
+};

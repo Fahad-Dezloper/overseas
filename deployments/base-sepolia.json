@@ -3,6 +3,27 @@
   "router": "0x587B2132E53ba75Cbff0699A0673a57Df9405324",
   "accountImplementation": "0x6fce94DA12d5e572055ad87b95f176B7bE2DFeB6",
   "gateway": "CA72WLU5THP7VYWPPJ77PCFBCW3N5CJMTV33DSOC7QFZC7YZWZV6XPUI",
-  "assets": {},
-  "txs": {}
+  "assets": {
+    "PAXG": {
+      "token": "0xdaE69E72F7a3709370025434994C1bd3C9bb14CF",
+      "pool": "0x438f15E1f81bd41ce60AE8E86623A613bADa86B4"
+    },
+    "ZCHF": {
+      "token": "0xc994c58Fe3f48F24E565812f132bF6eD2942dcAb",
+      "pool": "0x2D5Fbb240ceEA32b26179ddf2936426aEcDAE2d9"
+    },
+    "XSGD": {
+      "token": "0x7103bF5548f7fcBCF1Ac35A9a0f1172ae6438138",
+      "pool": "0x7B2a1F3bb5933B6665073EFa5f049D29b2c04011"
+    },
+    "tGBP": {
+      "token": "0xce2835F68aC4b0627ff097743676DCb0820B8fBe",
+      "pool": "0xBdFaA2bb43b8D0BbedeC87838b2eC984b5321B6c"
+    }
+  },
+  "txs": {
+    "router": "0x3e28e72fb0679589e61ff0a84d73300ae48037dff55d9a70f25fb6dea9cf99c9",
+    "usdc_from_stellar": "379fc0198e448b092e6a0848e169ec5bec725b443c8ca734892f37474aa24394",
+    "usdc_on_base": "0xc3adbd9e64a2eae95eda5a4e03bfd0bc6ccc5ac23ac12ac7e3af91088d76898c"
+  }
 }
