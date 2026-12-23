@@ -3,8 +3,7 @@
 //! Conventions (used everywhere, never mixed):
 //! - Prices: i128 with `PRICE_DECIMALS` (14) decimals, asset priced in USD.
 //! - Token amounts (USDC): i128 in the token's 7 decimals ("stroops").
-//! - Rates and fees: basis points (1 bp = 0.01%) or `RATE_SCALE` (1e18) for per-second rates
-//!   (1e18 keeps a 1% APR rate exact to ~9 significant digits).
+//! - Rates and fees: basis points (1 bp = 0.01%).
 //!
 //! All helpers return `None` on overflow or division by zero; callers turn that into a contract error.
 #![no_std]
@@ -12,9 +11,8 @@
 pub const PRICE_DECIMALS: u32 = 14;
 pub const PRICE_SCALE: i128 = 100_000_000_000_000; // 1e14
 pub const BPS: i128 = 10_000;
-pub const RATE_SCALE: i128 = 1_000_000_000_000_000_000; // 1e18
 
-/// Rounding direction. Always round against the trader and in favour of the vault.
+/// Rounding direction.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Round {
     Down,
@@ -70,17 +68,6 @@ pub fn deviation_bps(a: i128, b: i128) -> Option<i128> {
     }
     let diff = (a - b).checked_abs()?;
     mul_div(diff, BPS, b, Round::Up)
-}
-
-/// PnL in token units of a position.
-/// size_usd: notional in token units (USDC 7 decimals). Long profits when exit > entry.
-pub fn pnl(size: i128, entry_price: i128, exit_price: i128, is_long: bool) -> Option<i128> {
-    if entry_price <= 0 || exit_price <= 0 || size < 0 {
-        return None;
-    }
-    let delta = if is_long { exit_price.checked_sub(entry_price)? } else { entry_price.checked_sub(exit_price)? };
-    // Round down: profits are rounded toward the vault (a negative result floors to a bigger loss).
-    mul_div(size, delta, entry_price, Round::Down)
 }
 
 #[cfg(test)]

@@ -729,16 +729,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40404c3f5f511ec4da6fe866ddf6a717c309fdbb69fbbad7b0f3edab8f2e835f"
 
 [[package]]
-name = "exchange"
-version = "0.1.0"
-dependencies = [
- "fx-math",
- "oracle-adapter",
- "soroban-sdk",
- "test-oracle",
-]
-
-[[package]]
 name = "ff"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -798,6 +788,13 @@ dependencies = [
 
 [[package]]
 name = "fx-math"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "gateway"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",

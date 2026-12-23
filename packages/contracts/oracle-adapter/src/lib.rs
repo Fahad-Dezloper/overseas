@@ -137,7 +137,7 @@ impl OracleAdapter {
         !cfg.fx_hours || !fx_weekend(env.ledger().timestamp())
     }
 
-    /// Latest safe price. Used for liquidations, PnL display and vault valuation.
+    /// Latest safe price. The swap router checks every swap against it.
     pub fn quote(env: Env, market: Symbol) -> Quote {
         let cfg = Self::load(&env, &market);
         let pd = Sep40Client::new(&env, &cfg.primary.oracle)
@@ -146,7 +146,7 @@ impl OracleAdapter {
         Self::validate(&env, &cfg, pd)
     }
 
-    /// First oracle round strictly after `after`. Used to fill orders placed at time `after`.
+    /// First oracle round strictly after `after`.
     pub fn quote_after(env: Env, market: Symbol, after: u64) -> Quote {
         let cfg = Self::load(&env, &market);
         let feed = Sep40Client::new(&env, &cfg.primary.oracle);

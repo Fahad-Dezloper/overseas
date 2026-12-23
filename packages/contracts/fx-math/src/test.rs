@@ -34,16 +34,3 @@ fn deviation() {
     assert_eq!(deviation_bps(100, 100), Some(0));
     assert_eq!(deviation_bps(100, 0), None);
 }
-
-#[test]
-fn pnl_long_short() {
-    let size = 10_000_000_000; // 1,000 USDC notional
-    let e = PRICE_SCALE; // 1.0
-    let up = PRICE_SCALE * 101 / 100; // +1%
-    assert_eq!(pnl(size, e, up, true), Some(10_0000000));
-    assert_eq!(pnl(size, e, up, false), Some(-10_0000000));
-    // rounding favours the vault
-    assert_eq!(pnl(1, 3, 4, true), Some(0)); // 1/3 rounds down
-    assert_eq!(pnl(1, 3, 4, false), Some(-1)); // -1/3 floors to -1
-    assert_eq!(pnl(size, 0, up, true), None);
-}

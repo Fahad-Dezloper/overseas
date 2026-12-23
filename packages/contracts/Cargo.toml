@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["fx-math", "test-oracle", "oracle-adapter", "exchange", "swap-router"]
+members = ["fx-math", "test-oracle", "oracle-adapter", "swap-router", "gateway"]
 
 [workspace.package]
 version = "0.1.0"
