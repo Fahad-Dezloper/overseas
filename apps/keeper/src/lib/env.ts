@@ -1,6 +1,6 @@
 /** Runtime configuration: testnet deployment defaults, overridable through environment variables. */
-import { NETWORKS, padIdFootprint, TESTNET } from "@orbitfx/sdk";
-import { rpc, type Transaction } from "@stellar/stellar-sdk";
+import { NETWORKS, TESTNET } from "@orbitfx/sdk";
+import { rpc } from "@stellar/stellar-sdk";
 
 const env = (name: string, fallback: string) => process.env[name] || fallback;
 
@@ -17,7 +17,6 @@ export const config = {
     horizonUrl: env("MAINNET_HORIZON_URL", NETWORKS.mainnet.horizonUrl),
   },
   contracts: {
-    exchange: env("EXCHANGE_CONTRACT_ID", TESTNET.contracts.exchange),
     adapter: env("ORACLE_ADAPTER_CONTRACT_ID", TESTNET.contracts.adapter),
     testOracle: env("TEST_ORACLE_CONTRACT_ID", TESTNET.contracts.testOracle),
     router: env("SWAP_ROUTER_CONTRACT_ID", TESTNET.contracts.router),
@@ -31,6 +30,3 @@ export const config = {
 };
 
 export const testnetServer = () => new rpc.Server(config.testnet.rpcUrl);
-
-/** Send option for calls that create an order or position (see `padIdFootprint`). */
-export const padIds = { adjust: (tx: Transaction) => padIdFootprint(tx, config.contracts.exchange) };

@@ -1,10 +1,7 @@
 /**
- * Contract error codes. Exchange errors start at 100; oracle adapter errors (1-9) propagate through
- * the exchange unchanged when a price is unavailable (e.g. `NotYet` while the next round is pending).
- * Test-oracle errors (1-2) only occur when calling the oracle directly.
+ * Contract error codes. Each contract has its own range, so a code names its source even when it comes
+ * back through another contract. Test-oracle errors (1-2) only occur when calling the oracle directly.
  */
-import { Error as ExchangeErrorSpec } from "./generated/exchange/index.js";
-
 export const ADAPTER_ERRORS: Record<number, string> = {
   1: "UnknownMarket",
   2: "NoPrice",
@@ -17,11 +14,7 @@ export const ADAPTER_ERRORS: Record<number, string> = {
   9: "FutureTimestamp",
 };
 
-export const EXCHANGE_ERRORS: Record<number, string> = Object.fromEntries(
-  Object.entries(ExchangeErrorSpec).map(([code, { message }]) => [Number(code), message]),
-);
-
-/** `RouterError` in swap-router/src/lib.rs. Prefixed because some names also exist on the exchange. */
+/** `RouterError` in swap-router/src/lib.rs. */
 export const ROUTER_ERRORS: Record<number, string> = {
   900: "RouterPaused",
   901: "RouterExpired",
@@ -42,17 +35,24 @@ export const ORACLE_ERRORS: Record<number, string> = { 1: "NonPositivePrice", 2:
 export const ErrorCode = {
   Stale: 3,
   MarketClosed: 5,
-  NotYet: 7,
-  InsufficientLiquidity: 106,
-  OrderNotFound: 111,
-  PositionNotFound: 112,
-  OpenInterestCap: 115,
-  NotLiquidatable: 120,
-  NotTriggered: 121,
   RouterBelowMinimum: 906,
   RouterBelowOracle: 907,
   RouterOracleUnavailable: 908,
 } as const;
+
+/** Cross-chain gateway. */
+export const GATEWAY_ERRORS: Record<number, string> = {
+  950: "BuysPaused",
+  951: "Expired",
+  952: "BadAmount",
+  953: "AssetNotListed",
+  954: "PoolNotListed",
+  955: "AboveLimit",
+  956: "BadConfig",
+  957: "UnsupportedAddress",
+  958: "MinimumMissing",
+  959: "RelayFeeTooHigh",
+};
 
 /** A contract call that failed in simulation or on-chain with a known contract error code. */
 export class ContractCallError extends Error {
@@ -67,7 +67,7 @@ export class ContractCallError extends Error {
 }
 
 export function errorName(code: number): string {
-  return EXCHANGE_ERRORS[code] ?? ADAPTER_ERRORS[code] ?? ROUTER_ERRORS[code] ?? `Error${code}`;
+  return ADAPTER_ERRORS[code] ?? ROUTER_ERRORS[code] ?? GATEWAY_ERRORS[code] ?? `Error${code}`;
 }
 
 const CONTRACT_ERROR = /Error\(Contract, #(\d+)\)/;
@@ -77,10 +77,4 @@ export function contractErrorCode(err: unknown): number | undefined {
   const text = err instanceof Error ? err.message : String(err);
   const m = CONTRACT_ERROR.exec(text);
   return m?.[1] ? Number(m[1]) : undefined;
-}
-
-/** Code for an exchange `Err({ message })` result returned by a generated client. */
-export function exchangeCodeByName(message: string): number | undefined {
-  const hit = Object.entries(EXCHANGE_ERRORS).find(([, name]) => name === message);
-  return hit ? Number(hit[0]) : undefined;
 }

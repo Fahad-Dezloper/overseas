@@ -1,10 +1,10 @@
 /**
  * Tops up a TESTNET identity with friendbot XLM: funds throwaway accounts (10,000 XLM each) and
- * merges them into the target. Soroban resource fees on testnet are high (a fill costs 15-60 XLM)
- * and the keeper also sponsors the bots' fees, so it needs this before long runs.
+ * merges them into the target. The relayers pay their network fees from it.
  * Usage: pnpm --filter @orbitfx/keeper topup [identity=orbitfx-keeper] [count=1]
  */
-import { BASE_FEE, Horizon, Keypair, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
+import { FEE_BID } from "@orbitfx/sdk";
+import { Horizon, Keypair, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { config } from "../src/lib/env.js";
 import { loadKeypair } from "../src/lib/keys.js";
 
@@ -17,7 +17,7 @@ for (let i = 1; i <= count; i++) {
   const tmp = Keypair.random();
   const funded = await fetch(`https://friendbot.stellar.org/?addr=${tmp.publicKey()}`);
   if (!funded.ok) throw new Error(`friendbot refused: ${funded.status} ${await funded.text()}`);
-  const tx = new TransactionBuilder(await horizon.loadAccount(tmp.publicKey()), { fee: BASE_FEE, networkPassphrase: config.testnet.passphrase })
+  const tx = new TransactionBuilder(await horizon.loadAccount(tmp.publicKey()), { fee: FEE_BID, networkPassphrase: config.testnet.passphrase })
     .addOperation(Operation.accountMerge({ destination: dest }))
     .setTimeout(60)
     .build();

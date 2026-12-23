@@ -4,7 +4,7 @@
  * The test oracle takes one timestamp per `set_prices` call and requires it to strictly increase
  * per asset. Every market is written at the newest Reflector round seen. A market whose own feed
  * has not advanced to that round is carried forward at its latest price (flagged `carried`), so no
- * market goes stale: a stale market with open positions blocks vault deposits and withdrawals.
+ * market goes stale, which would leave the swap router without a price to check against.
  */
 import { ORACLE_RESOLUTION } from "@orbitfx/sdk";
 

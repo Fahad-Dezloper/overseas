@@ -1,14 +1,14 @@
 /**
  * Testnet price relayer. Reads live Reflector MAINNET prices (read-only simulation, nothing is ever
  * sent to mainnet) and writes them to the OrbitFX testnet oracle with the same round timestamp, so
- * testnet trading uses real market prices. Polls every `POLL_SECONDS`; writes once per new round.
+ * the swap router checks trades against real market prices. Polls every `POLL_SECONDS`; writes once per new round.
  */
-import { deviationBps, oracleClient, TxSender, view } from "@orbitfx/sdk";
+import { oracleClient, TxSender, view } from "@orbitfx/sdk";
 import { config, testnetServer } from "../lib/env.js";
 import { loadKeypair } from "../lib/keys.js";
 import type { Logger } from "../lib/log.js";
 import { retry } from "../lib/retry.js";
-import { CHECK_FEEDS, PRIMARY_FEEDS, readFeeds, testnetAsset } from "./feeds.js";
+import { PRIMARY_FEEDS, readFeeds, testnetAsset } from "./feeds.js";
 import { planRound, type Plan, type Reading } from "./plan.js";
 
 const POLL_SECONDS = Number(process.env.RELAYER_POLL_SECONDS ?? 15);
@@ -73,17 +73,7 @@ export function startRelayer(log: Logger, { loop = true } = {}): Relayer {
       allMatch: comparison.every((c) => c.match || c.carried),
       markets: comparison,
     });
-    await logCheckFeeds(readings);
     return plan;
-  }
-
-  async function logCheckFeeds(primary: Reading[]) {
-    const { readings } = await readFeeds(config.mainnet, CHECK_FEEDS);
-    const deviations = readings.flatMap((c) => {
-      const p = primary.find((r) => r.market === c.market);
-      return p ? [{ market: c.market, deviationBps: Number(deviationBps(p.price, c.price)) }] : [];
-    });
-    if (deviations.length) log.info("check feeds (informational; testnet adapter has none configured)", { deviations });
   }
 
   const loopOnce = async () => {

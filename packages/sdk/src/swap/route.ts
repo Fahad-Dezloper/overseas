@@ -7,6 +7,8 @@ import type { Network } from "../clients.js";
 import type { RouterPool } from "../deployment.js";
 import type { Leg } from "../generated/swap_router/index.js";
 
+export type Side = "buy" | "sell";
+
 export interface PoolState {
   venue: "soroswap" | "aquarius";
   reserveIn: bigint;

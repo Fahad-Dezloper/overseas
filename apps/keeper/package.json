@@ -10,25 +10,22 @@
     "test": "vitest run",
     "verify:prices": "tsx scripts/verify-prices.ts",
     "start": "tsx src/main.ts",
-    "keeper": "tsx src/keeper/index.ts",
-    "checkpoint:orders": "tsx scripts/order-checkpoint.ts",
-    "reconcile": "tsx scripts/reconcile.ts",
-    "arb:scan": "tsx scripts/arb-scan.ts",
-    "arb:demo": "tsx scripts/arb-testnet-demo.ts",
     "router:demo": "tsx scripts/router-testnet-demo.ts",
-    "bots": "tsx src/bots/index.ts",
-    "topup": "tsx scripts/topup-xlm.ts",
-    "soak:report": "tsx scripts/soak-report.ts"
+    "remote": "tsx src/remote/index.ts",
+    "circle:usdc": "tsx scripts/circle-usdc.ts",
+    "remote:demo": "tsx scripts/remote-testnet-demo.ts",
+    "topup": "tsx scripts/topup-xlm.ts"
   },
   "dependencies": {
     "@orbitfx/sdk": "workspace:*",
-    "@stellar/stellar-sdk": "^17.4.0"
+    "@stellar/stellar-sdk": "^17.4.0",
+    "viem": "2.58.15"
   },
   "devDependencies": {
     "@orbitfx/tsconfig": "workspace:*",
+    "@types/node": "^22.10.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vitest": "^2.1.0",
-    "@types/node": "^22.10.0"
+    "vitest": "^2.1.0"
   }
 }

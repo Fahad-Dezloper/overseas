@@ -1,175 +1,22 @@
 {
   "network": "testnet",
-  "rpc": "https://soroban-testnet.stellar.org",
-  "passphrase": "Test SDF Network ; September 2015",
   "deployed_at": "2026-12-22T11:52:55Z",
   "contracts": {
-    "usdc": "CAGI73MMYNECUHJPA7B4HWMVPLP2SBC3ITBNTKEHRDP5EBAF2P3GF3A2",
     "test_oracle": "CDY3VKASGDGCR4GYU7HICSU7TDPPT7NBWI7B72PNMMQXBP326GR2WKRM",
     "oracle_adapter": "CC6QQARPW3DEDPIRZUNZINPIEZE5RLXIALXGHC3O4OKLJPKDRZGHNIEJ",
-    "exchange": "CBXSGNC6BZUPBGCLU63BAEEBXPXQHYJ7WH4CBL34WMUU7DBIUPAC3YSD",
-    "swap_router": "CDNAHRLR53K6TBZCSJJOI4VG2ECRHFSBDOPWF4B5XQ4C5SI2WNFHD5RB"
+    "usdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "swap_router": "CAICMQWUOI4YGMWAVUA6ZPNBTMPLZUW7T5XDT234TXGLCZNSJB2TOEXM"
   },
-  "usdc_asset": "USDC:GC45TLBLXRJXV5EAW7FELSRGF27COKVJF6ZHQBAPCAD7VX47VR7GJYCO",
-  "accounts": {
-    "admin": "GC45TLBLXRJXV5EAW7FELSRGF27COKVJF6ZHQBAPCAD7VX47VR7GJYCO",
-    "lp": "GBD7KPBRILEKJT34AVV57OKP3ZPU2ACTB6WY2LCIY2CNMEGQBJFU2UDQ",
-    "trader": "GDOYV7VMJFOPMFZ673V4MAZ3UNW3L2VAOZDRFKDNZQVUO6HSFXXPBZS4",
-    "keeper": "GAHZUL5NWYF2O2M4YZFFOTBZZCMTKNZO52W2S55IMSQQSVYUE2OLJF52"
-  },
-  "markets": [
-    "XLM",
-    "EUR",
-    "XAU",
-    "MXN",
-    "ARS"
-  ],
+  "usdc_asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
   "deploy_txs": {
-    "usdc_sac_deploy": "372fb6d97031cba7ad5e4a38c5dbb9c52ca3c25850291c3fb11fdc772f9e3e2f",
-    "trustline_orbitfx-lp": "e7a6a8de75e50353b047efe05d04b17a7b382029c92f9516a8c0d1122526216c",
-    "trustline_orbitfx-trader": "938ce774a5c67ed9daa270cd39cdb70011c2dead8b86df0c904dfee08b08b0a8",
-    "trustline_orbitfx-keeper": "1e42370c0d663387c6edb64aec761c6db925554b1acfc736bff82c16fcf29599",
-    "mint_lp": "4d90e9ea1982bd45bb666f829ea4e2218c0bd7b86c0b515d468244eceab625e9",
-    "mint_trader": "6fbad72475355ff65eba4cc7effab464dbb67c5a2884ac435a073c94ade78826",
     "deploy_test_oracle": "ee815e2d8f855433dd22b62cbb59aad41bcdf5a1816ca15088aae940d9f61dba",
     "deploy_oracle_adapter": "aff73bf9e163f8bc26aeeaf920a9bd0cbd0b8dec284e715afddb29f5b2d2eb51",
-    "deploy_exchange": "53d08fb77a2c420cbb955740ade315c922a28339c9b475d9dca5ed0c223ac126",
-    "adapter_market_XLM": "10da8aa22e28c958e750522e84f5303c4d69dda2825433dcf5dc790b047607e6",
-    "exchange_market_XLM": "872d21a462c320fa17ad671bcb5395511023d888497f94342fb505c225853ecc",
     "adapter_market_EUR": "3c628c97b7b56b087b1ab46c5acad076684c99eb98832c8c7cb44de14547d1ae",
-    "exchange_market_EUR": "b926cb4becb2a4d4c0bea96c2fe659312b322ad1d431540f8292bc2e7eaef6e7",
-    "adapter_market_XAU": "285470a1e5bcc34bd3ef2dce2b515919a710531dd629215ce902382193e7ddf9",
-    "exchange_market_XAU": "9fe7ffd5a8cb3561b16dc1ff8e513353b582d4c8ca75c1b5e86dbfba7e4b0a07",
-    "adapter_market_MXN": "bd78fcadbcb1ca8ab44feced9c8145b28d95d8b66f33a14f01da6034420d3469",
-    "exchange_market_MXN": "bb0bd7c07b1b5205b5d9340c92cb5c12d556483ff78823cf0118f943f358e03f",
-    "adapter_market_ARS": "ec4410a99fd2d76a2398ff504dcc3815be47114aaa3044a70dccee70e5e30dbe",
-    "exchange_market_ARS": "41edf745489a8453f85e342f10e8392c61b713437b7353bc4e08f34607c3621b"
+    "adapter_market_XAU": "285470a1e5bcc34bd3ef2dce2b515919a710531dd629215ce902382193e7ddf9"
   },
-  "e2e": {
-    "ran_at": "2026-12-22T11:56:20Z",
-    "eur_position": 2,
-    "xau_position_liquidated": 4,
-    "vault_after": {
-      "assets": "5000849565378",
-      "nav": "5000849565378",
-      "reserved": "0",
-      "total_shares": "5000000000000000000",
-      "trader_pnl": "0"
-    },
-    "txs": {
-      "seed_prices": "09bb7cead0b86622944bee3f61cb4823f0f88dc13aa991c9cf6b4d225aae2645",
-      "lp_deposit": "f20a24798701cc65608206632665548023b2ecd87140e933006d0603dcec0523",
-      "request_open_eur": "087ff8fc1696b2d0e76ed413c152e8b21cf9be3a9a7be299122f2c90cee992e2",
-      "round_fill_eur": "76f4689acf233286653e7944180d36084e9c733485cc7dd5311617598ff05aa4",
-      "execute_open_eur": "92e9788d667eec4ae2cdd1b6334d80076a6f32d6e062243eaf8bef6c08f3a475",
-      "request_close_eur": "e6cc4b452566149ea2b567b8cf781c40983520f93e2a6372f56cec68fffd0cda",
-      "round_close_eur": "a03fff5e1f9d754a084fc94ab7cdf5b8208e8b8a11d7fd93f220a162b979bc45",
-      "execute_close_eur": "52f00087119aa8bceac28aadafc9c56bdf18a07cf3ec74ba5cd7a412e10edd1c",
-      "request_open_xau": "b0434dd4d37fd33676982be445f23ca2d2b93d4109462c19a36b3fdb43306ddb",
-      "round_fill_xau": "a91aa3542203ba94e0eba51f9c3a41a14d4a751281a5567c1d81ada391c89b4b",
-      "execute_open_xau": "648ba91ee9b3051a5f3051fa67518f48cddbae8c20e8c3c3d43126a8cc935366",
-      "round_crash_xau": "c5026381657404b6f03a30ad72331cc9746cd6a2fec9f19d23dcf237aa866b34",
-      "liquidate_xau": "54c108d76fc73e5a58ddf13bb2294fe46a83af5dd9c4cf26fb9f26ce0848634a"
-    }
-  },
-  "arb_demo": {
-    "ran_at": "2026-12-22T13:10:03.369Z",
-    "note": "Testnet-only demo books: EURC/GOLD/CETES issued by orbitfx-demo-issuer; XLM/EURC deliberately mispriced by 3%.",
-    "issuer": "GCLKNS75BHZ7RH5XCSKMFFTPT4X2RRDU3MDCY7UEB5PPLLXCDTYXYBIF",
-    "market_maker": "GAFXLXXGWHS5CAT656S2T5KNTHV2DMXXFFKF2ZG5IDZRHZQWML5G3OU3",
-    "arbitrageur": "GDMGXMAK6ZABUBTPNHZC4SLU5UUBHGVGYNJ7ZWTCQQZQLYBJRLXSU4BD",
-    "result": {
-      "loop": {
-        "size": 300,
-        "route": [
-          "EURC",
-          "XLM"
-        ],
-        "quotedProfit": 8.660322525004714,
-        "realisedProfit": 8.660323600000083
-      },
-      "oversized": {
-        "transaction": "tx_failed",
-        "operations": [
-          "op_too_few_offers"
-        ]
-      },
-      "deliver_EURC": {
-        "usdc": 50,
-        "received": 46.6776919,
-        "quoted": 46.6776919,
-        "route": [
-          "USDC",
-          "EURC"
-        ]
-      },
-      "deliver_GOLD": {
-        "usdc": 50,
-        "received": 0.0139671,
-        "quoted": 0.0139671,
-        "route": [
-          "USDC",
-          "GOLD"
-        ]
-      },
-      "deliver_CETES": {
-        "usdc": 50,
-        "received": 997.4525062,
-        "quoted": 997.4525062,
-        "route": [
-          "USDC",
-          "CETES"
-        ]
-      }
-    },
-    "txs": {
-      "mm_trustlines": "63ba7a6a5d4bed6674520658d6cf53f50975928aebd2391795fe8eacad0c14a9",
-      "issue_demo_assets": "d2e49793e3538d6190cdec104ed120a558b52761015f7a2340af627bc9783921",
-      "fund_mm_usdc": "907c85a85714f2fe70cc3dd574750e7fcdcb6bc5bb3159fba035505d6f0a730a",
-      "demo_offers": "6f514fa8e0967ef21064ec966cae31826322b3bf17b8c3f8a7a06df9159f6b85",
-      "arb_trustline": "919bb717d8c6aeff93cdc9c841662c2a3f25b61590a719197dcb5c9f4e416351",
-      "fund_arb_usdc": "24479be5faab7a807ae07ac6357b252ec0978fab597a23c4ea87b58fe24fad29",
-      "arb_loop": "bd5768d36d166e824a18d7800cc555d7acf2ba3e7d179bffbbd150110b179c0b",
-      "deliver_EURC": "4e0d22e0f434a8a60a3b55c373494ab62bf0e0905d3ad133b2fdedfed858c210",
-      "deliver_GOLD": "8756ec0a917baf887d802fb18c8af0e217ca1d46943f2d59c6b27c11440c691b",
-      "deliver_CETES": "5b9b72472de4a91e36d6b7baf93621a60a3d918231b639b10617e1496166baf4"
-    }
-  },
-  "bots": [
-    {
-      "identity": "orbitfx-bot-1",
-      "label": "bot-1 momentum",
-      "address": "GCQ5UQ5PFF5OFSZI47RH2OFKIUULZ3O4CTEDWCXLRZMC33EP34EQTGTU"
-    },
-    {
-      "identity": "orbitfx-bot-2",
-      "label": "bot-2 contrarian",
-      "address": "GDRYV7IF4RFDS4TQEUZMMDQFEGVDPJO5S5I6X5M3FHCU7DMJYJVA67GZ"
-    },
-    {
-      "identity": "orbitfx-bot-3",
-      "label": "bot-3 random swing",
-      "address": "GAG3IXDDIXX3OXAUUEKBN52Y54SWU2HFXCZW4WJ63TY6HGMEHSWPBAB7"
-    },
-    {
-      "identity": "orbitfx-bot-4",
-      "label": "bot-4 high leverage",
-      "address": "GCZAIVBRI3HBT6U3QUPNG3623GUOJK66VUGJLNKEHSIDEPQRWQCNSV4L"
-    },
-    {
-      "identity": "orbitfx-lp",
-      "label": "bot LP",
-      "address": "GBD7KPBRILEKJT34AVV57OKP3ZPU2ACTB6WY2LCIY2CNMEGQBJFU2UDQ"
-    }
-  ],
-  "keeper_channels": [
-    "GAGA26NQSQ5T3PGEYO3GSZGIOD7UQIYOPSQSHJME5EDSVI5T34LRG4QN",
-    "GBHIOFZDTX4JTFFWWVAYBIEIYSV3ZZ7Y4VZSTC33AXPXLMPCTDANJW75",
-    "GD2IO7OOLW3P3DYK3DGFWK7SGGO2TNWLON5MTMM57AQX34QEYRFPRL3C"
-  ],
-  "faucet": "GD5OJX5R3S7GIROE3YQVAQRYJ6VLTLVP74MTUJ3NN7COAWCFYAD27VS3",
   "router": {
     "note": "Routes through the public testnet deployments of Soroswap and Aquarius. Tokens are demo assets.",
+    "issuer": "GCLKNS75BHZ7RH5XCSKMFFTPT4X2RRDU3MDCY7UEB5PPLLXCDTYXYBIF",
     "soroswap": "CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD",
     "aquarius": "CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD",
     "tokens": {
@@ -181,39 +28,39 @@
       "EURC": {
         "aquariusPool": "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e",
         "aquariusFeeBps": 30,
-        "soroswapPair": "CB3KEBWRSH2QKU2QUT4IMRAC3IQ4GOXMSC3FE6C6BUSKGC6JWKJYUEGB"
+        "soroswapPair": "CC2YBY3H7BEBQPOCKS35CQSVT5DB5NSERGG2ORZGCUSEKMLOJ37PLJ6R"
       },
       "GOLD": {
         "aquariusPool": "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e",
         "aquariusFeeBps": 30,
-        "soroswapPair": "CCBI3PI7WOENET452RMWTW4NHNOMAC5GYYIQPHEIREOIKWPCCCYJU36L"
+        "soroswapPair": "CCTOGLAEB26TIHBPOBZ6YGDEDTCIVAKH6MRQAGZJPPFDGOOXGVXRF4RW"
       },
       "CETES": {
         "aquariusPool": "9ac7a9cde23ac2ada11105eeaa42e43c2ea8332ca0aa8f41f58d7160274d718e",
         "aquariusFeeBps": 30,
-        "soroswapPair": "CC7QCYOQCUS42A3JHG5MRQEJZ7XO73LWCIBXOZQFRUKE7SQZOPXEAEEH"
+        "soroswapPair": "CDHBIZ6EQQWLDA7WAPF5XVF6GK3YCIHSKAYRPVYKQGU6I5WTLVNTQBHG"
       }
     },
     "txs": {
-      "deploy_swap_router": "adb05664ba9cd3a62e8382c0186fb3d7d2c89c451cf193863245bc286e86b1aa",
-      "list_EURC": "60946a80392c900c243a08730d27b6edee6697d9e28b2876943059185997b01b",
-      "list_GOLD": "266424cd4e45e16267a2031d5deb9d9fc38d0c060cbacaf5819f24864475fe45",
-      "list_CETES": "47e21afa4fbd73a27707a40d99d9167ba500c90e7f9e072cca142b302b68d196",
-      "pool_soroswap_EURC": "17c58399ff337b6b568e9edd67bd1d02d3fcbcf99179cbbdcc3a5303ce0fff72",
-      "pool_aquarius_EURC": "1fb7e2866b990bb3e6068803692b003da0f7582f4294e1db7a7932488cf9b5f5",
-      "pool_soroswap_GOLD": "3a61c535daa6fd785cdcb7c6eb38f4ed8931f0192d2e64a6a8fbb9a2db497db0",
-      "pool_aquarius_GOLD": "3ea8e1b195f7e997ecbf4bd4453d3fd620dbfeda45e7d2bd817c15869704ab09",
-      "pool_soroswap_CETES": "29dce9428ed3f7721c4b282c3302abb1bb995a18995d781952159d7f73bd5a5c",
-      "pool_aquarius_CETES": "1d6b8a6e94f7dba39fd63f6c20344a208dae65ea495339f6af24460f09339c00",
-      "swap_buy": "e77896c662a8ba36c46ee3ddb5faf7e78525164c877d46641d206472a9516d8e",
-      "swap_sell": "4f48c27a2a192ad0eddec465abdfa65006474e89a55ce5ebe355500398241491"
+      "deploy_swap_router": "23b24f0c77291711f7383620a107504ccef250abae76fae7148495d5aeff2df4",
+      "list_EURC": "13a29e2afaa06c6a1cefac46761d8680541b6aaa135a105da5bcddc3b413dc96",
+      "list_GOLD": "af224819ca5f2927ddaf7053c7fce99d12f0cf8f36bccd7a9e8e989884be646c",
+      "list_CETES": "185061dd130c5a08304575c72e2a6b90699ae1e45d672f9a7bf657018cae8a32",
+      "pool_soroswap_EURC": "25f286ed5d1c782f01fdb896d00c10e221d1f3508e74551fc73dcfd46bc5e1fb",
+      "pool_aquarius_EURC": "cc919fa1e0eb625db2d9fa74d6a202b53ea64e1b9f1c2b5dda1e6e01de54acf0",
+      "pool_soroswap_GOLD": "590237de7b7b44c957d0f3c63b155bddaede10cf7eda84be50c2c359d8ebb51e",
+      "pool_aquarius_GOLD": "694a86ae2222dd9e022cbb4832f90994a9241cdcd9099fd0c6852c02564aca0d",
+      "pool_soroswap_CETES": "0105c33367670e183baec6950eff80ba7a9fa7ba22703b470830588196d7d34f",
+      "pool_aquarius_CETES": "986b08b1b873d097da94dfa81db4a3826c673f3f87a817d109229b0ef1279af3",
+      "swap_buy": "daca561ea3e33c22409b21bcf605652e23540264323b1f0a96fe4205dd444b58",
+      "swap_sell": "1f8f5343fbee09afa0fae12c5cb6a1ec330de6a0640b72c219e7d7b0964171b8"
     },
     "demo": {
-      "ran_at": "2026-12-22T18:54:49.253Z",
-      "user": "GAAYZKB56M35G7JYRNAV7GY6ODXLTGZEX3B6YCOPP3XRKO6D2I2YRG7B",
-      "usdc_in": "500",
-      "eurc_received": "454.4603046",
-      "usdc_back": "497.0680406"
+      "ran_at": "2026-12-23T11:46:16.137Z",
+      "user": "GDGVQJJVTWDF5XCRXRGMMDRZAFFKCYHLK7ZTV2JGYYLUSTRL6T427M27",
+      "usdc_in": "100",
+      "eurc_received": "92.9942067",
+      "usdc_back": "99.4026305"
     }
   }
 }

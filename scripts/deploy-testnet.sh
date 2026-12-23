@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Deploy OrbitFX to Stellar testnet.
+# Deploy the price side of OrbitFX to Stellar testnet: accounts, the test oracle that receives real mainnet
+# prices, and the adapter the swap router reads them through. Then run scripts/deploy-router.sh.
 #
-# Creates (or reuses) friendbot-funded identities in the stellar CLI keystore, issues a test USDC
-# asset and deploys its Stellar Asset Contract, deploys test-oracle, oracle-adapter and exchange,
-# configures the five v1 markets and writes every contract ID and transaction hash to
-# deployments/testnet.json.
-#
-# Testnet only. Secret keys stay in the stellar CLI keystore (~/.config/stellar), never in the repo.
-#
-# Usage: scripts/deploy-testnet.sh
+# Testnet only. Secret keys stay in the stellar CLI keystore, never in the repo.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,9 +13,6 @@ TXLOG="$(mktemp)"
 trap 'rm -f "$TXLOG"' EXIT
 
 ADMIN_ID=orbitfx-admin
-LP_ID=orbitfx-lp
-TRADER_ID=orbitfx-trader
-KEEPER_ID=orbitfx-keeper
 
 log() { printf '\n==> %s\n' "$*" >&2; }
 
@@ -60,88 +51,37 @@ log "Building contracts"
 
 log "Identities"
 ADMIN="$(identity $ADMIN_ID)"
-LP="$(identity $LP_ID)"
-TRADER="$(identity $TRADER_ID)"
-KEEPER="$(identity $KEEPER_ID)"
+for id in orbitfx-trader orbitfx-keeper orbitfx-demo-mm; do identity $id >/dev/null; done
+ISSUER="$(identity orbitfx-demo-issuer)"
 echo "admin $ADMIN" >&2
-
-log "Test USDC (classic asset issued by admin + Stellar Asset Contract)"
-ASSET="USDC:$ADMIN"
-USDC="$(stellar contract id asset --asset "$ASSET" --network "$NET")"
-if ! stellar contract info interface --id "$USDC" --network "$NET" >/dev/null 2>&1; then
-  tx usdc_sac_deploy stellar contract asset deploy --asset "$ASSET" --source-account $ADMIN_ID --network "$NET" >/dev/null
-fi
-for who in $LP_ID $TRADER_ID $KEEPER_ID; do
-  tx "trustline_$who" stellar tx new change-trust --source-account "$who" --line "$ASSET" --network "$NET" >/dev/null
-done
-invoke mint_lp $ADMIN_ID "$USDC" mint --to "$LP" --amount 10000000000000 >/dev/null      # 1,000,000 USDC
-invoke mint_trader $ADMIN_ID "$USDC" mint --to "$TRADER" --amount 100000000000 >/dev/null # 10,000 USDC
 
 log "Contracts"
 ORACLE="$(tx deploy_test_oracle stellar contract deploy --network "$NET" --source-account $ADMIN_ID \
   --wasm "$WASM/test_oracle.wasm" -- --admin "$ADMIN" --base '{"Other":"USD"}' --decimals 14 --resolution 300)"
 ADAPTER="$(tx deploy_oracle_adapter stellar contract deploy --network "$NET" --source-account $ADMIN_ID \
   --wasm "$WASM/oracle_adapter.wasm" -- --admin "$ADMIN")"
-EXCHANGE="$(tx deploy_exchange stellar contract deploy --network "$NET" --source-account $ADMIN_ID \
-  --wasm "$WASM/exchange.wasm" -- --admin "$ADMIN" --usdc "$USDC" --adapter "$ADAPTER")"
-echo "oracle $ORACLE  adapter $ADAPTER  exchange $EXCHANGE" >&2
+echo "oracle $ORACLE  adapter $ADAPTER" >&2
 
-# market | fx_hours | max_leverage | open/close bps | maintenance bps | liquidation bps | max OI per side (USDC)
-#        | borrow APR at full utilisation | funding APR at full skew
-MARKETS="
-XLM false 10 8 100 50 250000 10 50
-EUR true 25 3 50 25 250000 10 50
-XAU true 20 5 50 25 250000 10 50
-MXN true 10 5 100 50 100000 15 50
-ARS true 3 10 500 250 50000 30 100
-"
-RATE_SCALE=1000000000000000000
-YEAR=31536000
-
-log "Markets"
-while read -r m fx lev fee mm liq oi borrow funding; do
-  [ -z "$m" ] && continue
+log "Prices"
+for m in EUR XAU; do
   invoke "adapter_market_$m" $ADMIN_ID "$ADAPTER" set_market --market "$m" \
     --primary "{\"oracle\":\"$ORACLE\",\"asset\":{\"Other\":\"$m\"}}" --check '[]' \
-    --strict_check false --max_age 900 --max_deviation_bps 100 --fx_hours "$fx" >/dev/null
-  borrow_rate=$(python3 -c "print($RATE_SCALE * $borrow // 100 // $YEAR)")
-  funding_rate=$(python3 -c "print($RATE_SCALE * $funding // 100 // $YEAR)")
-  cfg=$(cat <<JSON
-{"max_leverage":$lev,"min_collateral":"100000000","open_fee_bps":$fee,"close_fee_bps":$fee,
- "maintenance_margin_bps":$mm,"liquidation_fee_bps":$liq,"max_oi_long":"${oi}0000000","max_oi_short":"${oi}0000000",
- "borrow_rate":"$borrow_rate","funding_factor":"$funding_rate","max_profit_bps":90000,"enabled":true}
-JSON
-)
-  invoke "exchange_market_$m" $ADMIN_ID "$EXCHANGE" set_market --market "$m" --cfg "$cfg" >/dev/null
-  echo "  $m configured" >&2
-done <<<"$MARKETS"
+    --strict_check false --max_age 900 --max_deviation_bps 100 --fx_hours true >/dev/null
+done
 
 log "Writing $OUT"
-mkdir -p "$(dirname "$OUT")"
-python3 - "$OUT" "$TXLOG" <<PY
-import json, sys, datetime
-out, txlog = sys.argv[1], sys.argv[2]
-txs = {}
-for line in open(txlog):
-    label, h = line.split()
-    txs[label] = h
+python3 - "$OUT" "$TXLOG" "$ORACLE" "$ADAPTER" "$ISSUER" <<'PY'
+import datetime, json, sys
+out, txlog, oracle, adapter, issuer = sys.argv[1:]
 data = {
     "network": "testnet",
-    "rpc": "https://soroban-testnet.stellar.org",
-    "passphrase": "Test SDF Network ; September 2015",
     "deployed_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "contracts": {
-        "usdc": "$USDC",
-        "test_oracle": "$ORACLE",
-        "oracle_adapter": "$ADAPTER",
-        "exchange": "$EXCHANGE",
-    },
-    "usdc_asset": "$ASSET",
-    "accounts": {"admin": "$ADMIN", "lp": "$LP", "trader": "$TRADER", "keeper": "$KEEPER"},
-    "markets": ["XLM", "EUR", "XAU", "MXN", "ARS"],
-    "deploy_txs": txs,
+    "contracts": {"test_oracle": oracle, "oracle_adapter": adapter},
+    "usdc_asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "deploy_txs": dict(line.split() for line in open(txlog)),
+    "router": {"issuer": issuer},
 }
 json.dump(data, open(out, "w"), indent=2)
 open(out, "a").write("\n")
 PY
-log "Done. Explorer: https://stellar.expert/explorer/testnet/contract/$EXCHANGE"
+log "Done. Next: scripts/deploy-router.sh"

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Deploy the swap router to Stellar testnet and list the demo assets.
 #
-# Needs a finished scripts/deploy-testnet.sh and the demo issuer from `pnpm --filter
-# @orbitfx/keeper arb:demo`. Adds the router, the venues and every transaction hash to
+# Needs a finished scripts/deploy-testnet.sh. Adds the router, the venues and every transaction hash to
 # deployments/testnet.json. Create the pools afterwards: pnpm --filter @orbitfx/keeper router:demo
 #
 # Testnet only. Usage: scripts/deploy-router.sh
@@ -42,10 +41,10 @@ tx() {
 }
 
 (cd "$ROOT/packages/contracts" && stellar contract build --package swap-router >/dev/null)
-ADMIN="$(read_json accounts.admin)"
-USDC="$(read_json contracts.usdc)"
+ADMIN="$(stellar keys address $ADMIN_ID)"
+USDC="$(stellar contract id asset --asset "$(read_json usdc_asset)" --network "$NET")"
 ADAPTER="$(read_json contracts.oracle_adapter)"
-ISSUER="$(read_json arb_demo.issuer)"
+ISSUER="$(read_json router.issuer)"
 
 ROUTER="$(tx deploy_swap_router stellar contract deploy --network "$NET" --source-account $ADMIN_ID --wasm "$WASM" -- \
   --admin "$ADMIN" --usdc "$USDC" --adapter "$ADAPTER" --soroswap "$SOROSWAP" --aquarius "$AQUARIUS")"
@@ -69,17 +68,18 @@ GOLD XAU 300
 CETES - 300
 LIST
 
-python3 - "$OUT" "$TXLOG" "$ROUTER" "$SOROSWAP" "$AQUARIUS" $TOKENS <<'PY'
+python3 - "$OUT" "$TXLOG" "$ROUTER" "$USDC" "$SOROSWAP" "$AQUARIUS" $TOKENS <<'PY'
 import json, sys
-out, txlog, router, soroswap, aquarius, *tokens = sys.argv[1:]
+out, txlog, router, usdc, soroswap, aquarius, *tokens = sys.argv[1:]
 d = json.load(open(out))
-d["contracts"]["swap_router"] = router
+d["contracts"].update(swap_router=router, usdc=usdc)
 d["router"] = {
     "note": "Routes through the public testnet deployments of Soroswap and Aquarius. Tokens are demo assets.",
+    "issuer": d["router"]["issuer"],
     "soroswap": soroswap,
     "aquarius": aquarius,
     "tokens": dict(t.split("=") for t in tokens),
-    "pools": d.get("router", {}).get("pools", {}),
+    "pools": {},
     "txs": dict(line.split() for line in open(txlog)),
 }
 json.dump(d, open(out, "w"), indent=2)

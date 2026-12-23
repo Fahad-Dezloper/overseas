@@ -1,8 +1,9 @@
 /** Factories for the generated, typed contract clients. */
 import { contract } from "@stellar/stellar-sdk";
-import { Client as ExchangeClient } from "./generated/exchange/index.js";
+import { FEE_BID } from "./constants.js";
 import { Client as AdapterClient } from "./generated/oracle_adapter/index.js";
 import { Client as OracleClient } from "./generated/test_oracle/index.js";
+import { Client as GatewayClient } from "./generated/gateway/index.js";
 import { Client as RouterClient } from "./generated/swap_router/index.js";
 
 export interface Network {
@@ -12,12 +13,8 @@ export interface Network {
 
 type Signing = Pick<contract.ClientOptions, "publicKey" | "signTransaction" | "signAuthEntry">;
 
-function options(net: Network, contractId: string, signing: Signing = {}): contract.ClientOptions {
-  return { contractId, rpcUrl: net.rpcUrl, networkPassphrase: net.passphrase, ...signing };
-}
-
-export function exchangeClient(net: Network, contractId: string, signing?: Signing): ExchangeClient {
-  return new ExchangeClient(options(net, contractId, signing));
+function options(net: Network, contractId: string, signing: Signing = {}): contract.ClientOptions & contract.MethodOptions {
+  return { contractId, rpcUrl: net.rpcUrl, networkPassphrase: net.passphrase, fee: FEE_BID, ...signing };
 }
 
 export function adapterClient(net: Network, contractId: string, signing?: Signing): AdapterClient {
@@ -31,6 +28,10 @@ export function oracleClient(net: Network, contractId: string, signing?: Signing
 
 export function routerClient(net: Network, contractId: string, signing?: Signing): RouterClient {
   return new RouterClient(options(net, contractId, signing));
+}
+
+export function gatewayClient(net: Network, contractId: string, signing?: Signing): GatewayClient {
+  return new GatewayClient(options(net, contractId, signing));
 }
 
 interface TokenMethods {

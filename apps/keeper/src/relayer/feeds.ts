@@ -13,8 +13,6 @@ export function feedOf(source: OracleSource): { oracle: string; asset: Oracle.As
   switch (source.feed) {
     case "reflector-fx":
       return { oracle: REFLECTOR_MAINNET.fx, asset: { tag: "Other", values: [source.symbol] } };
-    case "reflector-cex":
-      return { oracle: REFLECTOR_MAINNET.cex, asset: { tag: "Other", values: [source.symbol] } };
     case "reflector-dex":
       return { oracle: REFLECTOR_MAINNET.dex, asset: { tag: "Stellar", values: [source.contract] } };
   }
@@ -22,12 +20,6 @@ export function feedOf(source: OracleSource): { oracle: string; asset: Oracle.As
 
 /** Primary feed of every market. Relayed to the testnet oracle under `Other(<market id>)`. */
 export const PRIMARY_FEEDS: Feed[] = MARKETS.map((m) => ({ market: m.id, ...feedOf(m.primary) }));
-
-/**
- * Second (check) feeds. The testnet adapter is deployed without check feeds (deploy-testnet.sh
- * passes `--check '[]'`), so these are only read to log how far they are from the primary.
- */
-export const CHECK_FEEDS: Feed[] = MARKETS.flatMap((m) => (m.check ? [{ market: m.id, ...feedOf(m.check) }] : []));
 
 /** Testnet oracle key for a market. */
 export const testnetAsset = (market: string): Oracle.Asset => ({ tag: "Other", values: [market] });

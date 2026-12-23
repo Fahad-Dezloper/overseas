@@ -9,3 +9,4 @@ target/
 *.log
 .DS_Store
 test_snapshots/
+apps/keeper/data/

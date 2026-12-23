@@ -1,1 +1,0 @@
-{ "extends": "@orbitfx/tsconfig/base.json", "compilerOptions": { "outDir": "dist", "module": "NodeNext", "moduleResolution": "NodeNext", "types": ["node"] }, "include": ["src", "scripts"] }

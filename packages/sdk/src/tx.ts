@@ -4,7 +4,7 @@
  * numbers never collide; transient failures (bad sequence, try-again-later, timeouts) are retried.
  */
 import { contract, FeeBumpTransaction, Keypair, rpc, scValToNative, Transaction, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
-import { ContractCallError, contractErrorCode, exchangeCodeByName } from "./errors.js";
+import { ContractCallError, contractErrorCode } from "./errors.js";
 
 type Assembled<T> = contract.AssembledTransaction<T>;
 
@@ -27,12 +27,12 @@ function isResult(v: unknown): v is ResultLike {
   return typeof v === "object" && v !== null && "isErr" in v && typeof (v as ResultLike).isErr === "function";
 }
 
-/** Unwrap a generated-client value; an exchange `Err` becomes a `ContractCallError`. */
+/** Unwrap a generated-client value; an `Err` becomes a `ContractCallError`. */
 export function unwrap<T>(method: string, v: T): Unwrapped<T> {
   if (isResult(v)) {
     if (v.isErr()) {
       const name = v.unwrapErr().message;
-      throw new ContractCallError(exchangeCodeByName(name) ?? -1, method, name);
+      throw new Error(`${method}: ${name}`);
     }
     return v.unwrap() as Unwrapped<T>;
   }
@@ -94,8 +94,7 @@ export interface TxSenderOptions {
 
 /**
  * Retried by rebuilding: sequence races, RPC hiccups, and footprint or budget misses. Those happen
- * when another transaction changes state between simulation and inclusion (e.g. two traders'
- * `request_open` racing for the same new order id); re-simulating fixes it.
+ * when another transaction changes state between simulation and inclusion; re-simulating fixes it.
  */
 const TRANSIENT = /outside of the footprint|exceeds amount specified|preflight queue full|-32004|txBadSeq|TRY_AGAIN_LATER|timeout|ETIMEDOUT|ECONNRESET|socket hang up|503|502|429|DUPLICATE|NotFound.*account/i;
 
