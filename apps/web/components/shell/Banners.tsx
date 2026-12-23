@@ -1,26 +1,28 @@
 "use client";
-import { usePathname } from "next/navigation";
-import { useQuery } from "@/hooks/useQuery";
+import { useOnline } from "@/hooks/useOnline";
 import { useWallet } from "@/hooks/useWallet";
-import { api, type ApiHealthStatus } from "@/lib/api";
 import { isWrongNetwork, refreshNetwork } from "@/lib/chain/wallet";
-import { API_URL, DATA_SOURCE } from "@/lib/config";
+import { useNetwork } from "@/lib/network";
+import { Warning } from "../ui/icons";
 
+/** Problems that affect the whole app. */
 export function Banners() {
   const w = useWallet();
-  const pro = usePathname().startsWith("/pro"); // reads Hyperliquid directly, without the API or a wallet
-  const health = useQuery<ApiHealthStatus>("health", () => api.health(), { refreshMs: 30_000 });
+  const net = useNetwork();
+  const online = useOnline();
   return (
     <>
-      {!pro && DATA_SOURCE === "live" && health.error && (
+      {!online && (
         <div className="banner" role="alert">
-          The OrbitFX API at <code>{API_URL}</code> is not responding, so prices and positions can&apos;t load. Start it with <code>pnpm --filter @orbitfx/api dev</code>, or
-          run the terminal on demo data with <code>NEXT_PUBLIC_DATA_SOURCE=mock</code>.
+          <Warning size={16} /> <span>You are offline. Prices on screen are not live.</span>
         </div>
       )}
-      {!pro && isWrongNetwork(w) && (
+      {isWrongNetwork(w, net.id) && (
         <div className="banner" role="alert">
-          Your wallet is on a different network. OrbitFX runs on <strong>Stellar testnet</strong>: switch the network in your wallet (in Varial: Settings → Network → Testnet), then{" "}
+          <Warning size={16} />
+          <span>
+            Your wallet is on another network. Switch it to <strong>{net.label}</strong> in the wallet, or change the network here.
+          </span>
           <button className="btn sm" onClick={() => void refreshNetwork()}>
             Check again
           </button>

@@ -1,11 +1,14 @@
 "use client";
 import { useEffect } from "react";
 import { restoreWallet } from "@/lib/chain/wallet";
-import { venue } from "@/lib/venue";
+import { restoreNetwork } from "@/lib/network";
+import { restoreSettings } from "@/lib/settings";
 
+/** Restores what was saved in this browser. Runs after hydration so server and client markup match. */
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    venue.startFeed?.();
+    restoreNetwork();
+    restoreSettings();
     void restoreWallet();
   }, []);
   return <>{children}</>;

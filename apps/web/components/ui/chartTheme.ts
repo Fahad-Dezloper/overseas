@@ -1,21 +1,16 @@
-/** Chart colours read from the page theme. */
+/** Chart colours read from the page's design tokens. */
 import { ColorType, CrosshairMode, LineStyle } from "lightweight-charts";
 
-export function cssVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
+export const cssVar = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 export function themeOptions() {
+  const line = { color: cssVar("--text-3"), labelBackgroundColor: cssVar("--raised"), style: LineStyle.Dashed };
   return {
-    layout: { background: { type: ColorType.Solid, color: cssVar("--panel") }, textColor: cssVar("--text-3"), fontSize: 11, fontFamily: "Inter, ui-sans-serif, system-ui" },
+    layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--text-2"), fontSize: 11, fontFamily: getComputedStyle(document.body).fontFamily },
     grid: { vertLines: { color: cssVar("--chart-grid") }, horzLines: { color: cssVar("--chart-grid") } },
-    rightPriceScale: { borderColor: cssVar("--border") },
-    timeScale: { borderColor: cssVar("--border"), timeVisible: true, secondsVisible: false },
-    crosshair: {
-      mode: CrosshairMode.Normal,
-      vertLine: { color: cssVar("--text-3"), labelBackgroundColor: cssVar("--raised"), style: LineStyle.Dashed },
-      horzLine: { color: cssVar("--text-3"), labelBackgroundColor: cssVar("--raised"), style: LineStyle.Dashed },
-    },
+    rightPriceScale: { borderVisible: false },
+    timeScale: { borderColor: cssVar("--line"), timeVisible: true, secondsVisible: false },
+    crosshair: { mode: CrosshairMode.Normal, vertLine: line, horzLine: line },
   };
 }
 

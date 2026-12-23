@@ -1,79 +1,71 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { DATA_SOURCE } from "@/lib/config";
-import { feedStatus } from "@/lib/live";
-import { Logo, Moon, Sun } from "../ui/icons";
+import { useState } from "react";
+import { NETWORKS, type NetworkId } from "@/lib/config";
+import { setNetwork, useNetwork } from "@/lib/network";
+import { Logo, Sliders } from "../ui/icons";
 import { WalletButton } from "../wallet/WalletButton";
-import { NAV } from "./SideNav";
+import { NAV } from "./nav";
+import { SettingsModal } from "./SettingsModal";
 
-function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  useEffect(() => {
-    setTheme((document.documentElement.dataset.theme as "dark" | "light") ?? "dark");
-  }, []);
-  const next = theme === "dark" ? "light" : "dark";
+export function NetworkSwitch({ block }: { block?: boolean }) {
+  const net = useNetwork();
   return (
-    <button
-      className="icon-btn"
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
-      onClick={() => {
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("orbitfx-theme", next);
-        window.dispatchEvent(new Event("orbitfx-theme"));
-        setTheme(next);
-      }}
-    >
-      {theme === "dark" ? <Sun /> : <Moon />}
-    </button>
-  );
-}
-
-function FeedPill() {
-  const status = useSyncExternalStore(feedStatus.subscribe, feedStatus.get, () => (DATA_SOURCE === "mock" ? "mock" : "connecting"));
-  if (status === "mock")
-    return (
-      <span className="pill warn" title="NEXT_PUBLIC_DATA_SOURCE=mock: generated data, no backend">
-        <span className="dot" /> Demo data
-      </span>
-    );
-  const cls = status === "open" ? "ok" : status === "closed" ? "bad" : "";
-  const label = status === "open" ? "Live" : status === "closed" ? "Offline" : "Connecting";
-  return (
-    <span className={`pill ${cls}`} title="Oracle-round and fills feed from the OrbitFX API">
-      <span className={`dot${status === "open" ? " pulse" : ""}`} /> {label}
-    </span>
+    <div className={`seg network-switch${block ? " block" : ""}`} role="group" aria-label="Network">
+      {(["mainnet", "testnet"] as NetworkId[]).map((n) => (
+        <button key={n} aria-pressed={net.id === n} data-net={n} onClick={() => setNetwork(n)} title={n === "mainnet" ? "Real prices and real balances" : "Free test money without value"}>
+          <span className="dot" aria-hidden /> {NETWORKS[n].label}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export function TopBar() {
   const path = usePathname();
-  const pro = path.startsWith("/pro"); // mainnet prices, with its own feed status
+  const net = useNetwork();
+  const [settings, setSettings] = useState(false);
   return (
     <header className="topbar">
-      <Link href="/" className="brand" aria-label="OrbitFX home">
-        <Logo />
+      <Link href="/swap" className="brand" aria-label="OrbitFX home">
+        <Logo size={24} />
         <span className="brand-name">OrbitFX</span>
       </Link>
       <nav className="nav" aria-label="Main">
         {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={path.startsWith(n.match) ? "page" : undefined}>
+          <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>
             {n.label}
           </Link>
         ))}
       </nav>
       <div className="topbar-right">
-        <span className="hide-sm">
-          {!pro && <FeedPill />}
-        </span>
-        <span className="pill hide-sm" title={pro ? "Real market prices. Orders are switched off." : "Every transaction runs on Stellar testnet. Swap prices are live mainnet quotes."}>
-          {pro ? "Prices only" : "Testnet"}
-        </span>
-        <ThemeToggle />
+        <div className="show-md">
+          <NetworkSwitch />
+        </div>
+        <button className="net-pill hide-md" data-net={net.id} onClick={() => setSettings(true)} aria-label={`Network: ${net.label}. Change`}>
+          <span className="dot" aria-hidden /> {net.label}
+        </button>
+        <button className="icon-btn round" aria-label="Settings" onClick={() => setSettings(true)}>
+          <Sliders size={17} />
+        </button>
         <WalletButton />
       </div>
+      <SettingsModal open={settings} onClose={() => setSettings(false)} />
     </header>
+  );
+}
+
+export function BottomNav() {
+  const path = usePathname();
+  return (
+    <nav className="bottomnav" aria-label="Main">
+      {NAV.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
+          <Icon size={20} />
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }

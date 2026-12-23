@@ -1,184 +1,182 @@
 /**
- * Transactions signed by the connected wallet (testnet only). Contract calls go through the SDK's
- * generated exchange client: simulate → sign in the wallet → send → wait. Every step is reported
- * with a toast that ends in a stellar.expert link or a plain-language error.
+ * Transactions signed by the connected wallet. Contract calls (testnet swap router) are simulated
+ * first; classic Stellar operations are built, signed and submitted. Every step is reported with a
+ * toast that ends in an explorer link or a sentence explaining what went wrong.
  */
-import { Asset, BASE_FEE, Horizon, Operation, rpc, TransactionBuilder, type contract, type xdr } from "@stellar/stellar-sdk";
-import { contractErrorCode, ContractCallError, exchangeClient, unwrap, view, type Exchange } from "@orbitfx/sdk";
-import { API_URL, CONTRACTS, explorer, NETWORK, USDC_ASSET } from "../config";
+import { Asset as StellarAsset, Horizon, Operation, rpc, TransactionBuilder, type contract, type xdr } from "@stellar/stellar-sdk";
+import { contractErrorCode, ContractCallError, FEE_BID, unwrap } from "@orbitfx/sdk";
+import { explorer, FRIENDBOT_URL, NETWORKS, type NetworkId } from "../config";
+import { network } from "../network";
 import { toast, updateToast } from "../toast";
 import { friendlyError } from "./errors";
-import { signAuth, signTx, wallet } from "./wallet";
+import { isWrongNetwork, signAuth, signTx, wallet } from "./wallet";
 
-export const USDC = new Asset(USDC_ASSET.code, USDC_ASSET.issuer);
-export const horizon = new Horizon.Server(NETWORK.horizonUrl);
-export const net = { rpcUrl: NETWORK.rpcUrl, passphrase: NETWORK.passphrase };
+export const testnetRpc = { rpcUrl: NETWORKS.testnet.rpcUrl, passphrase: NETWORKS.testnet.passphrase };
 
-/** Read-only exchange client (simulation only). */
-export const readExchange = exchangeClient(net, CONTRACTS.exchange);
+const servers = new Map<NetworkId, Horizon.Server>();
+const horizon = (n: NetworkId) => {
+  let s = servers.get(n);
+  if (!s) servers.set(n, (s = new Horizon.Server(NETWORKS[n].horizonUrl)));
+  return s;
+};
 
-/** Generated-client options that sign with the connected wallet. */
+/** Seconds the user has to sign. */
+const SIGN_WINDOW = 180;
+
+export type OrderResult = { ok: true; hash: string; href: string } | { ok: false; error: string };
+
+/** Generated-client options that sign with the connected wallet (testnet contracts only). */
 export function walletSigning(address: string) {
   return {
     publicKey: address,
-    signTransaction: async (xdrStr: string) => ({ signedTxXdr: await signTx(xdrStr, address), signerAddress: address }),
-    signAuthEntry: async (entry: string) => ({ signedAuthEntry: await signAuth(entry, address), signerAddress: address }),
+    signTransaction: async (x: string) => ({ signedTxXdr: await signTx("testnet", x, address), signerAddress: address }),
+    signAuthEntry: async (entry: string) => ({ signedAuthEntry: await signAuth("testnet", entry, address), signerAddress: address }),
   };
 }
 
-function requireAddress(): string {
+function requireAddress(n: NetworkId): string {
   const w = wallet.get();
   if (w.status !== "connected" || !w.address) throw new Error("Connect a wallet first.");
+  if (network.get() !== n) throw new Error("The network was changed. Check the order and try again.");
+  if (isWrongNetwork(w, n)) throw new Error(`Your wallet is on another network. Switch it to ${NETWORKS[n].label} and try again.`);
   return w.address;
 }
 
-export interface TxResult<T> {
-  hash: string;
-  value: T;
-}
-
-/**
- * Run an exchange write with status toasts. `build` receives a client bound to the wallet.
- * Returns undefined when the call failed (the toast already explains why).
- */
-export async function contractTx<T>(
-  label: string,
-  build: (ex: Exchange.Client, address: string) => Promise<contract.AssembledTransaction<T>>,
-): Promise<TxResult<ReturnType<typeof unwrap<T>>> | undefined> {
-  return walletTx(label, (address) => build(exchangeClient(net, CONTRACTS.exchange, walletSigning(address)), address));
-}
-
-/** The same for any contract. */
-export async function walletTx<T>(
-  label: string,
-  build: (address: string) => Promise<contract.AssembledTransaction<T>>,
-): Promise<TxResult<ReturnType<typeof unwrap<T>>> | undefined> {
-  const id = toast({ kind: "pending", title: label, body: "Simulating…" });
+/** Runs one order with a toast that follows it to the end. */
+async function tracked(n: NetworkId, label: string, run: (step: (body: string) => void) => Promise<string>): Promise<OrderResult> {
+  const id = toast({ kind: "pending", title: label, body: "Preparing…" });
   try {
-    const address = requireAddress();
-    const tx = await build(address);
+    const hash = await run((body) => updateToast(id, { body }));
+    const href = explorer.tx(n, hash);
+    updateToast(id, { kind: "success", body: "Confirmed on Stellar.", href, hrefLabel: "View transaction" });
+    return { ok: true, hash, href };
+  } catch (e) {
+    const error = friendlyError(e);
+    updateToast(id, { kind: "error", body: error });
+    return { ok: false, error };
+  }
+}
+
+/** Simulate, sign and send a testnet contract call. */
+export function walletTx<T>(label: string, build: (address: string) => Promise<contract.AssembledTransaction<T>>): Promise<OrderResult> {
+  return tracked("testnet", label, async (step) => {
+    const tx = await build(requireAddress("testnet"));
     const sim = tx.simulation;
     if (sim && rpc.Api.isSimulationError(sim)) {
       const code = contractErrorCode(sim.error);
       throw code !== undefined ? new ContractCallError(code, label) : new Error(sim.error);
     }
-    // Surface a contract `Err` returned by the simulation before asking for a signature.
-    unwrap(label, tx.result);
-    updateToast(id, { body: "Confirm in your wallet…" });
+    unwrap(label, tx.result); // an error returned by the simulation is shown before asking for a signature
+    step("Confirm in your wallet…");
     const sent = await tx.signAndSend();
-    const hash = sent.sendTransactionResponse?.hash ?? "";
-    const value = unwrap(label, sent.result);
-    updateToast(id, { kind: "success", body: "Confirmed on testnet.", href: hash ? explorer.tx(hash) : undefined, hrefLabel: "View on stellar.expert" });
-    return { hash, value };
+    unwrap(label, sent.result);
+    const hash = sent.sendTransactionResponse?.hash;
+    if (!hash) throw new Error("Stellar did not confirm the transaction. Check your wallet history before trying again.");
+    return hash;
+  });
+}
+
+const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** Fails unless the wallet returned the transaction it was asked to sign. */
+export function assertSame(n: NetworkId, unsigned: string, signed: string): void {
+  const hash = (x: string) => hex(TransactionBuilder.fromXDR(x, NETWORKS[n].passphrase).hash());
+  if (hash(unsigned) !== hash(signed)) throw new Error("The wallet returned a different transaction, so it was not sent.");
+}
+
+/** Build, sign and submit classic Stellar operations. */
+export function classicTx(n: NetworkId, label: string, ops: (account: Horizon.AccountResponse) => xdr.Operation[] | Promise<xdr.Operation[]>): Promise<OrderResult> {
+  return tracked(n, label, async (step) => {
+    const address = requireAddress(n);
+    const account = await horizon(n).loadAccount(address);
+    const b = new TransactionBuilder(account, { fee: FEE_BID, networkPassphrase: NETWORKS[n].passphrase }).setTimeout(SIGN_WINDOW);
+    for (const op of await ops(account)) b.addOperation(op);
+    const built = b.build();
+    const hash = hex(built.hash());
+    step("Confirm in your wallet…");
+    const signedXdr = await signTx(n, built.toXDR(), address);
+    assertSame(n, built.toXDR(), signedXdr);
+    const signed = TransactionBuilder.fromXDR(signedXdr, NETWORKS[n].passphrase);
+    step("Sending…");
+    try {
+      return (await horizon(n).submitTransaction(signed)).hash;
+    } catch (e) {
+      // A timeout is not a failure: the transaction may still land, so look before reporting.
+      if ((e as { response?: { data?: { extras?: { result_codes?: unknown } } } }).response?.data?.extras?.result_codes) throw e;
+      step("Waiting for Stellar to confirm…");
+      return await waitFor(n, hash);
+    }
+  });
+}
+
+async function waitFor(n: NetworkId, hash: string): Promise<string> {
+  for (let i = 0; i < 12; i++) {
+    await new Promise((r) => setTimeout(r, 5_000));
+    try {
+      const tx = await horizon(n).transactions().transaction(hash).call();
+      if (tx.successful) return hash;
+      throw new Error("The transaction failed on Stellar. Nothing was swapped.");
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith("The transaction failed")) throw e;
+    }
+  }
+  throw new Error("Stellar has not confirmed this yet. It may still go through, so check your history before trying again.");
+}
+
+// ------------------------------------------------------------------ testnet account setup
+
+/** Test USDC bought in one go. */
+export const TEST_USDC = 200;
+
+async function friendbot(address: string): Promise<void> {
+  const id = toast({ kind: "pending", title: "Getting test XLM", body: "Asking Stellar's testnet faucet…" });
+  try {
+    const res = await fetch(`${FRIENDBOT_URL}/?addr=${encodeURIComponent(address)}`, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+    // The faucet can refuse or time out for an account that does exist by now, so ask Stellar.
+    if (!res?.ok && !(await accountExists(address))) throw new Error("The testnet faucet did not answer. Try again in a minute.");
+    updateToast(id, { kind: "success", body: "Your test account has XLM." });
   } catch (e) {
     updateToast(id, { kind: "error", body: friendlyError(e) });
-    return undefined;
-  }
-}
-
-/** Build, sign and submit a classic (non-contract) transaction. */
-export async function classicTx(label: string, ops: (account: Horizon.AccountResponse) => xdr.Operation[] | Promise<xdr.Operation[]>): Promise<string | undefined> {
-  const id = toast({ kind: "pending", title: label, body: "Preparing…" });
-  try {
-    const address = requireAddress();
-    const account = await horizon.loadAccount(address);
-    const list = await ops(account);
-    const b = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: NETWORK.passphrase }).setTimeout(120);
-    list.forEach((op) => b.addOperation(op));
-    updateToast(id, { body: "Confirm in your wallet…" });
-    const signed = await signTx(b.build().toXDR(), address);
-    updateToast(id, { body: "Submitting…" });
-    const res = await horizon.submitTransaction(TransactionBuilder.fromXDR(signed, NETWORK.passphrase));
-    updateToast(id, { kind: "success", body: "Confirmed on testnet.", href: explorer.tx(res.hash), hrefLabel: "View on stellar.expert" });
-    return res.hash;
-  } catch (e) {
-    const codes = (e as { response?: { data?: { extras?: { result_codes?: unknown } } } }).response?.data?.extras?.result_codes;
-    updateToast(id, { kind: "error", body: codes ? friendlyError(new Error(JSON.stringify(codes))) : friendlyError(e) });
-    return undefined;
-  }
-}
-
-// ------------------------------------------------------------------ account
-
-export interface AccountInfo {
-  exists: boolean;
-  xlm: number;
-  hasUsdcTrust: boolean;
-  usdc: number;
-  balances: Horizon.HorizonApi.BalanceLine[];
-}
-
-export async function loadAccountInfo(address: string): Promise<AccountInfo> {
-  try {
-    const acc = await horizon.loadAccount(address);
-    const xlm = Number(acc.balances.find((b) => b.asset_type === "native")?.balance ?? 0);
-    const line = acc.balances.find((b) => "asset_code" in b && b.asset_code === USDC_ASSET.code && b.asset_issuer === USDC_ASSET.issuer);
-    return { exists: true, xlm, hasUsdcTrust: !!line, usdc: line ? Number(line.balance) : 0, balances: acc.balances };
-  } catch (e) {
-    if ((e as { response?: { status?: number } }).response?.status === 404) return { exists: false, xlm: 0, hasUsdcTrust: false, usdc: 0, balances: [] };
     throw e;
   }
 }
 
-export async function fundWithFriendbot(address: string): Promise<boolean> {
-  const id = toast({ kind: "pending", title: "Funding account with test XLM", body: "Asking friendbot…" });
-  try {
-    const res = await fetch(`${NETWORK.friendbot}/?addr=${encodeURIComponent(address)}`);
-    if (!res.ok && res.status !== 400) throw new Error(`friendbot ${res.status}`);
-    updateToast(id, { kind: "success", body: "10,000 test XLM received." });
-    return true;
-  } catch (e) {
-    updateToast(id, { kind: "error", body: friendlyError(e) });
-    return false;
-  }
-}
-
-export function addUsdcTrustline(): Promise<string | undefined> {
-  return classicTx("Add test-USDC trustline", () => [Operation.changeTrust({ asset: USDC })]);
-}
+const accountExists = (address: string) =>
+  horizon("testnet")
+    .loadAccount(address)
+    .then(() => true)
+    .catch(() => false);
 
 /**
- * Test USDC: ask the API faucet if it has one, otherwise swap test XLM for test USDC on the
- * testnet DEX (a path payment to yourself).
+ * Everything a new test wallet needs: free XLM from Stellar's faucet, then one signature that allows
+ * Circle's test USDC and buys some with that XLM on the testnet exchange. Testnet only, no value.
  */
-export async function getTestUsdc(address: string, xlmToSwap = 2000): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_URL}/faucet`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ address }),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { hash?: string; amount?: string | number };
-      toast({ kind: "success", title: "Test USDC received", body: body.amount ? `${body.amount} USDC` : undefined, href: body.hash ? explorer.tx(body.hash) : undefined, hrefLabel: "View on stellar.expert" });
-      return true;
+export async function getTestMoney(address: string, funded: boolean): Promise<void> {
+  if (!funded) {
+    try {
+      await friendbot(address);
+    } catch {
+      return; // already shown
     }
-  } catch {
-    // no faucet endpoint: fall through to the DEX swap
   }
-  const quote = await horizon.strictSendPaths(Asset.native(), xlmToSwap.toFixed(7), [USDC]).call();
-  const best = quote.records.sort((a, b) => Number(b.destination_amount) - Number(a.destination_amount))[0];
-  if (!best) {
-    toast({ kind: "error", title: "No test-USDC route", body: "The testnet XLM/USDC book is empty right now." });
-    return false;
-  }
-  const min = (Number(best.destination_amount) * 0.98).toFixed(7);
-  const hash = await classicTx(`Swap ${xlmToSwap.toLocaleString()} test XLM → ~${Number(best.destination_amount).toFixed(2)} test USDC`, () => [
-    Operation.pathPaymentStrictSend({
-      sendAsset: Asset.native(),
-      sendAmount: xlmToSwap.toFixed(7),
-      destination: address,
-      destAsset: USDC,
-      destMin: min,
-      path: best.path.map((p) => (p.asset_type === "native" ? Asset.native() : new Asset(p.asset_code, p.asset_issuer))),
-    }),
-  ]);
-  return !!hash;
+  const { code, issuer } = NETWORKS.testnet.usdc;
+  const usdc = new StellarAsset(code, issuer);
+  const amount = TEST_USDC.toFixed(7);
+  await classicTx("testnet", `Get ${TEST_USDC} test USDC`, async (account) => {
+    const { records } = await horizon("testnet").strictReceivePaths([StellarAsset.native()], usdc, amount).call();
+    const best = records.sort((a, b) => Number(a.source_amount) - Number(b.source_amount))[0];
+    if (!best) throw new Error("Nobody is selling test USDC right now. Try again later.");
+    const trusted = account.balances.some((b) => "asset_code" in b && b.asset_code === code && b.asset_issuer === issuer);
+    return [
+      ...(trusted ? [] : [Operation.changeTrust({ asset: usdc })]),
+      Operation.pathPaymentStrictReceive({
+        sendAsset: StellarAsset.native(),
+        sendMax: (Number(best.source_amount) * 1.02).toFixed(7),
+        destination: account.accountId(),
+        destAsset: usdc,
+        destAmount: amount,
+        path: best.path.map((p) => (p.asset_type === "native" ? StellarAsset.native() : new StellarAsset(p.asset_code, p.asset_issuer))),
+      }),
+    ];
+  });
 }
-
-// ------------------------------------------------------------------ reads
-
-export const readConfig = () => view("config", () => readExchange.config());
-export const readShares = (owner: string) => view("shares", () => readExchange.shares({ owner }));
-export const readPendingWithdrawals = (owner: string) => view("pending_withdrawal", () => readExchange.pending_withdrawal({ owner }));

@@ -2,7 +2,8 @@
  * Wallet connection through Stellar Wallets Kit (Varial, xBull, Albedo, LOBSTR, Hana, Rabet).
  * The kit touches localStorage at import time, so it is loaded lazily in the browser only.
  */
-import { NETWORK } from "../config";
+import { NETWORKS, ordersEnabled, type NetworkId } from "../config";
+import { network } from "../network";
 import { createStore } from "../store";
 
 export interface WalletState {
@@ -18,24 +19,24 @@ export const wallet = createStore<WalletState>({ status: "idle" });
 type Kit = typeof import("@creit.tech/stellar-wallets-kit/sdk").StellarWalletsKit;
 let kitPromise: Promise<Kit> | undefined;
 
-const THEME_DARK = {
-  background: "#101318",
-  "background-secondary": "#151920",
-  "foreground-strong": "#e7e9ec",
-  foreground: "#c9ced6",
-  "foreground-secondary": "#8a94a3",
-  primary: "#e7e9ec",
-  "primary-foreground": "#0a0c10",
+const THEME = {
+  background: "#191b1f",
+  "background-secondary": "#212429",
+  "foreground-strong": "#ffffff",
+  foreground: "#e8eaed",
+  "foreground-secondary": "#a9afba",
+  primary: "#f2c661",
+  "primary-foreground": "#17130a",
   transparent: "rgba(0,0,0,0)",
-  lighter: "#1a1f27",
-  light: "#1e242d",
-  "light-gray": "#2c3440",
-  gray: "#6b7480",
-  danger: "#f0474f",
-  border: "#2c3440",
-  shadow: "0 8px 28px rgba(0,0,0,.45)",
-  "border-radius": "8px",
-  "font-family": "Inter, ui-sans-serif, system-ui, sans-serif",
+  lighter: "#212429",
+  light: "#2a2e34",
+  "light-gray": "#343941",
+  gray: "#8b929e",
+  danger: "#ff6b7a",
+  border: "#2e3238",
+  shadow: "0 16px 48px rgba(0,0,0,.5)",
+  "border-radius": "12px",
+  "font-family": "var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif",
 };
 
 export function loadKit(): Promise<Kit> {
@@ -53,12 +54,15 @@ export function loadKit(): Promise<Kit> {
       ]);
       StellarWalletsKit.init({
         modules: [new varial.VarialModule(), new xbull.xBullModule(), new albedo.AlbedoModule(), new lobstr.LobstrModule(), new hana.HanaModule(), new rabet.RabetModule()],
-        network: Networks.TESTNET,
-        theme: THEME_DARK,
+        network: network.get() === "mainnet" ? Networks.PUBLIC : Networks.TESTNET,
+        theme: THEME,
         authModal: { showInstallLabel: true, hideUnsupportedWallets: false },
       });
+      network.subscribe(() => StellarWalletsKit.setNetwork(network.get() === "mainnet" ? Networks.PUBLIC : Networks.TESTNET));
       return StellarWalletsKit;
     })();
+    // A failed download (offline) must not block the next attempt.
+    kitPromise.catch(() => (kitPromise = undefined));
   }
   return kitPromise;
 }
@@ -114,16 +118,24 @@ export async function refreshNetwork(): Promise<void> {
   wallet.set({ ...w, networkPassphrase: await readNetwork(kit) });
 }
 
-export const isWrongNetwork = (w: WalletState) => w.status === "connected" && !!w.networkPassphrase && w.networkPassphrase !== NETWORK.passphrase;
+/** True when the wallet reports a network other than the one chosen in the app. */
+export const isWrongNetwork = (w: WalletState, n: NetworkId) => w.status === "connected" && !!w.networkPassphrase && w.networkPassphrase !== NETWORKS[n].passphrase;
 
-export async function signTx(xdr: string, address: string): Promise<string> {
+/** Last gate before a signature: real-money transactions need the build flag. */
+function guard(n: NetworkId): void {
+  if (!ordersEnabled(n)) throw new Error("Mainnet orders are switched off in this version. Switch to Testnet to trade.");
+}
+
+export async function signTx(n: NetworkId, xdr: string, address: string): Promise<string> {
+  guard(n);
   const kit = await loadKit();
-  const { signedTxXdr } = await kit.signTransaction(xdr, { networkPassphrase: NETWORK.passphrase, address });
+  const { signedTxXdr } = await kit.signTransaction(xdr, { networkPassphrase: NETWORKS[n].passphrase, address });
   return signedTxXdr;
 }
 
-export async function signAuth(entry: string, address: string): Promise<string> {
+export async function signAuth(n: NetworkId, entry: string, address: string): Promise<string> {
+  guard(n);
   const kit = await loadKit();
-  const { signedAuthEntry } = await kit.signAuthEntry(entry, { networkPassphrase: NETWORK.passphrase, address });
+  const { signedAuthEntry } = await kit.signAuthEntry(entry, { networkPassphrase: NETWORKS[n].passphrase, address });
   return signedAuthEntry;
 }

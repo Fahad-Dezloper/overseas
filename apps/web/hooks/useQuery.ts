@@ -26,9 +26,13 @@ export interface Snapshot<T> {
 
 const cache = new Map<string, Entry>();
 const EMPTY: Snapshot<never> = { data: undefined, error: undefined, loading: false, updatedAt: 0 };
+/** Before the first answer, on the server too, so a screen starts with its skeleton. */
+const PENDING: Snapshot<never> = { ...EMPTY, loading: true };
+/** A polled read that failed is tried again after this long, instead of a whole interval. */
+const RETRY_MS = 15_000;
 
 function snap(e: Entry): Snapshot<unknown> {
-  const loading = !!e.inflight && e.data === undefined;
+  const loading = e.data === undefined && (!!e.inflight || !e.error);
   const s = e.snapshot;
   if (s.data === e.data && s.error === e.error && s.loading === loading && s.updatedAt === e.updatedAt) return s;
   e.snapshot = { data: e.data, error: e.error, loading, updatedAt: e.updatedAt };
@@ -54,6 +58,7 @@ function load(key: string): Promise<void> {
       },
       (err: unknown) => {
         e.error = err instanceof Error ? err : new Error(String(err));
+        setTimeout(() => e.error && e.intervals.size > 0 && !idle() && void load(key), RETRY_MS);
       },
     )
     .finally(() => {
@@ -68,25 +73,33 @@ function reschedule(key: string, e: Entry) {
   if (e.timer) clearInterval(e.timer);
   e.timer = undefined;
   const ms = Math.min(...e.intervals.values());
-  if (Number.isFinite(ms) && ms > 0) e.timer = setInterval(() => void load(key), ms);
+  // A hidden tab or a lost connection does not poll; both are refreshed when they come back.
+  if (Number.isFinite(ms) && ms > 0) e.timer = setInterval(() => idle() || void load(key), ms);
+}
+
+const idle = () => document.hidden || !navigator.onLine;
+
+/** Refresh everything on screen that is polled and older than its own interval. */
+function catchUp() {
+  if (idle()) return;
+  for (const [key, e] of cache) {
+    const ms = Math.min(...e.intervals.values());
+    if (Number.isFinite(ms) && (e.error || Date.now() - e.updatedAt > ms)) void load(key);
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", catchUp);
+  document.addEventListener("visibilitychange", catchUp);
 }
 
 export function revalidate(prefix: string): void {
   for (const key of cache.keys()) if (key.startsWith(prefix)) void load(key);
 }
 
-/** Write data into the cache (e.g. from a WebSocket push). */
-export function mutateCache<T>(key: string, update: (prev: T | undefined) => T | undefined): void {
-  const e = cache.get(key);
-  if (!e) return;
-  e.data = update(e.data as T | undefined);
-  e.updatedAt = Date.now();
-  notify(e);
-}
-
 export function useQuery<T>(key: string | null, fetcher: () => Promise<T>, opts: { refreshMs?: number } = {}): Snapshot<T> & { refetch: () => Promise<void> } {
   if (key && !cache.has(key)) {
-    const e: Entry = { updatedAt: 0, fetcher, subs: new Set(), intervals: new Map(), snapshot: EMPTY };
+    const e: Entry = { updatedAt: 0, fetcher, subs: new Set(), intervals: new Map(), snapshot: PENDING };
     cache.set(key, e);
   }
   if (key) cache.get(key)!.fetcher = fetcher;
@@ -101,7 +114,7 @@ export function useQuery<T>(key: string | null, fetcher: () => Promise<T>, opts:
     [key],
   );
   const getSnap = useCallback(() => (key ? snap(cache.get(key)!) : EMPTY), [key]);
-  const s = useSyncExternalStore(subscribe, getSnap, () => EMPTY) as Snapshot<T>;
+  const s = useSyncExternalStore(subscribe, getSnap, () => (key ? PENDING : EMPTY)) as Snapshot<T>;
 
   const refreshMs = opts.refreshMs ?? 0;
   useEffect(() => {

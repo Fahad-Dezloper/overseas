@@ -2,61 +2,49 @@
 import { useState } from "react";
 import { revalidate } from "@/hooks/useQuery";
 import { useAccount, useWallet } from "@/hooks/useWallet";
-import { addUsdcTrustline, fundWithFriendbot, getTestUsdc } from "@/lib/chain/tx";
-import { fmtNum } from "@/lib/format";
-import { Check } from "../ui/icons";
+import { USDC } from "@/lib/assets";
+import { getTestMoney, TEST_USDC } from "@/lib/chain/tx";
+import { fmtAmount } from "@/lib/format";
+import { balanceOf } from "@/lib/horizon";
+import { useNetwork } from "@/lib/network";
 
-/** Three testnet steps a new wallet needs before it can trade: XLM for fees, a USDC trustline, test USDC. */
+/** Below this the compact form offers a refill. */
+const LOW_USDC = 10;
+
+/** One button that gives a testnet wallet XLM and USDC. Hidden on mainnet, and in compact form once done. */
 export function AccountSetup({ compact }: { compact?: boolean }) {
+  const net = useNetwork();
   const w = useWallet();
   const acc = useAccount(w.address);
-  const [busy, setBusy] = useState<string | null>(null);
-  if (!w.address) return null;
+  const [busy, setBusy] = useState(false);
   const a = acc.data;
-  const refresh = () => revalidate(`account:${w.address}`);
+  if (net.id !== "testnet" || !w.address || !a) return null;
+  const address = w.address;
+  const usdc = Number(balanceOf(a, USDC.testnet)?.balance ?? 0);
+  if (compact && a.exists && usdc >= LOW_USDC) return null;
 
-  const run = async (key: string, fn: () => Promise<unknown>) => {
-    setBusy(key);
+  const run = async () => {
+    setBusy(true);
     try {
-      await fn();
+      await getTestMoney(address, a.exists);
     } finally {
-      setBusy(null);
-      refresh();
-      setTimeout(refresh, 3000);
+      setBusy(false);
+      revalidate("account:");
+      setTimeout(() => revalidate("account:"), 3_000);
     }
   };
 
-  const steps = [
-    { key: "fund", label: "Fund with test XLM", done: !!a?.exists, detail: a?.exists ? `${fmtNum(a.xlm, 0)} XLM` : "Friendbot, for network fees", action: () => fundWithFriendbot(w.address!) },
-    { key: "trust", label: "Add test-USDC trustline", done: !!a?.hasUsdcTrust, detail: a?.hasUsdcTrust ? "Ready" : "One signature", action: () => addUsdcTrustline() },
-    { key: "usdc", label: "Get test USDC", done: (a?.usdc ?? 0) >= 10, detail: a?.hasUsdcTrust ? `${fmtNum(a?.usdc ?? 0)} USDC` : "Margin for trading", action: () => getTestUsdc(w.address!) },
-  ];
-  if (compact && steps.every((s) => s.done)) return null;
-  const firstOpen = steps.findIndex((s) => !s.done);
-
   return (
-    <div className="col" style={{ gap: 6 }}>
-      {!compact && <div className="note">Testnet setup. Nothing here uses real money.</div>}
-      {steps.map((s, i) => (
-        <div key={s.key} className="row" style={{ justifyContent: "space-between", minHeight: 30 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <span className={`glyph`} style={{ width: 18, height: 18, fontSize: 10, color: s.done ? "var(--up)" : undefined }}>
-              {s.done ? <Check size={11} /> : i + 1}
-            </span>
-            <div className="col">
-              <span style={{ fontSize: 12, fontWeight: 550 }}>{s.label}</span>
-              <span className="faint" style={{ fontSize: 11 }}>
-                {acc.loading ? "Checking…" : s.detail}
-              </span>
-            </div>
-          </div>
-          {(!s.done || s.key === "usdc") && (
-            <button className={`btn sm${i === firstOpen ? " primary" : ""}`} disabled={!!busy || (firstOpen !== -1 && i > firstOpen) || acc.loading} onClick={() => run(s.key, s.action)}>
-              {busy === s.key ? <span className="spinner" /> : s.done ? "More" : "Go"}
-            </button>
-          )}
+    <div className="setup">
+      <div className="setup-step">
+        <div className="grow">
+          <div className="setup-title">{usdc >= LOW_USDC ? `${fmtAmount(usdc)} test USDC` : "Get test money"}</div>
+          <div className="help">{a.exists ? `${TEST_USDC} test USDC, bought with your test XLM. ` : `Free test XLM and ${TEST_USDC} test USDC. `}One signature. It has no real value.</div>
         </div>
-      ))}
+        <button className="btn sm accent" disabled={busy} onClick={run}>
+          {busy ? <span className="spinner" aria-label="Working" /> : usdc >= LOW_USDC ? "Get more" : "Get it"}
+        </button>
+      </div>
     </div>
   );
 }
