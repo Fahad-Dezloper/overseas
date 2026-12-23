@@ -1,5 +1,7 @@
 # OrbitFX v2: architecture proposal
 
+> A spot-only design is proposed to replace Pro and Practice: [SPOT-DESIGN.md](SPOT-DESIGN.md).
+
 Status: **approved 22 December 2026**. Swap is built first. Quotes are dated snapshots, not guarantees. No cross-chain transfer or live trade has been executed.
 
 ## What it is
