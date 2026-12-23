@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import { useBook, useTrades } from "@/hooks/useMarkets";
 import type { Asset } from "@/lib/assets";
 import { fmtNum, fmtPct, fmtTime, fmtUsd, fmtUsdCompact } from "@/lib/format";
@@ -8,20 +7,29 @@ import { Empty, Skeleton } from "../ui/Feedback";
 
 const DEPTH = 10;
 
-function Rows({ levels, side, max, dp, onPrice }: { levels: Level[]; side: "bid" | "ask"; max: number; dp: number; onPrice: (p: string) => void }) {
-  // The best price sits next to the spread.
-  const rows = side === "ask" ? [...levels].reverse() : levels;
-  return rows.map((l, i) => (
-    <button key={i} className="book-row num" onClick={() => onPrice(l.price.toFixed(7).replace(/\.?0+$/, ""))} aria-label={`${side === "ask" ? "Sell" : "Buy"} order at ${fmtNum(l.price, dp)}, ${fmtUsd(l.price * l.size)}. Use this price`}>
-      <span className={`book-bar ${side}`} style={{ transform: `scaleX(${Math.min(1, l.total / max)})` }} />
-      <span className={side === "ask" ? "down" : "up"}>{fmtNum(l.price, dp)}</span>
-      <span>{fmtUsdCompact(l.price * l.size)}</span>
-      <span className="muted">{fmtUsdCompact(l.total)}</span>
-    </button>
-  ));
+/** Buyers mirror sellers, so the two best prices meet in the middle. */
+function Side({ levels, side, max, dp, onPrice }: { levels: Level[]; side: "bid" | "ask"; max: number; dp: number; onPrice: (p: string) => void }) {
+  return (
+    <div className={`book-side ${side}`}>
+      <div className="book-row head">
+        <span>Price</span>
+        <span>Value</span>
+        <span>Total</span>
+      </div>
+      {levels.map((l, i) => (
+        <button key={i} className="book-row num" onClick={() => onPrice(l.price.toFixed(7).replace(/\.?0+$/, ""))} aria-label={`${side === "ask" ? "Sell" : "Buy"} order at ${fmtNum(l.price, dp)}, ${fmtUsd(l.price * l.size)}. Use this price`}>
+          <span className="book-bar" style={{ transform: `scaleX(${Math.min(1, l.total / max)})` }} />
+          <span className={side === "ask" ? "down" : "up"}>{fmtNum(l.price, dp)}</span>
+          <span>{fmtUsdCompact(l.price * l.size)}</span>
+          <span className="muted">{fmtUsdCompact(l.total)}</span>
+        </button>
+      ))}
+      {!levels.length && <div className="help center pad">{side === "ask" ? "Nobody is selling" : "Nobody is buying"}</div>}
+    </div>
+  );
 }
 
-function Book({ asset, onPrice }: { asset: Asset; onPrice: (p: string) => void }) {
+export function Book({ asset, onPrice }: { asset: Asset; onPrice: (p: string) => void }) {
   const q = useBook(asset);
   if (!q.data) {
     if (q.error)
@@ -45,30 +53,21 @@ function Book({ asset, onPrice }: { asset: Asset; onPrice: (p: string) => void }
   // One extra decimal: neighbouring orders are often closer than the price shown elsewhere.
   const dp = asset.dp + 1;
   return (
-    <div className="book">
-      <div className="book-row head">
-        <span>Price</span>
-        <span>Value</span>
-        <span>Total</span>
-      </div>
-      <div className="book-side asks">
-        <Rows levels={asks} side="ask" max={max} dp={dp} onPrice={onPrice} />
-        {!asks.length && <div className="help center pad">Nobody is selling</div>}
-      </div>
+    <>
       <div className="book-mid num">
         <strong>{q.data.mid !== null && fmtNum(q.data.mid, dp)}</strong>
         <span className="help">{q.data.spreadPct !== null ? `Gap ${fmtPct(Math.max(0, q.data.spreadPct), 3)}` : "One side only"}</span>
       </div>
-      <div className="book-side">
-        <Rows levels={bids} side="bid" max={max} dp={dp} onPrice={onPrice} />
-        {!bids.length && <div className="help center pad">Nobody is buying</div>}
+      <div className="book">
+        <Side levels={bids} side="bid" max={max} dp={dp} onPrice={onPrice} />
+        <Side levels={asks} side="ask" max={max} dp={dp} onPrice={onPrice} />
       </div>
       {q.error && <div className="help down center pad">{q.error.message}</div>}
-    </div>
+    </>
   );
 }
 
-function Trades({ asset }: { asset: Asset }) {
+export function Trades({ asset }: { asset: Asset }) {
   const q = useTrades(asset);
   if (!q.data) {
     if (q.error)
@@ -88,7 +87,7 @@ function Trades({ asset }: { asset: Asset }) {
   if (!q.data.length) return <Empty title="No recent trades">Trades under one cent are not shown.</Empty>;
   const today = new Date().toDateString();
   return (
-    <div className="book">
+    <div className="trades">
       <div className="book-row head">
         <span>Price</span>
         <span>Value</span>
@@ -105,24 +104,5 @@ function Trades({ asset }: { asset: Asset }) {
         );
       })}
     </div>
-  );
-}
-
-export function BookPanel({ asset, onPrice }: { asset: Asset; onPrice: (p: string) => void }) {
-  const [tab, setTab] = useState<"book" | "trades">("book");
-  return (
-    <section className="panel book-panel" aria-label="Market">
-      <div className="panel-head">
-        <div className="tabs line" role="group" aria-label="Order book or trades">
-          <button aria-pressed={tab === "book"} onClick={() => setTab("book")}>
-            Order book
-          </button>
-          <button aria-pressed={tab === "trades"} onClick={() => setTab("trades")}>
-            Recent trades
-          </button>
-        </div>
-      </div>
-      <div className="panel-scroll">{tab === "book" ? <Book asset={asset} onPrice={onPrice} /> : <Trades asset={asset} />}</div>
-    </section>
   );
 }

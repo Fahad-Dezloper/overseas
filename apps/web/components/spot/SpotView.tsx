@@ -4,32 +4,26 @@ import { useEffect, useState } from "react";
 import { useMarkets, useReferences } from "@/hooks/useMarkets";
 import { useWallet } from "@/hooks/useWallet";
 import { assetOf, assetsOf, realAsset, type Asset } from "@/lib/assets";
-import { explorer } from "@/lib/config";
 import { fmtUsd, fmtUsdCompact, NONE } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
-import { BaseOrders } from "../swap/BaseOrders";
 import { TokenSelector } from "../swap/TokenSelector";
 import { Empty, Skeleton } from "../ui/Feedback";
-import { ChevronDown, External } from "../ui/icons";
+import { ChevronDown } from "../ui/icons";
 import { Change, Price } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
-import { AssetList } from "./AssetList";
-import { BookPanel } from "./BookPanel";
-import { OpenOrders } from "./OpenOrders";
+import { AboutCard } from "./AboutCard";
+import { MarketPanel } from "./MarketPanel";
 import { SpotChart } from "./SpotChart";
 import { SpotTicket } from "./SpotTicket";
 
 function Header({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
-  const net = useNetwork();
   const m = useMarkets();
   const s = m.stats[asset.id];
   const reference = useReferences().data?.[realAsset(asset).id];
-  const base = asset.route === "base";
-  const href = base ? explorer.baseToken(net.id, asset.base!.address) : explorer.asset(net.id, asset.stellar!.code, asset.stellar!.issuer!);
   return (
-    <div className="panel spot-header">
+    <div className="spot-header">
       <button className="spot-pick" onClick={onOpen} aria-haspopup="dialog" aria-label={`${asset.name}. Change asset`}>
-        <TokenLogo asset={asset} size={38} />
+        <TokenLogo asset={asset} size={36} />
         <span>
           <h1>
             {asset.code}
@@ -41,9 +35,14 @@ function Header({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
       </button>
       <div className="spot-price">
         {!s && m.loadingOf(asset) ? <Skeleton width={110} height={24} /> : <Price value={s?.price} dp={asset.dp} />}
-        <Change pct={s?.changePct} />
       </div>
       <dl className="spot-stats">
+        <div>
+          <dt>24h change</dt>
+          <dd>
+            <Change pct={s?.changePct} />
+          </dd>
+        </div>
         {!asset.test && (
           <div>
             <dt>24h volume</dt>
@@ -56,22 +55,6 @@ function Header({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
             <dd className="num">{fmtUsd(reference.price, asset.dp)}</dd>
           </div>
         )}
-        <div>
-          <dt>Largest order</dt>
-          <dd className="num">{asset.limitUsdc ? fmtUsd(asset.limitUsdc, 0) : "No limit"}</dd>
-        </div>
-        <div>
-          <dt>Sits on</dt>
-          <dd>{base ? "Base" : "Stellar"}</dd>
-        </div>
-        <div>
-          <dt>Token</dt>
-          <dd>
-            <a className="link" href={href} target="_blank" rel="noreferrer">
-              Explorer <External size={11} />
-            </a>
-          </dd>
-        </div>
       </dl>
     </div>
   );
@@ -111,26 +94,19 @@ export function SpotView({ id, limit }: { id: string; limit: boolean }) {
 
   const onStellar = asset.route === "stellar";
   return (
-    <div className="spot" data-book={onStellar}>
-      <div className="s-list">
-        <AssetList active={asset.id} />
-      </div>
+    <div className="spot">
       <div className="s-head">
         <Header asset={asset} onOpen={() => setPicking(true)} />
       </div>
       <div className="s-chart">
         <SpotChart key={`${n}:${asset.id}`} asset={asset} />
       </div>
-      {onStellar && (
-        <div className="s-book">
-          <BookPanel key={`${n}:${asset.id}`} asset={asset} onPrice={(p) => setPicked({ price: p, at: Date.now() })} />
-        </div>
-      )}
-      <div className="s-ticket">
+      <div className="s-side">
         <SpotTicket key={`${n}:${asset.id}`} asset={asset} startLimit={limit && onStellar} picked={picked} />
+        <AboutCard asset={asset} />
       </div>
-      <div className="s-orders">
-        {asset.route === "base" ? <BaseOrders address={w.address} asset={asset} /> : <OpenOrders asset={asset} />}
+      <div className="s-market">
+        <MarketPanel key={`${n}:${asset.id}`} asset={asset} address={w.address} onPrice={(p) => setPicked({ price: p, at: Date.now() })} />
       </div>
       <TokenSelector open={picking} onClose={() => setPicking(false)} assets={assets} selected={asset.id} onPick={go} />
     </div>

@@ -74,8 +74,8 @@ export function SpotChart({ asset }: { asset: Asset }) {
   }, [rows, tf]);
 
   return (
-    <section className="panel chart-panel" aria-label={`${asset.code} price chart`}>
-      <div className="panel-head">
+    <section className="chart-panel" aria-label={`${asset.code} price chart`}>
+      <div className="chart-head">
         <div className="tabs pills small" role="group" aria-label="Bar length">
           {TIMEFRAMES.map((t) => (
             <button key={t.id} aria-pressed={t.id === tf.id} onClick={() => setTf(t)}>

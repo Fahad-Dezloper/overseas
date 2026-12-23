@@ -1,3 +1,5 @@
+import { SCALE, toUnits } from "../amount";
+import { limitSize } from "./limit";
 import { describe, expect, it } from "vitest";
 import { assetOf } from "../assets";
 import { choosePair, impactPct, orderProblem, stellarFee, walletProblem } from "./rules";
@@ -73,5 +75,24 @@ describe("choosing the pair", () => {
     expect(choosePair(buyEuro, "pay", "PAXG")).toEqual({ side: "sell", assetId: "PAXG" });
     expect(choosePair(buyEuro, "receive", "USDC")).toEqual({ side: "sell", assetId: "EURC" });
     expect(choosePair(buyEuro, "pay", "USDC")).toEqual(buyEuro);
+  });
+});
+
+describe("limitSize", () => {
+  const u = (v: string) => toUnits(v)!;
+  it("sells exactly what was typed", () => {
+    expect(limitSize("sell", u("12.5"), u("1.07"))).toBe(u("12.5"));
+  });
+  it("turns dollars into an amount to buy", () => {
+    expect(limitSize("buy", u("107"), u("1.07"))).toBe(u("100"));
+  });
+  it("never costs more than the amount typed", () => {
+    for (const [pay, price] of [["100", "3"], ["0.0000001", "3558.85"], ["99999.9999999", "1.0664999"], ["1", "0.0600001"]] as const) {
+      const cost = (limitSize("buy", u(pay), u(price)) * u(price)) / SCALE;
+      expect(cost <= u(pay)).toBe(true);
+    }
+  });
+  it("is nothing without a price", () => {
+    expect(limitSize("buy", u("100"), 0n)).toBe(0n);
   });
 });

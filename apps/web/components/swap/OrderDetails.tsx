@@ -21,7 +21,7 @@ function Line({ label, hint, children }: { label: string; hint?: string; childre
 
 /** Rate, route, minimum and fees of the current quote. */
 export function OrderDetails({ order, asset, side }: { order: MarketOrder; asset: Asset; side: Side }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [inverted, setInverted] = useState(false);
   const slippage = useSlippage();
   const q = order.quote;
@@ -36,8 +36,11 @@ export function OrderDetails({ order, asset, side }: { order: MarketOrder; asset
           {inverted ? `1 USDC = ${fmtAmount(1 / perToken)} ${asset.code}` : `1 ${asset.code} = ${fmtNum(perToken, asset.dp)} USDC`}
           <Swap size={13} />
         </button>
-        <button className="details-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? "Hide" : "Details"} <ChevronDown size={13} />
+        <button className="details-toggle" aria-expanded={open} aria-label={open ? "Hide details and fees" : "Show details and fees"} onClick={() => setOpen((v) => !v)}>
+          <span className="num">
+            At least {fmtAmount(q.minimum)} {order.receive.code}
+          </span>
+          <ChevronDown size={13} />
         </button>
       </div>
       <div className="collapse" data-open={open} inert={!open}>

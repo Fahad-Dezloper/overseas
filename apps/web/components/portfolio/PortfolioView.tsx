@@ -7,21 +7,20 @@ import { useMarkets, type MarketStat } from "@/hooks/useMarkets";
 import { useQuery } from "@/hooks/useQuery";
 import { useAccount, useWallet } from "@/hooks/useWallet";
 import { assetOf, matchStellar, type Asset } from "@/lib/assets";
-import { explorer, NETWORKS } from "@/lib/config";
-import { fmtAgo, fmtAmount, fmtUsd, NONE, shortAddr } from "@/lib/format";
-import { fetchOperations } from "@/lib/horizon";
+import { explorer } from "@/lib/config";
+import { fmtAmount, fmtUsd, NONE, shortAddr } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
 import { remote, type RemoteAccount } from "@/lib/remote";
-import { describeOperation, type HistoryItem } from "@/lib/trade/orders";
 import { OpenOrders } from "../spot/OpenOrders";
 import { BaseOrders } from "../swap/BaseOrders";
 import { Empty, Note, Skeleton } from "../ui/Feedback";
-import { Close, External, WalletIcon } from "../ui/icons";
+import { ArrowRight, Close, External, Search } from "../ui/icons";
 import { Change, Price } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
 import { useConnect } from "../wallet/useConnect";
 import { AccountSetup } from "../wallet/AccountSetup";
 import { BringBack } from "./BringBack";
+import { History } from "./History";
 
 interface Row {
   key: string;
@@ -48,13 +47,16 @@ export function PortfolioView() {
   if (address) return <Holdings address={address} watching={!w.address} onStop={() => setWatched(null)} />;
   return (
     <div className="page portfolio-start">
-      <WalletIcon size={36} />
-      <h1>Everything you own, on both networks</h1>
-      <p>Connect your Stellar wallet to see your currencies, gold and bonds, and where each one sits.</p>
-      <button className="btn accent cta" disabled={w.status === "connecting"} onClick={() => void connect()}>
-        {w.status === "connecting" && <span className="spinner" />} Connect wallet
-      </button>
-      <WatchForm onWatch={setWatched} />
+      <h1>
+        Everything you own, <span>on both networks</span>
+      </h1>
+      <p>Currencies, gold and bonds in your Stellar wallet and in your account on Base.</p>
+      <div className="start-row">
+        <WatchForm onWatch={setWatched} />
+        <button className="btn accent" disabled={w.status === "connecting"} onClick={() => void connect()}>
+          {w.status === "connecting" && <span className="spinner" />} Connect wallet
+        </button>
+      </div>
     </div>
   );
 }
@@ -72,15 +74,13 @@ function WatchForm({ onWatch }: { onWatch: (a: string) => void }) {
         else setBad(true);
       }}
     >
-      <label htmlFor="watch" className="help">
-        Or look at any Stellar address
-      </label>
-      <div className="row">
-        <span className={`field grow${bad ? " invalid" : ""}`}>
-          <input id="watch" placeholder="G…" autoComplete="off" spellCheck={false} aria-invalid={bad} aria-describedby={bad ? "watch-error" : undefined} value={text} onChange={(e) => (setText(e.target.value), setBad(false))} />
-        </span>
-        <button className="btn tall">View</button>
-      </div>
+      <span className={`watch-pill${bad ? " invalid" : ""}`}>
+        <Search size={18} />
+        <input aria-label="Look at any Stellar address" placeholder="Look at any Stellar address" autoComplete="off" spellCheck={false} aria-invalid={bad} aria-describedby={bad ? "watch-error" : undefined} value={text} onChange={(e) => (setText(e.target.value), setBad(false))} />
+        <button aria-label="View this address">
+          <ArrowRight size={16} />
+        </button>
+      </span>
       {bad && (
         <p id="watch-error" className="help down" role="alert">
           That is not a Stellar address. It starts with G and has 56 characters.
@@ -268,72 +268,5 @@ function Table({ rows, stats, chain }: { rows: Row[]; stats: Record<string, Mark
         </tbody>
       </table>
     </div>
-  );
-}
-
-const PAGE = 12;
-
-function History({ address }: { address: string }) {
-  const { id: n } = useNetwork();
-  const [shown, setShown] = useState(PAGE);
-  const q = useQuery<HistoryItem[]>(`history:${n}:${address}`, async () => (await fetchOperations(n, address)).map((o) => describeOperation(n, address, o)), { refreshMs: 30_000 });
-  return (
-    <section className="panel" aria-labelledby="history">
-      <div className="panel-head">
-        <h2 id="history">History</h2>
-        <span className="help">On Stellar {NETWORKS[n].label.toLowerCase()}</span>
-      </div>
-      {!q.data ? (
-        q.error ? (
-          <Empty title="History could not be loaded" error onRetry={() => void q.refetch()}>
-            {q.error.message}
-          </Empty>
-        ) : (
-          <div className="stack pad">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} width="100%" height={28} />
-            ))}
-          </div>
-        )
-      ) : q.data.length === 0 ? (
-        <Empty title="No activity yet" />
-      ) : (
-        <>
-          <ul className="history">
-            {q.data.slice(0, shown).map((h) => (
-              <li key={h.id}>
-                <span className="grow">
-                  <span className="strong block">
-                    {h.title}
-                    {!h.ok && <span className="tag bad">Failed</span>}
-                  </span>
-                  <span className="help">{fmtAgo(h.time)}</span>
-                </span>
-                <span className="right num">
-                  {h.in && (
-                    <span className="up block">
-                      +{fmtAmount(h.in.amount)} {h.in.code}
-                    </span>
-                  )}
-                  {h.out && (
-                    <span className={`block ${h.in ? "help" : ""}`}>
-                      -{fmtAmount(h.out.amount)} {h.out.code}
-                    </span>
-                  )}
-                </span>
-                <a className="icon-btn" href={explorer.tx(n, h.hash)} target="_blank" rel="noreferrer" aria-label={`View ${h.title.toLowerCase()} in the explorer`}>
-                  <External size={14} />
-                </a>
-              </li>
-            ))}
-          </ul>
-          {q.data.length > shown && (
-            <button className="btn ghost block" onClick={() => setShown((s) => s + PAGE)}>
-              Show more
-            </button>
-          )}
-        </>
-      )}
-    </section>
   );
 }

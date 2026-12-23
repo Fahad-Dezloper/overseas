@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { assetsOf } from "@/lib/assets";
 import { NETWORKS, type NetworkId } from "@/lib/config";
 import { setNetwork, useNetwork } from "@/lib/network";
-import { Logo, Sliders } from "../ui/icons";
+import { TokenSelector } from "../swap/TokenSelector";
+import { Logo, Search, Sliders } from "../ui/icons";
 import { WalletButton } from "../wallet/WalletButton";
 import { NAV } from "./nav";
 import { SettingsModal } from "./SettingsModal";
@@ -22,23 +24,42 @@ export function NetworkSwitch({ block }: { block?: boolean }) {
   );
 }
 
+/** Opens the asset picker from anywhere, also with the "/" key. */
+function SearchAssets() {
+  const net = useNetwork();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if (e.key !== "/" || typing || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      setOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <>
+      <button className="search-pill" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Search assets">
+        <Search size={16} />
+        <span>Search gold, euro, treasuries</span>
+        <kbd>/</kbd>
+      </button>
+      <TokenSelector open={open} onClose={() => setOpen(false)} assets={assetsOf(net.id)} onPick={(a) => router.push(`/spot/${a.id}`)} />
+    </>
+  );
+}
+
 export function TopBar() {
-  const path = usePathname();
   const net = useNetwork();
   const [settings, setSettings] = useState(false);
   return (
     <header className="topbar">
-      <Link href="/swap" className="brand" aria-label="OrbitFX home">
+      <Link href="/swap" className="brand hide-md" aria-label="OrbitFX home">
         <Logo size={24} />
-        <span className="brand-name">OrbitFX</span>
       </Link>
-      <nav className="nav" aria-label="Main">
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>
-            {n.label}
-          </Link>
-        ))}
-      </nav>
+      <SearchAssets />
       <div className="topbar-right">
         <div className="show-md">
           <NetworkSwitch />
@@ -46,7 +67,7 @@ export function TopBar() {
         <button className="net-pill hide-md" data-net={net.id} onClick={() => setSettings(true)} aria-label={`Network: ${net.label}. Change`}>
           <span className="dot" aria-hidden /> {net.label}
         </button>
-        <button className="icon-btn round" aria-label="Settings" onClick={() => setSettings(true)}>
+        <button className="icon-btn round show-md" aria-label="Settings" onClick={() => setSettings(true)}>
           <Sliders size={17} />
         </button>
         <WalletButton />

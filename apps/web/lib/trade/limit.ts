@@ -1,3 +1,4 @@
+import { SCALE } from "../amount";
 import type { Asset } from "../assets";
 import type { Problem, Side } from "./rules";
 
@@ -23,3 +24,9 @@ export function limitCheck({ side, price, best, mid, totalUsdc, asset }: LimitIn
   if (best !== null && (side === "buy" ? price >= best : price <= best)) return { level: "warn", text: "This price is available now, so the order will fill at once, fully or in part." };
   return null;
 }
+
+/**
+ * How much of the asset an order is for, from what the user pays. Rounded down, so a buy never costs more
+ * than the amount typed. All values have 7 decimals.
+ */
+export const limitSize = (side: Side, pay: bigint, price: bigint): bigint => (side === "sell" ? pay : price > 0n ? (pay * SCALE) / price : 0n);

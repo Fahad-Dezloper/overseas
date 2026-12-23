@@ -83,6 +83,13 @@ function SelectorBody({ onClose, assets, selected, balanceOf, onPick }: Props) {
           <span className="hide-md">Close</span>
         </button>
       </div>
+      <div className="chips" role="group" aria-label="Quick choice">
+        {assets.slice(0, 4).map((a) => (
+          <button key={a.id} onClick={() => pick(a)}>
+            <TokenLogo asset={a} size={24} badge={false} /> {a.code}
+          </button>
+        ))}
+      </div>
       <div className="tabs pills" role="group" aria-label="Category">
         {TABS.map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => (setTab(t), input.current?.focus())}>

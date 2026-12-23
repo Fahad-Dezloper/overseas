@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Banners } from "@/components/shell/Banners";
 import { Providers } from "@/components/shell/Providers";
+import { Sidebar } from "@/components/shell/Sidebar";
 import { BottomNav, TopBar } from "@/components/shell/TopBar";
 import { Toaster } from "@/components/ui/Toaster";
 import "./globals.css";
@@ -24,9 +25,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a className="skip" href="#main">
             Skip to content
           </a>
-          <TopBar />
-          <Banners />
-          <main id="main">{children}</main>
+          <div className="app">
+            <Sidebar />
+            <div className="app-main">
+              <TopBar />
+              <Banners />
+              <main id="main">{children}</main>
+            </div>
+          </div>
           <BottomNav />
           <Toaster />
         </Providers>
