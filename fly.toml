@@ -1,0 +1,18 @@
+# The testnet relayers on Fly.io: one small machine without any public address.
+# Two copies would fight over the same accounts, so always deploy with --ha=false.
+app = "orbitfx-relayer"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+
+[build]
+  dockerfile = "apps/keeper/Dockerfile"
+
+[deploy]
+  strategy = "immediate"
+
+[[restart]]
+  policy = "always"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

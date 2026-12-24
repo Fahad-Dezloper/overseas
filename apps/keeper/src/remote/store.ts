@@ -37,8 +37,9 @@ export class Store {
     return true;
   }
 
+  /** Newest first: after a restart, someone waiting right now goes before yesterday's orders. */
   open(now = Date.now()): Job[] {
-    return Object.values(this.data.jobs).filter((j) => !isClosed(j) && j.notBefore <= now);
+    return Object.values(this.data.jobs).filter((j) => !isClosed(j) && j.notBefore <= now).reverse();
   }
 
   /** Written to a temporary file first, so a crash never leaves half a file. */

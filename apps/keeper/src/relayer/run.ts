@@ -16,6 +16,8 @@ const POLL_SECONDS = Number(process.env.RELAYER_POLL_SECONDS ?? 15);
 const HEARTBEAT_SECONDS = 600;
 
 export interface Relayer {
+  /** Goes up whenever a round ends, well or badly. One that stands still is stuck. */
+  readonly steps: number;
   tick(): Promise<Plan | null>;
   stop(): void;
 }
@@ -26,6 +28,7 @@ export function startRelayer(log: Logger, { loop = true } = {}): Relayer {
   const markets = PRIMARY_FEEDS.map((f) => f.market);
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
+  let steps = 0;
 
   const testnetLast = async () => {
     const entries = await Promise.all(
@@ -82,12 +85,16 @@ export function startRelayer(log: Logger, { loop = true } = {}): Relayer {
     } catch (e) {
       log.error("relay failed, will retry", { err: e });
     }
+    steps++;
     if (!stopped && loop) timer = setTimeout(loopOnce, POLL_SECONDS * 1000);
   };
   if (loop) void loopOnce();
   log.info("relayer started", { account: sender.publicKey, oracle: config.contracts.testOracle, markets, pollSeconds: POLL_SECONDS });
 
   return {
+    get steps() {
+      return steps;
+    },
     tick,
     stop() {
       stopped = true;

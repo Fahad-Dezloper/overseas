@@ -1,0 +1,14 @@
+# Only what the relayers need. Secrets are never copied: they are set on the host.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/keeper/package.json
+!apps/keeper/tsconfig.json
+!apps/keeper/src
+!deployments
+!packages/sdk
+!packages/tsconfig
+**/node_modules
+**/.env*
+**/*.test.ts

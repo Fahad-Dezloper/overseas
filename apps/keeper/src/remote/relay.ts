@@ -35,6 +35,8 @@ export interface RelayOptions {
 }
 
 export class Relay {
+  /** Goes up whenever a step ends, well or badly. One that stands still is stuck. */
+  steps = 0;
   private stopped = false;
   private readonly client;
   private readonly wallet: WalletClient;
@@ -58,6 +60,7 @@ export class Relay {
       } catch (e) {
         this.o.log.error("tick failed", { error: message(e) });
       }
+      this.steps++;
       await sleep(TICK_MS);
     }
   }
@@ -78,6 +81,7 @@ export class Relay {
         this.o.log.error("order step failed", { tx: job.stellarTx, failures: job.failures, error: job.lastError });
       }
       this.o.store.save();
+      this.steps++;
     }
   }
 
