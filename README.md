@@ -67,7 +67,7 @@ pnpm --filter @orbitfx/keeper start
 They can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first. Never run two copies with the same keys.
 
 ```bash
-fly deploy --ha=false
+fly deploy --ha=false --no-public-ips
 ```
 
 ## Tests

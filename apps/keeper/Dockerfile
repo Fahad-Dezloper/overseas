@@ -1,14 +1,15 @@
-# Both testnet relayers. Build from the repository root: docker build -f apps/keeper/Dockerfile .
-FROM node:22-slim
+# Both testnet relayers in one file without developer tools, so that the smallest machine is enough.
+# Build from the repository root: docker build -f apps/keeper/Dockerfile .
+FROM node:22-slim AS build
 RUN npm install --global pnpm@11.10.0
 WORKDIR /app
-# Owned by the user that runs it, so file permissions on the building computer do not matter.
-COPY --chown=node:node . .
-RUN pnpm install --frozen-lockfile --store-dir /tmp/store --filter @orbitfx/keeper... \
-  && rm -rf /tmp/store /root/.cache /root/.local/share/pnpm \
-  && mkdir -p apps/keeper/data && chown node:node apps/keeper/data
-ENV NODE_ENV=production
+COPY . .
+RUN pnpm install --frozen-lockfile --filter @orbitfx/keeper... && pnpm --filter @orbitfx/keeper bundle
+
+FROM node:22-alpine
+COPY --from=build --chown=node:node /app/apps/keeper/dist/main.mjs /app/main.mjs
+RUN mkdir /data && chown node:node /data
+ENV NODE_ENV=production RELAYER_DATA_DIR=/data
 USER node
-WORKDIR /app/apps/keeper
-# Started directly, so a stop signal reaches the relayers.
-CMD ["node", "--import", "tsx", "src/main.ts"]
+# Started directly, so a stop signal reaches the relayers. The heap limit leaves room for the rest of a 256 MB machine.
+CMD ["node", "--max-old-space-size=128", "/app/main.mjs"]

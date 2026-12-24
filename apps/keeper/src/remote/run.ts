@@ -22,7 +22,7 @@ export function startRemote(log: Logger): Relay | null {
     net: REMOTE.testnet,
     account: privateKeyToAccount(key as Hex),
     stellar: loadKeypair("orbitfx-keeper", "REMOTE_STELLAR_SECRET"),
-    store: new Store(`${root}apps/keeper/data/remote-testnet.json`),
+    store: new Store(`${process.env.RELAYER_DATA_DIR ?? `${root}apps/keeper/data`}/remote-testnet.json`),
     log,
     subsidise: true,
   });
