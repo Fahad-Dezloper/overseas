@@ -2,8 +2,11 @@
 FROM node:22-slim
 RUN npm install --global pnpm@11.10.0
 WORKDIR /app
-COPY . .
-RUN pnpm install --frozen-lockfile --filter @orbitfx/keeper... && mkdir -p apps/keeper/data && chown node:node apps/keeper/data
+# Owned by the user that runs it, so file permissions on the building computer do not matter.
+COPY --chown=node:node . .
+RUN pnpm install --frozen-lockfile --store-dir /tmp/store --filter @orbitfx/keeper... \
+  && rm -rf /tmp/store /root/.cache /root/.local/share/pnpm \
+  && mkdir -p apps/keeper/data && chown node:node apps/keeper/data
 ENV NODE_ENV=production
 USER node
 WORKDIR /app/apps/keeper

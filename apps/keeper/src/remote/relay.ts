@@ -65,10 +65,17 @@ export class Relay {
     }
   }
 
-  /** One pass: find new orders, then move each open one a step forward. Transactions go out one at a time. */
+  /**
+   * One pass: move each open order a step forward. Transactions go out one at a time. New orders are looked
+   * for before every step, so a backlog after a restart does not keep a new customer waiting.
+   */
   async tick(): Promise<void> {
-    await this.discover();
-    for (const job of this.o.store.open()) {
+    const seen = new Set<string>();
+    for (;;) {
+      await this.discover();
+      const job = this.o.store.open().find((j) => !seen.has(j.stellarTx));
+      if (!job) return;
+      seen.add(job.stellarTx);
       try {
         await this.advance(job);
         job.failures = 0;
