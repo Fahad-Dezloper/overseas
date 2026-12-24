@@ -5,6 +5,7 @@ import {
 } from "@orbitfx/sdk";
 import { rpc, Transaction, TransactionBuilder } from "@stellar/stellar-sdk";
 import { bytesToHex, formatUnits, parseUnits } from "viem";
+import { sendSigned } from "../chain/send";
 import type { NetworkId } from "../config";
 import { findOrders } from "./discover";
 import { loadOrders, rememberOrder, type StoredOrder } from "./history";
@@ -84,10 +85,9 @@ export const api: RemoteApi = {
     const net = live(network);
     const server = new rpc.Server(net.stellar.rpcUrl);
     const tx = TransactionBuilder.fromXDR(signedXdr, net.stellar.passphrase);
-    const sent = await server.sendTransaction(tx);
-    if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") throw new Error("Stellar did not accept the transaction. Nothing was sent. Please try again.");
-    const done = await server.pollTransaction(sent.hash, { attempts: 40, sleepStrategy: () => 1000 });
-    if (done.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new Error("Stellar has not confirmed this. Your USDC is still in your Base account.");
+    const sent = await sendSigned(server, tx);
+    if (sent.state === "refused") throw new Error(sent.reason);
+    if (sent.state !== "success") throw new Error("Stellar has not confirmed this. Your USDC is safe: it is still in your Base account or already on its way.");
   },
 
   async submitOrder(quote, signedXdr) {
@@ -101,21 +101,13 @@ export const api: RemoteApi = {
     };
     // Saved before sending: if the page closes now, the order can still be found.
     rememberOrder(stored);
-    const sent = await server.sendTransaction(tx);
-    if (sent.status === "ERROR") {
-      rememberOrder({ ...stored, last: { ...base(stored), state: "failed", message: "Stellar did not accept the transaction. No money moved." } });
-      throw new Error(`Stellar did not accept the transaction (${sent.errorResult?.result.type ?? "unknown"})`);
+    const sent = await sendSigned(server, tx);
+    if (sent.state === "refused" || sent.state === "failed") {
+      const message = sent.state === "refused" ? sent.reason : "The transaction failed on Stellar. No money moved.";
+      rememberOrder({ ...stored, last: { ...base(stored), state: "failed", message } });
+      throw new Error(message);
     }
-    if (sent.status === "TRY_AGAIN_LATER") {
-      rememberOrder({ ...stored, last: { ...base(stored), state: "failed", message: "Stellar was busy, so nothing was sent." } });
-      throw new Error("Stellar is busy. Nothing was sent. Please try again.");
-    }
-    const done = await server.pollTransaction(id, { attempts: 40, sleepStrategy: () => 1000 });
-    if (done.status === rpc.Api.GetTransactionStatus.FAILED) {
-      rememberOrder({ ...stored, last: { ...base(stored), state: "failed", message: "The transaction failed on Stellar. No money moved." } });
-      throw new Error("The transaction failed on Stellar. No money moved.");
-    }
-    // NOT_FOUND after 40 seconds is unusual but not final: tracking continues from the hash.
+    // Unknown is not a failure: the order is followed by its hash until Stellar gives a final answer.
     return view(net, stored, { stage: "confirming" });
   },
 
@@ -244,8 +236,8 @@ function late(order: RemoteOrder, at: number, deadline?: number): RemoteOrder {
     ? "This is taking longer than usual. Your money is safe and there is nothing you need to do."
     : order.side === "buy"
       ? at <= deadline
-        ? "Waiting for the price to come back to your minimum. If it does not within 5 minutes of ordering, your USDC returns to your wallet."
-        : "The price did not reach your minimum in time. Your USDC will be sent back to your wallet."
-      : "Waiting for the price to come back to your minimum. If it does not, nothing is sold and you keep the asset.";
+        ? "Not bought yet: the price moved past your minimum, or delivery is slow. If it is not bought within 5 minutes of ordering, your USDC returns to your wallet."
+        : "This order ran out of time. Your USDC will be sent back to your wallet."
+      : "Not sold yet: the price moved past your minimum, or delivery is slow. If it is not sold in time, you keep the asset.";
   return { ...order, state: "delayed", message };
 }

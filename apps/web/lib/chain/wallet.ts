@@ -121,6 +121,18 @@ export async function refreshNetwork(): Promise<void> {
 /** True when the wallet reports a network other than the one chosen in the app. */
 export const isWrongNetwork = (w: WalletState, n: NetworkId) => w.status === "connected" && !!w.networkPassphrase && w.networkPassphrase !== NETWORKS[n].passphrase;
 
+/** Longer than any order stays valid, so a signature that comes later is never used. */
+const ANSWER_WITHIN_MS = 5 * 60_000;
+
+/** A closed or crashed wallet window may never answer, and must not block the app for good. */
+export function answered<T>(ask: Promise<T>, ms = ANSWER_WITHIN_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const silence = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Your wallet did not answer, so nothing was sent. Open it and try again.")), ms);
+  });
+  return Promise.race([ask, silence]).finally(() => clearTimeout(timer));
+}
+
 /** Last gate before a signature: real-money transactions need the build flag. */
 function guard(n: NetworkId): void {
   if (!ordersEnabled(n)) throw new Error("Mainnet orders are switched off in this version. Switch to Testnet to trade.");
@@ -129,13 +141,13 @@ function guard(n: NetworkId): void {
 export async function signTx(n: NetworkId, xdr: string, address: string): Promise<string> {
   guard(n);
   const kit = await loadKit();
-  const { signedTxXdr } = await kit.signTransaction(xdr, { networkPassphrase: NETWORKS[n].passphrase, address });
+  const { signedTxXdr } = await answered(kit.signTransaction(xdr, { networkPassphrase: NETWORKS[n].passphrase, address }));
   return signedTxXdr;
 }
 
 export async function signAuth(n: NetworkId, entry: string, address: string): Promise<string> {
   guard(n);
   const kit = await loadKit();
-  const { signedAuthEntry } = await kit.signAuthEntry(entry, { networkPassphrase: NETWORKS[n].passphrase, address });
+  const { signedAuthEntry } = await answered(kit.signAuthEntry(entry, { networkPassphrase: NETWORKS[n].passphrase, address }));
   return signedAuthEntry;
 }

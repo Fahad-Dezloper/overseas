@@ -9,6 +9,7 @@ import { explorer, FRIENDBOT_URL, NETWORKS, type NetworkId } from "../config";
 import { network } from "../network";
 import { toast, updateToast } from "../toast";
 import { friendlyError } from "./errors";
+import { NOT_CONFIRMED, sendSigned } from "./send";
 import { isWrongNetwork, signAuth, signTx, wallet } from "./wallet";
 
 export const testnetRpc = { rpcUrl: NETWORKS.testnet.rpcUrl, passphrase: NETWORKS.testnet.passphrase };
@@ -29,7 +30,11 @@ export type OrderResult = { ok: true; hash: string; href: string } | { ok: false
 export function walletSigning(address: string) {
   return {
     publicKey: address,
-    signTransaction: async (x: string) => ({ signedTxXdr: await signTx("testnet", x, address), signerAddress: address }),
+    signTransaction: async (x: string) => {
+      const signedTxXdr = await signTx("testnet", x, address);
+      assertSame("testnet", x, signedTxXdr);
+      return { signedTxXdr, signerAddress: address };
+    },
     signAuthEntry: async (entry: string) => ({ signedAuthEntry: await signAuth("testnet", entry, address), signerAddress: address }),
   };
 }
@@ -68,11 +73,13 @@ export function walletTx<T>(label: string, build: (address: string) => Promise<c
     }
     unwrap(label, tx.result); // an error returned by the simulation is shown before asking for a signature
     step("Confirm in your wallet…");
-    const sent = await tx.signAndSend();
-    unwrap(label, sent.result);
-    const hash = sent.sendTransactionResponse?.hash;
-    if (!hash) throw new Error("Stellar did not confirm the transaction. Check your wallet history before trying again.");
-    return hash;
+    await tx.sign();
+    step("Sending…");
+    const sent = await sendSigned(new rpc.Server(testnetRpc.rpcUrl), tx.signed!);
+    if (sent.state === "refused") throw new Error(sent.reason);
+    if (sent.state === "failed") throw new Error("This did not go through on Stellar, most likely because the price moved. Nothing was swapped.");
+    if (sent.state === "unknown") throw new Error(NOT_CONFIRMED);
+    return hex(tx.signed!.hash());
   });
 }
 
@@ -120,7 +127,7 @@ async function waitFor(n: NetworkId, hash: string): Promise<string> {
       if (e instanceof Error && e.message.startsWith("The transaction failed")) throw e;
     }
   }
-  throw new Error("Stellar has not confirmed this yet. It may still go through, so check your history before trying again.");
+  throw new Error(NOT_CONFIRMED);
 }
 
 // ------------------------------------------------------------------ testnet account setup

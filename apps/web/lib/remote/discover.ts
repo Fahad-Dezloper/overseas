@@ -1,12 +1,11 @@
 /** Finds a wallet's recent Base orders from the gateway's events, so they show on any device. */
-import type { RemoteNetwork } from "@orbitfx/sdk";
-import { nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { orderEvents, type RemoteNetwork } from "@orbitfx/sdk";
+import { rpc, scValToNative } from "@stellar/stellar-sdk";
 import { formatUnits, isAddressEqual, toHex } from "viem";
 import type { StoredOrder } from "./history";
 
-/** About a day of ledgers. One request covers at most 10,000. */
+/** About a day of ledgers. */
 const LOOKBACK = 17_000;
-const PAGE = 9_000;
 
 interface OrderEvent {
   action: number;
@@ -34,12 +33,8 @@ export async function findOrders(net: RemoteNetwork, owner: string): Promise<Sto
   const server = new rpc.Server(net.stellar.rpcUrl);
   const latest = (await server.getLatestLedger()).sequence;
   const key = `${net.id}:${owner}`;
-  const filters: rpc.Api.EventFilter[] = [
-    { type: "contract", contractIds: [net.stellar.gateway!], topics: [[xdr.ScVal.scvSymbol("order").toXDR("base64"), nativeToScVal(owner, { type: "address" }).toXDR("base64")]] },
-  ];
   const found: StoredOrder[] = [];
-  for (let from = searched.get(key) ?? latest - LOOKBACK; from <= latest; from += PAGE) {
-    const { events } = await server.getEvents({ filters, startLedger: from, endLedger: Math.min(from + PAGE, latest + 1), limit: 100 });
+  for await (const { events } of orderEvents(server, { gateway: net.stellar.gateway!, owner, from: searched.get(key) ?? latest - LOOKBACK, to: latest })) {
     for (const e of events) {
       const order = readEvent(net, owner, e.txHash, Math.floor(Date.parse(e.ledgerClosedAt) / 1000), scValToNative(e.value) as OrderEvent);
       if (order) found.push(order);

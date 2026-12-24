@@ -5,7 +5,7 @@
  * is paid from the order. Anyone can run it. If it stops, orders wait and nothing is lost.
  */
 import {
-  baseClient, contractErrorCode, expiresAtBlock, FEE_BID, isDelivered, isHome, quotePools, readExecution, readOrder, relayFee,
+  baseClient, contractErrorCode, expiresAtBlock, FEE_BID, isDelivered, isHome, orderEvents, quotePools, readExecution, readOrder, relayFee,
   requestReattestation, type Attested, type RemoteNetwork, routerAbi, type SignedOrder, sleep, trackOrder,
 } from "@orbitfx/sdk";
 import { Contract, type Keypair, rpc, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
@@ -87,18 +87,12 @@ export class Relay {
     const health = await this.server.getHealth();
     let from = store.data.ledger ? store.data.ledger + 1 : latest - FIRST_LOOKBACK_LEDGERS;
     from = Math.max(from, health.oldestLedger + 1);
-    if (from > latest) return;
-    const filters: rpc.Api.EventFilter[] = [
-      { type: "contract", contractIds: [net.stellar.gateway!], topics: [[xdr.ScVal.scvSymbol("order").toXDR("base64"), "*"]] },
-    ];
-    let page = await this.server.getEvents({ startLedger: from, filters, limit: 100 });
-    for (;;) {
-      for (const e of page.events) if (store.add(e.txHash)) log.info("order found", { tx: e.txHash });
-      if (page.events.length < 100) break;
-      page = await this.server.getEvents({ cursor: page.cursor, filters, limit: 100 });
+    for await (const { events, through } of orderEvents(this.server, { gateway: net.stellar.gateway!, from, to: latest })) {
+      for (const e of events) if (store.add(e.txHash)) log.info("order found", { tx: e.txHash });
+      // Moved forward only after its orders are stored, so a crash or a lost connection skips nothing.
+      store.data.ledger = through;
+      store.save();
     }
-    store.data.ledger = Math.min(latest, page.latestLedger);
-    store.save();
   }
 
   private async advance(job: Job): Promise<void> {
