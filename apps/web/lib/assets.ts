@@ -28,7 +28,7 @@ export interface Asset {
   stellar?: { code: string; issuer?: string };
   /** Base route: token contract on this network, and the mainnet pool its chart is read from. */
   base?: { address: string; decimals: number; pool: string };
-  /** Binance market of the same token, for its chart. */
+  /** Busiest Binance market of the same token, for its chart. */
   binance?: string;
   /** Chainlink price contract on Base mainnet, and how often it promises to update, in seconds. */
   feed?: { address: `0x${string}`; heartbeat: number };
@@ -49,7 +49,7 @@ const xlm: Asset = { id: "XLM", code: "XLM", name: "Stellar Lumens", category: "
 
 const BASE_ASSETS: Asset[] = [
   {
-    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", binance: "PAXGUSDC", feed: { address: "0xd49c546D32D5472a7F7704EC183128512a1B2fcb", heartbeat: 86_400 }, limitUsdc: 50_000,
+    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", binance: "PAXGUSDT", feed: { address: "0xd49c546D32D5472a7F7704EC183128512a1B2fcb", heartbeat: 86_400 }, limitUsdc: 50_000,
     base: { address: "0xe904AEA5E1b110c9174728fA2efFc8aeD19E98Ef", decimals: 18, pool: "0x108c5c97155d35847c61683f1a254d9c0470a591" },
   },
   {

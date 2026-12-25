@@ -14,7 +14,7 @@ export function OrderAction({ order, asset }: { order: MarketOrder; asset: Asset
   const off = !ordersEnabled(n);
   return (
     <div className="stack">
-      {order.closed && <Note>{order.closed}</Note>}
+      {order.closed && !off && <Note>{order.closed}</Note>}
       {problem && <Note tone={problem.level === "block" ? "bad" : "warn"}>{problem.text}</Note>}
       {order.error && <Note tone="bad">{order.error.message}</Note>}
       {order.noRoute && <Note tone="warn">Nobody can fill this amount right now. Try a smaller one.</Note>}
@@ -31,7 +31,6 @@ export function OrderAction({ order, asset }: { order: MarketOrder; asset: Asset
         {cta.busy && <span className="spinner" />}
         {cta.label}
       </button>
-      {off && !order.closed && <p className="help center">Live mainnet prices. Real orders are switched off in this version.</p>}
       {outcome && (
         <Note tone={outcome.ok ? "good" : "bad"}>
           {outcome.text}

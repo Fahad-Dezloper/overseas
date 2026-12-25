@@ -5,7 +5,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assetOf, assetsOf } from "@/lib/assets";
 import { TIMEFRAMES } from "@/lib/horizon";
-import { baseCandles, basePrices } from "@/lib/server/gecko";
+import { baseCandles, basePrices, poolTrades } from "@/lib/server/gecko";
 
 const MESSAGE = "Prices on Base are not available right now. They will return in a minute.";
 
@@ -30,6 +30,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
       if (!asset?.base || !tf) return NextResponse.json({ error: "Unknown asset or timeframe." }, { status: 400 });
       const chart = await baseCandles(asset, tf.sec);
       return chart.source === "binance" ? answer(chart, 5) : answer(chart, 60);
+    }
+    if (kind === "trades") {
+      const asset = assetOf("mainnet", req.nextUrl.searchParams.get("asset") ?? "");
+      if (!asset?.base) return NextResponse.json({ error: "Unknown asset." }, { status: 400 });
+      return answer(await poolTrades(asset), 10);
     }
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   } catch {

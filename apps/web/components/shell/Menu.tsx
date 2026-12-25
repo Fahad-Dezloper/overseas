@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMarkets } from "@/hooks/useMarkets";
 import { assetsOf } from "@/lib/assets";
 import { useNetwork } from "@/lib/network";
-import { Clock, Close, Dots, Orders, Sliders } from "../ui/icons";
+import { Clock, Close, Dots, Gear, Orders } from "../ui/icons";
 import { Change, Price } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
 import { SettingsModal } from "./SettingsModal";
@@ -100,7 +100,7 @@ export function Menu() {
                   setSettings(true);
                 }}
               >
-                <Sliders size={18} /> Settings
+                <Gear size={18} /> Settings
               </button>
             </div>
             <ul className="menu-grid">

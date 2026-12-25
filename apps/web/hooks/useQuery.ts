@@ -97,6 +97,18 @@ export function revalidate(prefix: string): void {
   for (const key of cache.keys()) if (key.startsWith(prefix)) void load(key);
 }
 
+/** Puts a pushed answer into the cache, as if it had just been fetched. */
+export function push<T>(key: string, next: (old: T | undefined) => T | undefined): void {
+  const e = cache.get(key);
+  if (!e) return;
+  const data = next(e.data as T | undefined);
+  if (data === undefined || data === e.data) return;
+  e.data = data;
+  e.error = undefined;
+  e.updatedAt = Date.now();
+  notify(e);
+}
+
 export function useQuery<T>(key: string | null, fetcher: () => Promise<T>, opts: { refreshMs?: number } = {}): Snapshot<T> & { refetch: () => Promise<void> } {
   if (key && !cache.has(key)) {
     const e: Entry = { updatedAt: 0, fetcher, subs: new Set(), intervals: new Map(), snapshot: PENDING };

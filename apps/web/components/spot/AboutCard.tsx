@@ -1,5 +1,5 @@
 "use client";
-import type { Asset } from "@/lib/assets";
+import { realAsset, type Asset } from "@/lib/assets";
 import { explorer } from "@/lib/config";
 import { fmtUsd } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
@@ -23,6 +23,8 @@ export function AboutCard({ asset }: { asset: Asset }) {
         <dd>{base ? "Base" : asset.base ? "Stellar or Base" : "Stellar"}</dd>
         <dt>Largest order</dt>
         <dd className="num">{asset.limitUsdc ? fmtUsd(asset.limitUsdc, 0) : "No limit"}</dd>
+        <dt>Price chart from</dt>
+        <dd>{realAsset(asset).binance ? "Binance PAXG/USDT" : realAsset(asset).route === "base" ? "The pool on Base" : "Trades on Stellar"}</dd>
       </dl>
       {base ? (
         <details className="facts">

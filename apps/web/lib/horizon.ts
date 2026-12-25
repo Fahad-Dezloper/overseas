@@ -50,7 +50,7 @@ interface Page<T> {
 }
 
 export async function fetchBook(n: NetworkId, a: Asset, limit = 20): Promise<Book> {
-  return parseBook(await get(n, "/order_book", { ...assetParams("selling", onChain(a)), ...assetParams("buying", NETWORKS[n].usdc), limit }));
+  return parseBook(await get(n, "/order_book", bookParams(n, a, limit)));
 }
 
 export interface MarketTrade {
@@ -66,27 +66,59 @@ export interface MarketTrade {
 /** Trades below one cent are automated dust and are left out. */
 export const DUST_USD = 0.01;
 
-export async function fetchTrades(n: NetworkId, a: Asset): Promise<MarketTrade[]> {
-  const page = await get<Page<{ id: string; ledger_close_time: string; base_amount: string; counter_amount: string; price: { n: string; d: string }; base_is_seller: boolean }>>(n, "/trades", {
-    ...assetParams("base", onChain(a)),
-    ...assetParams("counter", NETWORKS[n].usdc),
-    order: "desc",
-    limit: 100,
-  });
-  return page._embedded.records
-    .map((r) => ({
-      id: r.id,
-      time: Date.parse(r.ledger_close_time) / 1000,
-      price: Number(r.price.n) / Number(r.price.d),
-      size: Number(r.base_amount),
-      usd: Number(r.counter_amount),
-      // Horizon's "seller" is the offer that was waiting in the book, so the taker did the opposite.
-      buy: r.base_is_seller,
-    }))
-    .filter((t) => t.usd >= DUST_USD);
+interface RawTrade {
+  id: string;
+  ledger_close_time: string;
+  base_amount: string;
+  counter_amount: string;
+  price: { n: string; d: string };
+  base_is_seller: boolean;
 }
 
+const readTrade = (r: RawTrade): MarketTrade => ({
+  id: r.id,
+  time: Date.parse(r.ledger_close_time) / 1000,
+  price: Number(r.price.n) / Number(r.price.d),
+  size: Number(r.base_amount),
+  usd: Number(r.counter_amount),
+  // Horizon's "seller" is the offer that was waiting in the book, so the taker did the opposite.
+  buy: r.base_is_seller,
+});
+
+const bookParams = (n: NetworkId, a: Asset, limit: number) => ({ ...assetParams("selling", onChain(a)), ...assetParams("buying", NETWORKS[n].usdc), limit });
+const tradeParams = (n: NetworkId, a: Asset) => ({ ...assetParams("base", onChain(a)), ...assetParams("counter", NETWORKS[n].usdc) });
+
+/** Horizon pushes a message with every ledger that changed something. The browser reconnects by itself. */
+function stream<T extends object>(n: NetworkId, path: string, params: Record<string, string | number>, onData: (d: T) => void): () => void {
+  const source = new EventSource(`${NETWORKS[n].horizonUrl}${path}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`);
+  source.onmessage = (e: MessageEvent<string>) => {
+    let d: unknown;
+    try {
+      d = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (d && typeof d === "object") onData(d as T); // greetings are plain strings
+  };
+  return () => source.close();
+}
+
+export const streamBook = (n: NetworkId, a: Asset, limit: number, onBook: (b: Book) => void) => stream<Parameters<typeof parseBook>[0]>(n, "/order_book", bookParams(n, a, limit), (d) => d.bids && onBook(parseBook(d)));
+export const streamTrades = (n: NetworkId, a: Asset, onTrade: (t: MarketTrade) => void) =>
+  stream<RawTrade>(n, "/trades", { ...tradeParams(n, a), cursor: "now" }, (d) => {
+    const t = readTrade(d);
+    if (t.usd >= DUST_USD) onTrade(t);
+  });
+
+async function tradePage(n: NetworkId, a: Asset, limit: number, cursor?: string) {
+  const { records } = (await get<Page<RawTrade & { paging_token: string }>>(n, "/trades", { ...tradeParams(n, a), order: "desc", limit, ...(cursor ? { cursor } : {}) }))._embedded;
+  return { trades: records.map(readTrade).filter((t) => t.usd >= DUST_USD), next: records.length === limit ? records.at(-1)!.paging_token : undefined };
+}
+
+export const fetchTrades = async (n: NetworkId, a: Asset): Promise<MarketTrade[]> => (await tradePage(n, a, 100)).trades;
+
 export const TIMEFRAMES = [
+  { id: "1m", sec: 60 },
   { id: "5m", sec: 300 },
   { id: "15m", sec: 900 },
   { id: "1H", sec: 3_600 },
@@ -95,8 +127,11 @@ export const TIMEFRAMES = [
 ] as const;
 export type Timeframe = (typeof TIMEFRAMES)[number];
 
-/** Bars oldest first. Horizon has no 4 h bars, so those are built from 1 h bars. */
-export async function fetchCandles(n: NetworkId, a: Asset, seconds: number, limit = 200): Promise<Candle[]> {
+/** Bars of the real market, oldest first, through this app's own cached endpoint. */
+export const fetchCandles = (a: Asset, tf: Timeframe["id"]) => getJson<Candle[]>(`/api/stellar/candles?${new URLSearchParams({ asset: a.id, tf })}`, "Stellar");
+
+/** Bars oldest first, straight from Horizon. It has no 4 h bars, so those are built from 1 h bars. */
+export async function readCandles(n: NetworkId, a: Asset, seconds: number, limit = 200): Promise<Candle[]> {
   const res = seconds === 14_400 ? 3_600 : seconds;
   const page = await get<Page<{ timestamp: string; open: string; high: string; low: string; close: string; counter_volume: string }>>(n, "/trade_aggregations", {
     ...assetParams("base", onChain(a)),
@@ -109,6 +144,18 @@ export async function fetchCandles(n: NetworkId, a: Asset, seconds: number, limi
     .map((r) => ({ time: Number(r.timestamp) / 1000, open: Number(r.open), high: Number(r.high), low: Number(r.low), close: Number(r.close), volume: Number(r.counter_volume) }))
     .reverse();
   return res === seconds ? rows : mergeCandles(rows, seconds);
+}
+
+/** Short bars built from the latest trades. Reaches back less far than `readCandles`, but has its own, wider limit. */
+export async function candlesFromTrades(n: NetworkId, a: Asset, seconds: number, pages = 4): Promise<Candle[]> {
+  const all: MarketTrade[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < pages; i++) {
+    const p = await tradePage(n, a, 200, cursor);
+    all.push(...p.trades);
+    if (!(cursor = p.next)) break;
+  }
+  return mergeCandles(all.reverse().map((t) => ({ time: Math.floor(t.time), open: t.price, high: t.price, low: t.price, close: t.price, volume: t.usd })), seconds);
 }
 
 export interface PathQuote {

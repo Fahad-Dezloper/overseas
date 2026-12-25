@@ -9,8 +9,7 @@ import { fmtAmount } from "@/lib/format";
 import { balanceOf } from "@/lib/horizon";
 import { useNetwork } from "@/lib/network";
 import { choosePair, type Side } from "@/lib/trade/rules";
-import { SettingsModal } from "../shell/SettingsModal";
-import { Refresh, Sliders } from "../ui/icons";
+import { Refresh } from "../ui/icons";
 import { Change } from "../ui/Price";
 import { AmountBox, AmountPair } from "./AmountBox";
 import { BestPrice } from "./BestPrice";
@@ -44,7 +43,6 @@ export function SwapForm({ asset, side, onPair, tabs, wheels }: FormProps) {
   const { stats } = useMarkets();
   const [amount, setAmount] = useState("");
   const [picking, setPicking] = useState<"pay" | "receive" | null>(null);
-  const [settings, setSettings] = useState(false);
 
   const order = useMarketOrder({ asset, side, amount, onDone: () => setAmount("") });
   const { quote, pay, receive, price } = order;
@@ -94,16 +92,11 @@ export function SwapForm({ asset, side, onPair, tabs, wheels }: FormProps) {
       )}
       <div className="card-head">
         {tabs}
-        <div className="row tight">
-          {quote && (
-            <button className="icon-btn" aria-label="Refresh the price" onClick={() => void order.refetch()}>
-              <Refresh size={16} />
-            </button>
-          )}
-          <button className="icon-btn" aria-label="Swap settings" onClick={() => setSettings(true)}>
-            <Sliders size={18} />
+        {quote && (
+          <button className="icon-btn" aria-label="Refresh the price" onClick={() => void order.refetch()}>
+            <Refresh size={16} />
           </button>
-        </div>
+        )}
       </div>
       <AmountPair onFlip={flip}>
         <AmountBox label="You pay" asset={pay} onOpen={() => setPicking("pay")} usd={usdOf(pay, Number(amount))} balance={order.balance} value={amount} onChange={setAmount} invalid={order.issue === "balance"} />
@@ -127,7 +120,6 @@ export function SwapForm({ asset, side, onPair, tabs, wheels }: FormProps) {
         balanceOf={balanceFor}
         onPick={(a) => picking && pick(picking, a)}
       />
-      <SettingsModal open={settings} onClose={() => setSettings(false)} />
     </>
   );
 }

@@ -3,7 +3,7 @@ import { getJson } from "../horizon";
 import { mergeCandles, type Candle } from "../trade/book";
 
 const API = "https://data-api.binance.vision/api/v3";
-const INTERVAL: Record<number, string> = { 300: "5m", 900: "15m", 3_600: "1h", 14_400: "4h", 86_400: "1d" };
+const INTERVAL: Record<number, string> = { 60: "1m", 300: "5m", 900: "15m", 3_600: "1h", 14_400: "4h", 86_400: "1d" };
 /** Long enough to share one answer between visitors, short enough to look live. */
 const FRESH_MS = 4_000;
 const cache = new Map<string, { at: number; rows: Promise<Candle[]> }>();

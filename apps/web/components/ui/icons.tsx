@@ -95,11 +95,20 @@ export const Search = (p: P) => (
     <path d="m20 20-4.2-4.2" />
   </svg>
 );
-export const Sliders = (p: P) => (
+export const Gear = (p: P) => (
   <svg {...base(p)}>
-    <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-    <circle cx="16" cy="7" r="2.5" />
-    <circle cx="8" cy="17" r="2.5" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="M10.3 3h3.4l.5 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.8l2 1.7-1.7 3-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-3 2-1.7v-1.8L4 8.6l1.7-3 2.5.9 1.6-.9Z" />
+  </svg>
+);
+export const Expand = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />
+  </svg>
+);
+export const Line = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m3 16 5-6 4 3 8-8" />
   </svg>
 );
 export const WalletIcon = (p: P) => (

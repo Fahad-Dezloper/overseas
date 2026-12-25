@@ -2059,54 +2059,52 @@ td:last-child {
 
 /* ------------------------------------------------------------------ spot */
 
+/* the screen fits a laptop without scrolling; the account panel ends behind the bottom menu */
 .spot {
   display: grid;
-  grid-template: "head side" auto "chart side" clamp(300px, calc(100dvh - 520px), 440px) "market side" 1fr / minmax(0, 1fr) 340px;
-  gap: 16px;
-  padding: 16px;
-}
-.spot > * {
-  min-width: 0;
-}
-.s-head {
-  grid-area: head;
-}
-.s-chart {
-  grid-area: chart;
-  margin: -8px 0 0;
-}
-.s-side {
-  grid-area: side;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  grid-template:
+    "head head ticket" auto
+    "chart book ticket" clamp(400px, calc(100dvh - var(--bar) - 330px), 760px)
+    "account account ticket" minmax(220px, auto) / minmax(0, 1fr) 290px 320px;
   gap: 8px;
+  padding: 8px;
 }
-.s-market {
-  grid-area: market;
+.card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: rgb(255 255 255 / 0.015);
 }
-
-.spot-header {
+.card-tabs {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 0 12px;
+  flex: none;
+  min-height: 46px;
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.spot-header {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 60px;
+  padding: 8px 16px;
 }
 .spot-pick {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-radius: var(--r);
+  gap: 10px;
   transition: opacity var(--base) var(--in-out);
 }
 .spot-pick:hover {
   opacity: 0.8;
 }
 .spot-pick h1 {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .spot-pick > svg {
   color: var(--text-3);
@@ -2115,51 +2113,105 @@ td:last-child {
   border-color: var(--bg);
 }
 .spot-price {
-  margin-left: auto;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 28px;
 }
 .spot-stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
+  gap: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
 }
 .spot-stats dt {
   color: var(--text-3);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 16px;
 }
 .spot-stats dd {
+  font-size: 12px;
   font-weight: 500;
+  line-height: 18px;
 }
 
 .chart-panel {
+  grid-area: chart;
   display: flex;
   flex-direction: column;
-  height: 100%;
   overflow: hidden;
 }
-.chart-head {
+.chart-panel:fullscreen {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+}
+.chart-tools,
+.book-tools {
   display: flex;
   align-items: center;
+  flex: none;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 4px;
+  height: 36px;
+  padding: 0 10px;
 }
-.chart-head .help {
-  overflow: hidden;
-  padding-right: 8px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.chart-tools {
+  border-bottom: 1px solid var(--line);
+}
+.tool-group {
+  display: flex;
+  gap: 2px;
+}
+.tool-group.push {
+  margin-left: auto;
+}
+.tool-group button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background var(--base) var(--in-out), color var(--base) var(--in-out);
+}
+.tool-group button:hover {
+  color: var(--text);
+}
+.tool-group button[aria-pressed="true"] {
+  background: var(--field);
+  color: var(--text);
+}
+.tool-rule {
+  width: 1px;
+  height: 16px;
+  background: var(--line-strong);
 }
 .chart-body {
   position: relative;
   flex: 1;
+  min-height: 0;
 }
 .chart-canvas {
   position: absolute;
   inset: 0;
+}
+.chart-legend {
+  position: absolute;
+  inset: 8px 70px auto 12px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}
+.chart-legend b {
+  font-weight: 500;
 }
 .chart-over {
   position: absolute;
@@ -2172,153 +2224,318 @@ td:last-child {
   background: var(--bg);
 }
 
-/* tabs in the card's own header bar, content below */
-.market-panel {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-}
-.market-tabs {
+.depth {
   display: flex;
-  gap: 20px;
-  height: 41px;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 12px 10px;
 }
-.market-tabs button {
-  color: var(--text-2);
-  transition: color var(--base) var(--in-out);
+.depth-plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-bottom: 1px solid var(--line-strong);
 }
-.market-tabs button:hover,
-.market-tabs button[aria-pressed="true"] {
-  color: var(--text);
+.depth svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.market-tabs button[aria-pressed="true"] {
-  font-weight: 500;
+.depth g path {
+  fill: var(--up-soft);
 }
-.market-panel .panel {
-  border: 0;
-  border-radius: 0;
+.depth g.ask path {
+  fill: var(--down-soft);
 }
-.market-panel .panel > .panel-head {
-  background: none;
+.depth g .edge {
+  fill: none;
+  stroke: var(--up);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
-.market-panel .panel-head:has(> h2:only-child) {
-  display: none;
+.depth g.ask .edge {
+  fill: none;
+  stroke: var(--down);
+}
+.depth-mid {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  font-size: 15px;
+  translate: -50% 0;
+}
+.depth-level {
+  position: absolute;
+  right: 0;
+  color: var(--text-3);
+  font-size: 11px;
+  translate: 0 -50%;
+}
+.depth-axis {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  color: var(--text-3);
+  font-size: 11px;
 }
 
-.book {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-bottom: 12px;
+.book-panel {
+  grid-area: book;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.trades {
-  max-height: 420px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--raised) transparent;
+.book-tools select {
+  margin-left: auto;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  height: 26px;
+  appearance: none;
+  background: var(--field);
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: right;
+  cursor: pointer;
+}
+.book-tools option {
+  background: var(--surface);
+}
+.book {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.book-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.book-side.ask {
+  flex-direction: column-reverse;
 }
 .book-row {
   position: relative;
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr;
+  flex: none;
+  grid-template-columns: 1fr 1fr 0.9fr;
   width: 100%;
-  padding: 0 16px;
+  padding: 0 12px;
   font-size: 12px;
-  line-height: 23px;
+  line-height: 21px;
   text-align: right;
 }
 .book-row > :nth-child(1 of :not(.book-bar)) {
   text-align: left;
 }
-.book-side.bid .book-row {
-  direction: rtl;
-  text-align: left;
-}
-.book-side.bid .book-row > :nth-child(1 of :not(.book-bar)) {
-  text-align: right;
-}
-.book-side.bid .book-row > span {
-  direction: ltr;
-}
 button.book-row:hover {
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(255 255 255 / 0.06);
 }
 button.book-row:focus-visible {
   outline-offset: -2px;
 }
 .book-row.head {
   color: var(--text-3);
-  line-height: 28px;
+  font-size: 11px;
+  line-height: 24px;
 }
 .book-row > span:not(.book-bar) {
   position: relative;
 }
 .book-row > .book-bar {
   position: absolute;
-  inset: 1px 0;
-  transform-origin: left;
+  inset: 0 0 1px;
+  transform-origin: right;
   background: var(--down-wash);
   transition: transform var(--slow) var(--out);
 }
-.book-side.bid .book-row > .book-bar {
-  transform-origin: right;
+.book-side.bid .book-bar {
   background: var(--up-wash);
 }
 .book-mid {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 16px 4px;
+  flex: none;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 11px;
 }
-.book-mid strong {
+.book-mid > :first-child {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
+}
+.book-share {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  margin: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 22px;
+  transition: grid-template-columns var(--slow) var(--out);
+}
+.book-share > * {
+  padding: 0 8px;
+  background: var(--up-wash);
+  color: var(--up-text);
+}
+.book-share > :last-child {
+  background: var(--down-wash);
+  color: var(--down-text);
+  text-align: right;
+}
+.trades {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--raised) transparent;
+}
+.new-buy {
+  animation: fresh 1.4s var(--out) both;
+  --fresh: var(--up-soft);
+}
+.new-sell {
+  animation: fresh 1.4s var(--out) both;
+  --fresh: var(--down-soft);
+}
+@keyframes fresh {
+  from {
+    background: var(--fresh);
+  }
 }
 
-.ticket,
-.about {
+.ticket {
+  grid-area: ticket;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
-  padding: 14px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  padding: 10px 12px 12px;
 }
-.ticket > *,
-.about > * {
+.ticket > * {
   min-width: 0;
 }
-.ticket .quick button:nth-child(3) {
-  display: none;
-}
-.ticket .token-btn {
-  padding: 0 10px;
-}
-.price-box {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-}
-.price-box .quick button {
+.ticket .quick button {
   flex: 1;
   height: 28px;
   text-align: center;
 }
+/* the minimum is in the details; both do not fit on one line here */
+.ticket .details-toggle > .num {
+  display: none;
+}
+.ticket-field {
+  display: grid;
+  gap: 6px;
+}
+.ticket-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  transition: border-color var(--base) var(--in-out);
+}
+.ticket-field label:hover {
+  border-color: var(--line-strong);
+}
+.ticket-field label:focus-within {
+  border-color: var(--accent-line);
+}
+.ticket-field label.invalid {
+  border-color: var(--down);
+}
+.ticket-field input {
+  flex: 1;
+  width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 500;
+}
+.share {
+  display: grid;
+  gap: 4px;
+}
+.share input {
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--cta) var(--at), var(--raised) var(--at)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.share input::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  border: 3px solid var(--cta);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.share input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--cta);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.share input:disabled,
+.share button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.share-marks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.share-marks button:not(:disabled):hover {
+  color: var(--text);
+}
+
+.account-panel {
+  grid-area: account;
+  overflow: hidden;
+}
+.account-panel .panel {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* the tab already says what this is */
+.account-panel .panel > .panel-head {
+  display: none;
+}
+
 .about {
-  padding: 16px 12px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  max-width: 560px;
+  padding: 12px 16px;
+  overflow-y: auto;
 }
 .about dl {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
 }
 .about dt {
   color: var(--text-2);
@@ -2456,9 +2673,13 @@ button.book-row:focus-visible {
 }
 
 
-@media (max-width: 1099px) {
+@media (max-width: 1239px) {
   .spot {
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template:
+      "head head" auto
+      "chart ticket" 520px
+      "book ticket" 480px
+      "account account" minmax(220px, auto) / minmax(0, 1fr) 320px;
   }
 }
 
@@ -2471,7 +2692,7 @@ button.book-row:focus-visible {
 
 @media (max-width: 859px) {
   .spot {
-    grid-template: "head" auto "chart" 400px "side" auto "market" auto / minmax(0, 1fr);
+    grid-template: "head" auto "chart" 440px "ticket" auto "book" 480px "account" auto / minmax(0, 1fr);
   }
 }
 
@@ -2499,16 +2720,23 @@ button.book-row:focus-visible {
     display: none;
   }
 
-  .spot {
-    padding: 12px;
-  }
   .spot-header {
-    padding: 0 4px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 10px 12px;
   }
   .spot-stats {
     width: 100%;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 20px;
+  }
+  .chart-tools {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .tool-group button {
+    min-width: 26px;
+    padding: 0 5px;
   }
   .portfolio-start {
     padding-top: 40px;
@@ -2552,8 +2780,7 @@ button.book-row:focus-visible {
     display: block;
   }
   .show-sm,
-  .hide-sm,
-  .book-row > :nth-child(3 of :not(.book-bar)) {
+  .hide-sm {
     display: none;
   }
   .swap-page {
@@ -2573,22 +2800,6 @@ button.book-row:focus-visible {
   }
   .token-card .token-logo {
     zoom: 0.8;
-  }
-  .chart-head {
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-  .chart-head .help {
-    width: 100%;
-    margin: 0;
-    padding: 0 10px 6px;
-  }
-  .book .book-row {
-    grid-template-columns: 1fr 1fr;
-    padding: 0 12px;
-  }
-  .trades .book-row > :nth-child(3 of :not(.book-bar)) {
-    display: block;
   }
   .amount-box {
     padding: 13px 14px;

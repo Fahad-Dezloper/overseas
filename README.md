@@ -85,7 +85,7 @@ To place an order, with a Stellar wallet such as Varial (formerly Freighter):
 
 Orders filled on Stellar (GOLD, CETES and smaller EURC orders on testnet) need only the app. Orders filled on Base (PAXG, ZCHF, XSGD, tGBP and larger EURC orders) also need a running relayer, because someone has to deliver the order to Base. If none is running, the order waits. After 5 minutes a purchase can only be refunded to your Stellar wallet, when someone delivers it.
 
-Everything on screen is read from public sources, without keys: Stellar Horizon and RPC, Base RPC, Circle, Binance (gold chart) and GeckoTerminal (other Base charts). Orders are always quoted from the market that fills them. Chainlink's prices on Base are an independent check: the app warns when a mainnet quote is 1.5% worse, and blocks it at 5%.
+Everything on screen is read from public sources, without keys: Stellar Horizon and RPC, Base RPC, Circle, Binance (gold chart) and GeckoTerminal (other Base charts). The Spot screen is live: Stellar streams its order book and trades, Binance streams gold, and the pools on Base are asked every four seconds. On testnet the market shown is still the real one; only the money is for testing. Orders are always quoted from the market that fills them. Chainlink's prices on Base are an independent check: the app warns when a mainnet quote is 1.5% worse, and blocks it at 5%.
 
 ### Running a relayer
 
@@ -125,7 +125,7 @@ These orders came from our own test wallets.
 
 ## Tests
 
-185 tests: 43 for the Stellar contracts, 32 for the Base contracts, 70 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
+194 tests: 43 for the Stellar contracts, 32 for the Base contracts, 79 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
 
 ```bash
 pnpm test                                   # every package

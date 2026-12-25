@@ -1,15 +1,14 @@
 /** Server-side reader of GeckoTerminal's public API, with a shared cache. */
-import { unstable_cache } from "next/cache";
 import type { Asset } from "../assets";
 import type { BaseChart, BasePrice } from "../gecko";
-import { DataError, getJson } from "../horizon";
+import { DataError, DUST_USD, getJson, type MarketTrade } from "../horizon";
 import { mergeCandles, type Candle } from "../trade/book";
 import { binanceCandles } from "./binance";
+import { shared } from "./cache";
 
 const API = "https://api.geckoterminal.com/api/v2";
 /** GeckoTerminal counts calls per address, so one refusal pauses every request to it. */
 let pausedUntil = 0;
-const inflight = new Map<string, Promise<unknown>>();
 
 async function read<T>(path: string): Promise<T> {
   if (Date.now() < pausedUntil) throw new Error("GeckoTerminal is paused");
@@ -21,18 +20,7 @@ async function read<T>(path: string): Promise<T> {
   }
 }
 
-/**
- * Kept in Next's data cache, which survives restarts and is shared between servers. An old answer is served
- * while a new one is fetched, and stays if the fetch fails, so a chart that loaded once keeps loading.
- */
-function cached<T>(path: string, seconds: number): Promise<T> {
-  let running = inflight.get(path) as Promise<T> | undefined;
-  if (!running) {
-    running = unstable_cache(() => read<T>(path), ["gecko", path], { revalidate: seconds })().finally(() => inflight.delete(path));
-    inflight.set(path, running);
-  }
-  return running;
-}
+const cached = <T>(path: string, seconds: number): Promise<T> => shared(["gecko", path], seconds, () => read<T>(path));
 
 const num = (v: string | null | undefined) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -51,7 +39,8 @@ export async function basePrices(assets: Asset[]): Promise<Record<string, BasePr
 const SERIES = [
   { from: 86_400, path: "day?aggregate=1&limit=200", ttl: 900 },
   { from: 3_600, path: "hour?aggregate=1&limit=800", ttl: 300 },
-  { from: 0, path: "minute?aggregate=5&limit=600", ttl: 120 },
+  { from: 300, path: "minute?aggregate=5&limit=600", ttl: 120 },
+  { from: 0, path: "minute?aggregate=1&limit=600", ttl: 45 },
 ];
 
 /** Bars oldest first. Binance where the token trades there, because it is live. The pool on Base otherwise. */
@@ -63,9 +52,24 @@ export async function baseCandles(a: Asset, seconds: number): Promise<BaseChart>
   return { source: "pool", rows: await poolCandles(a, seconds) };
 }
 
+/** Latest trades in the pool, newest first. */
+export async function poolTrades(a: Asset): Promise<MarketTrade[]> {
+  const token = a.base!.address.toLowerCase();
+  const r = await cached<{ data: { id: string; attributes: { block_timestamp: string; from_token_address: string; to_token_address: string; from_token_amount: string; to_token_amount: string } }[] }>(`/networks/base/pools/${a.base!.pool}/trades`, 20);
+  return r.data
+    .map(({ id, attributes: t }) => {
+      const buy = t.to_token_address.toLowerCase() === token;
+      const size = Number(buy ? t.to_token_amount : t.from_token_amount);
+      const usd = Number(buy ? t.from_token_amount : t.to_token_amount); // USDC is the other side of every listed pool
+      return { id, time: Date.parse(t.block_timestamp) / 1000, price: usd / size, size, usd, buy };
+    })
+    .filter((t) => t.usd >= DUST_USD && Number.isFinite(t.price));
+}
+
+/** Prices in USDC, the other token of every listed pool, so the chart agrees with what orders are quoted. */
 async function poolCandles(a: Asset, seconds: number): Promise<Candle[]> {
   const s = SERIES.find((x) => seconds >= x.from)!;
-  const r = await cached<{ data: { attributes: { ohlcv_list: number[][] } } }>(`/networks/base/pools/${a.base!.pool}/ohlcv/${s.path}&currency=usd&token=${a.base!.address}`, s.ttl);
+  const r = await cached<{ data: { attributes: { ohlcv_list: number[][] } } }>(`/networks/base/pools/${a.base!.pool}/ohlcv/${s.path}&currency=token&token=${a.base!.address}`, s.ttl);
   const rows = r.data.attributes.ohlcv_list.map((c) => ({ time: c[0]!, open: c[1]!, high: c[2]!, low: c[3]!, close: c[4]!, volume: c[5]! })).sort((x, y) => x.time - y.time);
   return mergeCandles(rows, seconds); // also removes repeated timestamps, which the chart rejects
 }

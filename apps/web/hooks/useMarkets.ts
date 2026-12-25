@@ -4,7 +4,7 @@ import { assetsOf, realAsset, XLM, type Asset } from "@/lib/assets";
 import { poolPrice } from "@/lib/chain/router";
 import type { NetworkId } from "@/lib/config";
 import { fetchBaseCandles, fetchBasePrices, fetchBaseSparks, type BaseChart, type BasePrice } from "@/lib/gecko";
-import { fetchBook, fetchCandles, fetchTrades, type Timeframe } from "@/lib/horizon";
+import { fetchBook, fetchCandles, type Timeframe } from "@/lib/horizon";
 import { useNetwork } from "@/lib/network";
 import { fetchReferences } from "@/lib/reference";
 import { dayStats, type Candle } from "@/lib/trade/book";
@@ -21,14 +21,14 @@ export interface MarketStat {
 }
 
 type Stats = Record<string, MarketStat>;
-const HOUR = 3_600;
 const DAY = 86_400;
 
 async function stellarStat(n: NetworkId, a: Asset): Promise<MarketStat> {
   const real = realAsset(a);
   // A test asset keeps its own price, and shows the daily change of the real one.
-  const bars = real.route === "stellar" ? fetchCandles("mainnet", real, HOUR, 48) : fetchBaseCandles(real, "1H").then((c) => c.rows);
-  const [book, hours] = await Promise.all([fetchBook(n, a, 1), a.test ? bars.catch(() => []) : bars]);
+  const bars = real.route === "stellar" ? fetchCandles(real, "1H") : fetchBaseCandles(real, "1H").then((c) => c.rows);
+  // The price comes from the order book, so it is shown even when the history is not available.
+  const [book, hours] = await Promise.all([fetchBook(n, a, 1), bars.catch((): Candle[] => [])]);
   const now = Date.now() / 1000;
   const recent = hours.filter((c) => c.time > now - 2 * DAY);
   const day = dayStats(recent, now);
@@ -74,19 +74,14 @@ export function useMarkets() {
 
 export function useBook(a: Asset) {
   const { id } = useNetwork();
-  return useQuery(a.route === "stellar" ? `book:${id}:${a.id}` : null, () => fetchBook(id, a), { refreshMs: 5_000 });
-}
-
-export function useTrades(a: Asset) {
-  const { id } = useNetwork();
-  return useQuery(a.route === "stellar" ? `trades:${id}:${a.id}` : null, () => fetchTrades(id, a), { refreshMs: 10_000 });
+  return useQuery(a.route === "stellar" ? `book:${id}:${a.id}` : null, () => fetchBook(id, a), { refreshMs: 10_000 });
 }
 
 /** Bars of the real asset on mainnet, also for test assets. */
 export function useCandles(asset: Asset, tf: Timeframe) {
   const a = realAsset(asset);
   const stellar = a.route === "stellar";
-  return useQuery<{ source: "stellar" | BaseChart["source"]; rows: Candle[] }>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles("mainnet", a, tf.sec).then((rows) => ({ source: "stellar" as const, rows })) : fetchBaseCandles(a, tf.id)), { refreshMs: a.binance ? 5_000 : stellar ? 30_000 : 60_000 });
+  return useQuery<{ source: "stellar" | BaseChart["source"]; rows: Candle[] }>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles(a, tf.id).then((rows) => ({ source: "stellar" as const, rows })) : fetchBaseCandles(a, tf.id)), { refreshMs: a.binance ? 10_000 : stellar ? 30_000 : 45_000 });
 }
 
 /** Chainlink prices of the real assets, by asset id. */
