@@ -5,7 +5,7 @@ import {Address, xdr} from '@stellar/stellar-sdk';
 export interface Client {
   admin(options?: MethodOptions): Promise<AssembledTransaction<string>>;
   /**
-   * Latest safe price. Used for liquidations, PnL display and vault valuation.
+   * Latest safe price.
    */
   quote(args: { market: string }, options?: MethodOptions): Promise<AssembledTransaction<Quote>>;
   market(args: { market: string }, options?: MethodOptions): Promise<AssembledTransaction<MarketOracle>>;

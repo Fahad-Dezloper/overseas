@@ -9,6 +9,14 @@ You pay in USDC on Stellar and sign once. If the asset has a good market on Stel
 | Stellar | Euro (EURC), rand (ZARZ), US, Mexican and Brazilian treasuries (USTRY, CETES, TESOURO) |
 | Base | Gold (PAXG), Swiss franc (ZCHF), Singapore dollar (XSGD), British pound (tGBP) |
 
+## Who it is for
+
+People who already hold dollars on Stellar and want part of their savings in gold, euros, francs or treasuries, without opening an exchange account or learning a second chain. Developers can use the same quotes and orders through [`packages/sdk`](packages/sdk).
+
+## What is new here
+
+One Stellar signature commands an account on another chain. Circle's message carries the money and the order together, and proves which Stellar address sent them. The Base account obeys only that address, so there is no second wallet, wrapped token or operator holding funds.
+
 ## Status
 
 | | Testnet | Mainnet |
@@ -47,30 +55,62 @@ A relayer delivers the messages. It cannot change an order. It earns at most the
 
 An order that does not fill pays no OrbitFX fee. A refunded purchase still pays the network cost.
 
-## Run it
+## How to run
 
-Needs Node 22 and pnpm 11.
+Needs [Node](https://nodejs.org) 22.12 or later and [pnpm](https://pnpm.io/installation) 11. No keys, database or environment variables.
 
 ```bash
-pnpm install
-pnpm --filter @orbitfx/web dev      # http://localhost:3000, no server or keys needed
+pnpm demo      # installs everything, then opens the app on http://localhost:3000
 ```
 
-Everything on screen is read from public sources, without keys: Stellar Horizon and RPC, Base RPC, Circle, Binance (gold chart) and GeckoTerminal (other Base charts). Orders are always quoted from the market that fills them. Chainlink's prices on Base are an independent check: the app warns when a mainnet quote is 1.5% worse, and blocks it at 5%. Use the switch at the top for testnet or mainnet. On testnet, the wallet menu gets you test money.
+To place an order, with a Stellar wallet such as Varial (formerly Freighter):
 
-The testnet also needs our two relayers for prices and for orders on Base. Restart them after a new deployment. To run your own, see [.env.example](.env.example), then:
+1. Choose **Testnet** at the top of the app, and in your wallet.
+2. Connect the wallet and press **Get it** to receive test money.
+3. On **Swap**, pay 20 USDC for PAXG and sign once. It takes about 20 to 30 seconds.
+4. See it in **Portfolio**, then sell it back.
+
+Orders for Stellar assets (EURC, GOLD, CETES on testnet) need only the app. PAXG, ZCHF, XSGD and tGBP also need a running relayer, because someone has to deliver the order to Base. If none is running, the order waits. After 5 minutes a purchase can only be refunded to your Stellar wallet, when someone delivers it.
+
+Everything on screen is read from public sources, without keys: Stellar Horizon and RPC, Base RPC, Circle, Binance (gold chart) and GeckoTerminal (other Base charts). Orders are always quoted from the market that fills them. Chainlink's prices on Base are an independent check: the app warns when a mainnet quote is 1.5% worse, and blocks it at 5%.
+
+### Running a relayer
+
+Optional. Copy [.env.example](.env.example) to `.env.testnet`, add your own test keys, then:
 
 ```bash
 pnpm --filter @orbitfx/keeper start
 ```
 
-They can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first. Never run two copies with the same keys.
+It delivers Base orders, and copies oracle prices to the testnet. Copying prices needs the owner key of our test oracle; delivering orders does not. Restart it after a new deployment. It can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first, and never run two copies with the same keys.
 
 ```bash
 fly deploy --ha=false --no-public-ips
 ```
 
+## Contracts and transactions
+
+All on test networks. Full list: [deployments](deployments).
+
+| Contract | Network | Address |
+|---|---|---|
+| Gateway | Stellar testnet | [`CA72WLU5THP7VYWPPJ77PCFBCW3N5CJMTV33DSOC7QFZC7YZWZV6XPUI`](https://stellar.expert/explorer/testnet/contract/CA72WLU5THP7VYWPPJ77PCFBCW3N5CJMTV33DSOC7QFZC7YZWZV6XPUI) |
+| Swap router | Stellar testnet | [`CAICMQWUOI4YGMWAVUA6ZPNBTMPLZUW7T5XDT234TXGLCZNSJB2TOEXM`](https://stellar.expert/explorer/testnet/contract/CAICMQWUOI4YGMWAVUA6ZPNBTMPLZUW7T5XDT234TXGLCZNSJB2TOEXM) |
+| Oracle adapter | Stellar testnet | [`CC6QQARPW3DEDPIRZUNZINPIEZE5RLXIALXGHC3O4OKLJPKDRZGHNIEJ`](https://stellar.expert/explorer/testnet/contract/CC6QQARPW3DEDPIRZUNZINPIEZE5RLXIALXGHC3O4OKLJPKDRZGHNIEJ) |
+| Order router | Base Sepolia | [`0x587B2132E53ba75Cbff0699A0673a57Df9405324`](https://sepolia.basescan.org/address/0x587B2132E53ba75Cbff0699A0673a57Df9405324) |
+
+| What happened, 23 and 24 December 2026 | On Stellar | On Base |
+|---|---|---|
+| Bought gold with 10 USDC, 17 seconds | [signed](https://stellar.expert/explorer/testnet/tx/f17c364efe42b626f7aca15eb6f590641d18c4247fba80da550b03f5f17cfbb5) | [filled](https://sepolia.basescan.org/tx/0x7d4ebec18fd522b95494bb1d02eb1af642ab6cd17c17496424c5c7a15b3c9699) |
+| Sold it, 9.91 USDC returned, 31 seconds | [signed](https://stellar.expert/explorer/testnet/tx/a042178fa93aabd52c72f57307df27045f838a07948d6504bc027e30f5695cb0), [paid out](https://stellar.expert/explorer/testnet/tx/4437fe3457503c397064ca62738a92967d8c8fd59557389ed3983b2c9be2ebe5) | [sold](https://sepolia.basescan.org/tx/0xd785def5280f33dcfc20757180e4a1fd5e31a7e34c30d278e74ee4cb5c181121) |
+| A purchase that could not fill was refunded | [signed](https://stellar.expert/explorer/testnet/tx/21fb49acb5cad0ae3b47eb4e7f461131acb4b75b0aa7e0b80b4d9406ec578598) | [refunded](https://sepolia.basescan.org/tx/0x34650b7ed34ab541529e2fc299227031f0199879d50c95316a66427944d64c01) |
+| Swapped 100 USDC to euros and back, 99.40 returned | [buy](https://stellar.expert/explorer/testnet/tx/bdf848459305632e313ab6e183092345aa935233675caebda0861dbd08916dca), [sell](https://stellar.expert/explorer/testnet/tx/400975d5f6275b2eee67aebdfcdf1b4bd92c1464cfacb807dde1396f2a88412a) | |
+
+These orders came from our own test wallets.
+
 ## Tests
+
+173 tests: 43 for the Stellar contracts, 32 for the Base contracts, 58 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
 
 ```bash
 pnpm test                                   # every package
@@ -94,3 +134,7 @@ pnpm --filter @orbitfx/keeper remote:demo   # real round trip between the two te
 
 ### Swap router on Stellar
 [`swap-router`](packages/contracts/swap-router/src/lib.rs) splits an order over Soroswap and Aquarius. The whole swap reverts unless the user gets at least the signed minimum, the result is within 3% of the Reflector oracle price, and nothing is left in the contract. With no fresh oracle price (weekends, or assets without a feed) the user must opt in. It can add a missing trustline in the same signature.
+
+## Licence
+
+[MIT](LICENSE)
