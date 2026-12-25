@@ -105,7 +105,7 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
     <div className="page">
       <div className="portfolio-head">
         <div>
-          <h1 className="help">Total value{net.id === "testnet" && ", test money"}</h1>
+          <h1 className="help">Total value</h1>
           <div className="total num">{acc.data ? fmtUsd(total) : acc.error ? NONE : <Skeleton width={180} height={38} />}</div>
           <div className="help">
             {watching ? "Looking at" : "Wallet"} {shortAddr(address, 6)}
@@ -145,7 +145,7 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
                 </div>
               )
             ) : !acc.data.exists ? (
-              <Empty title={`This account is not open on ${net.label} yet`}>{n === "testnet" ? "Get test money to open it." : "Send it at least 3 XLM to open it."}</Empty>
+              <Empty title={"This account is not open yet"}>{n === "testnet" ? "Add funds to open it." : "Send it at least 3 XLM to open it."}</Empty>
             ) : (
               <HoldingsTable rows={stellarRows} stats={stats} chain="Stellar" />
             )}

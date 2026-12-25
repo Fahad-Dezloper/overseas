@@ -41,8 +41,8 @@ export interface Asset {
 const ETHERFUSE = "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC";
 
 const usdc = (n: NetworkId): Asset => ({
-  id: "USDC", code: "USDC", name: n === "testnet" ? "US dollar, test" : "US dollar", category: "cash", logo: "/tokens/usdc.png", route: "stellar", dp: 2,
-  about: n === "testnet" ? "Test dollars without value." : "Dollar token issued by Circle.", stellar: NETWORKS[n].usdc, test: n === "testnet",
+  id: "USDC", code: "USDC", name: "US dollar", category: "cash", logo: "/tokens/usdc.png", route: "stellar", dp: 2,
+  about: n === "testnet" ? "Demo dollars. They have no value." : "Dollar token issued by Circle.", stellar: NETWORKS[n].usdc, test: n === "testnet",
 });
 
 const xlm: Asset = { id: "XLM", code: "XLM", name: "Stellar Lumens", category: "native", logo: "/tokens/xlm.png", route: "stellar", dp: 4, about: "Pays Stellar network fees.", kraken: "XLM/USD", stellar: { code: "XLM" } };
@@ -69,7 +69,7 @@ const BASE_ASSETS: Asset[] = [
 /** Test tokens on Base Sepolia. Only the ones that are deployed are listed. */
 const BASE_TEST_ASSETS: Asset[] = BASE_ASSETS.flatMap((a) => {
   const t = REMOTE.testnet.assets.find((x) => x.symbol === a.id);
-  return t ? [{ ...a, limitUsdc: t.maxBuy, test: true, about: `Test version of ${a.code} on Base Sepolia. It has no value.`, base: { ...a.base!, address: t.token, decimals: t.decimals } }] : [];
+  return t ? [{ ...a, limitUsdc: t.maxBuy, test: true, about: `Demo version of ${a.code}, issued by Overseas. It has no value.`, base: { ...a.base!, address: t.token, decimals: t.decimals } }] : [];
 });
 
 const euroOnBase = REMOTE.testnet.assets.find((x) => x.symbol === "EURC");
@@ -93,9 +93,9 @@ const LISTS: Record<NetworkId, Asset[]> = {
     { id: "TESOURO", code: "TESOURO", name: "Brazilian treasuries", category: "bond", logo: "/tokens/tesouro.png", route: "stellar", dp: 5, about: "A real bond token from Etherfuse that earns yield. It is not cash.", limitUsdc: 25_000, stellar: { code: "TESOURO", issuer: ETHERFUSE } },
   ],
   testnet: [
-    { id: "GOLD", code: "GOLD", name: "Gold, test", category: "gold", logo: "/tokens/paxg.png", route: "stellar", dp: 2, about: "Demo gold issued by Overseas. It has no value.", stellar: { code: "GOLD", issuer: DEMO_ISSUER }, test: true },
-    { id: "EURC", code: "EURC", name: "Euro, test", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by Overseas. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, base: testEuro, test: true },
-    { id: "CETES", code: "CETES", name: "Mexican treasuries, test", category: "bond", logo: "/tokens/cetes.png", route: "stellar", dp: 5, about: "Demo bond issued by Overseas. It has no value.", stellar: { code: "CETES", issuer: DEMO_ISSUER }, test: true },
+    { id: "GOLD", code: "GOLD", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "stellar", dp: 2, about: "Demo gold issued by Overseas. It has no value.", stellar: { code: "GOLD", issuer: DEMO_ISSUER }, test: true },
+    { id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by Overseas. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, base: testEuro, test: true },
+    { id: "CETES", code: "CETES", name: "Mexican treasuries", category: "bond", logo: "/tokens/cetes.png", route: "stellar", dp: 5, about: "Demo bond issued by Overseas. It has no value.", stellar: { code: "CETES", issuer: DEMO_ISSUER }, test: true },
     ...BASE_TEST_ASSETS,
   ],
 };

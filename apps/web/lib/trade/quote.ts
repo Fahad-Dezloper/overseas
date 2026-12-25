@@ -134,7 +134,7 @@ async function testnetQuote({ asset, side, amount, slippageBps }: QuoteRequest):
     impact: q.costPct,
     via: q.legs.map((l) => `${q.legs.length > 1 ? `${Math.round((Number(l.amountIn) / 1e7 / q.amountIn) * 100)}% ` : ""}${VENUES[l.venue]}`).join(" + "),
     eta: "about 10 sec",
-    fees: [{ label: "Platform fee", value: "Free on testnet" }, { label: "Network fee", value: "Test XLM", hint: "Your wallet shows the exact amount before you sign." }],
+    fees: [{ label: "Platform fee", value: "Free" }, { label: "Network fee", value: "Paid in XLM", hint: "Your wallet shows the exact amount before you sign." }],
     unchecked: q.oracle === null,
     router: q,
   };

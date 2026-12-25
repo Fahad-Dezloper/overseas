@@ -20,7 +20,7 @@ export function History({ address }: { address: string }) {
     <section className="panel" aria-labelledby="history">
       <div className="panel-head">
         <h2 id="history">History</h2>
-        <span className="help">On Stellar {NETWORKS[n].label.toLowerCase()}</span>
+        <span className="help">On Stellar</span>
       </div>
       {!q.data ? (
         q.error ? (

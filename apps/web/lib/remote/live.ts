@@ -175,7 +175,7 @@ function present(network: NetworkId, asset: RemoteAsset, q: SdkQuote): RemoteQuo
 }
 
 function venueOf(asset: RemoteAsset, pool: string): string {
-  if (asset.demo) return "Uniswap on Base Sepolia";
+  if (asset.demo) return "Uniswap on Base";
   return pool.toLowerCase() === "0x57db0333fd91e67ebe9b8b21919024f3a297cc2c" ? "PancakeSwap on Base" : "Aerodrome on Base";
 }
 

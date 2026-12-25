@@ -2,6 +2,8 @@ import { NETWORKS as SDK_NETWORKS, TESTNET } from "@overseas/sdk";
 
 /** Real-money orders. Off unless the build sets the flag; `lib/chain/wallet.ts` refuses to sign without it. */
 export const MAINNET_ORDERS_ENABLED = process.env.NEXT_PUBLIC_MAINNET_ORDERS === "true";
+/** Shows the choice between mainnet and testnet. Without it the app has one network, testnet. */
+export const NETWORK_SWITCH = process.env.NEXT_PUBLIC_NETWORK_SWITCH === "true";
 /** Stellar account that receives the trading fee on mainnet. Orders that owe a fee are refused without it. */
 export const FEE_ACCOUNT = process.env.NEXT_PUBLIC_FEE_ACCOUNT || "";
 

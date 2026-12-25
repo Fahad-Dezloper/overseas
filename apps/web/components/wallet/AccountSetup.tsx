@@ -38,8 +38,8 @@ export function AccountSetup({ compact }: { compact?: boolean }) {
     <div className="setup">
       <div className="setup-step">
         <div className="grow">
-          <div className="setup-title">{usdc >= LOW_USDC ? `${fmtAmount(usdc)} test USDC` : "Get test money"}</div>
-          <div className="help">{a.exists ? `${TEST_USDC} test USDC, bought with your test XLM. ` : `Free test XLM and ${TEST_USDC} test USDC. `}One signature. It has no real value.</div>
+          <div className="setup-title">{usdc >= LOW_USDC ? `${fmtAmount(usdc)} USDC` : "Add funds"}</div>
+          <div className="help">{a.exists ? `${TEST_USDC} free USDC. ` : `Free XLM and ${TEST_USDC} USDC. `}One signature. It has no real value.</div>
         </div>
         <button className="btn sm accent" disabled={busy} onClick={run}>
           {busy ? <span className="spinner" aria-label="Working" /> : usdc >= LOW_USDC ? "Get more" : "Get it"}

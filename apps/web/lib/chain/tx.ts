@@ -136,12 +136,12 @@ async function waitFor(n: NetworkId, hash: string): Promise<string> {
 export const TEST_USDC = 200;
 
 async function friendbot(address: string): Promise<void> {
-  const id = toast({ kind: "pending", title: "Getting test XLM", body: "Asking Stellar's testnet faucet…" });
+  const id = toast({ kind: "pending", title: "Getting XLM", body: "Asking Stellar's faucet…" });
   try {
     const res = await fetch(`${FRIENDBOT_URL}/?addr=${encodeURIComponent(address)}`, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
     // The faucet can refuse or time out for an account that does exist by now, so ask Stellar.
-    if (!res?.ok && !(await accountExists(address))) throw new Error("The testnet faucet did not answer. Try again in a minute.");
-    updateToast(id, { kind: "success", body: "Your test account has XLM." });
+    if (!res?.ok && !(await accountExists(address))) throw new Error("The faucet did not answer. Try again in a minute.");
+    updateToast(id, { kind: "success", body: "Your account has XLM." });
   } catch (e) {
     updateToast(id, { kind: "error", body: friendlyError(e) });
     throw e;
@@ -169,10 +169,10 @@ export async function getTestMoney(address: string, funded: boolean): Promise<vo
   const { code, issuer } = NETWORKS.testnet.usdc;
   const usdc = new StellarAsset(code, issuer);
   const amount = TEST_USDC.toFixed(7);
-  await classicTx("testnet", `Get ${TEST_USDC} test USDC`, async (account) => {
+  await classicTx("testnet", `Get ${TEST_USDC} USDC`, async (account) => {
     const { records } = await horizon("testnet").strictReceivePaths([StellarAsset.native()], usdc, amount).call();
     const best = records.sort((a, b) => Number(a.source_amount) - Number(b.source_amount))[0];
-    if (!best) throw new Error("Nobody is selling test USDC right now. Try again later.");
+    if (!best) throw new Error("Nobody is selling USDC right now. Try again later.");
     const trusted = account.balances.some((b) => "asset_code" in b && b.asset_code === code && b.asset_issuer === issuer);
     return [
       ...(trusted ? [] : [Operation.changeTrust({ asset: usdc })]),

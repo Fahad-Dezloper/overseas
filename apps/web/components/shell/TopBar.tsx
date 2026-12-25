@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { assetsOf } from "@/lib/assets";
-import { NETWORKS, type NetworkId } from "@/lib/config";
+import { NETWORK_SWITCH, NETWORKS, type NetworkId } from "@/lib/config";
 import { setNetwork, useNetwork } from "@/lib/network";
 import { TokenSelector } from "../swap/TokenSelector";
 import { Search } from "../ui/icons";
@@ -14,7 +14,7 @@ export function NetworkSwitch({ block }: { block?: boolean }) {
   return (
     <div className={`seg network-switch${block ? " block" : ""}`} role="group" aria-label="Network">
       {(["mainnet", "testnet"] as NetworkId[]).map((n) => (
-        <button key={n} aria-pressed={net.id === n} data-net={n} onClick={() => setNetwork(n)} title={n === "mainnet" ? "Real prices and real balances" : "Free test money without value"}>
+        <button key={n} aria-pressed={net.id === n} data-net={n} onClick={() => setNetwork(n)} title={n === "mainnet" ? "Real prices and real balances" : "Free money without value"}>
           <span className="dot" aria-hidden /> {NETWORKS[n].label}
         </button>
       ))}
@@ -58,12 +58,16 @@ export function TopBar() {
       </Link>
       <SearchAssets />
       <div className="topbar-right">
-        <div className="show-md">
-          <NetworkSwitch />
-        </div>
-        <button className="net-pill hide-md" data-net={net.id} onClick={() => setNetwork(net.id === "mainnet" ? "testnet" : "mainnet")} aria-label={`Network: ${net.label}. Switch`}>
-          <span className="dot" aria-hidden /> {net.label}
-        </button>
+        {NETWORK_SWITCH && (
+          <>
+            <div className="show-md">
+              <NetworkSwitch />
+            </div>
+            <button className="net-pill hide-md" data-net={net.id} onClick={() => setNetwork(net.id === "mainnet" ? "testnet" : "mainnet")} aria-label={`Network: ${net.label}. Switch`}>
+              <span className="dot" aria-hidden /> {net.label}
+            </button>
+          </>
+        )}
         <WalletButton />
       </div>
     </header>

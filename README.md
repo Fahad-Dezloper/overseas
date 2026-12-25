@@ -39,7 +39,7 @@ The app shows every price next to the one it picked. An asset can only be sold o
 
 Known limits:
 - **The contracts have not been audited.** Mainnet deployment is blocked by a flag for that reason.
-- Test networks have no real gold or currency tokens. The testnet assets are stand-ins we issued, marked as test tokens, in pools we funded.
+- Test networks have no real gold or currency tokens. The testnet assets are stand-ins we issued, in pools we funded. They have no value.
 - The Base route depends on Circle. If Circle paused or was compromised, those accounts could be stuck or drained. The token issuers can also freeze their tokens.
 - Losing the Stellar key means losing the Base account too.
 
@@ -78,10 +78,12 @@ pnpm demo      # installs everything, then opens the app on http://localhost:300
 
 To place an order, with a Stellar wallet such as Varial (formerly Freighter):
 
-1. Choose **Testnet** at the top of the app, and in your wallet.
-2. Connect the wallet and press **Get it** to receive test money.
+1. Choose **Testnet** in your wallet. The app runs on testnet.
+2. Connect the wallet and press **Get it** to receive free XLM and USDC.
 3. On **Swap**, pay 20 USDC for PAXG and sign once. It takes about 20 to 30 seconds.
 4. See it in **Portfolio**, then sell it back.
+
+To also see real mainnet prices and balances, start the app with `NEXT_PUBLIC_NETWORK_SWITCH=true`. A switch then appears at the top. Mainnet orders stay off.
 
 Orders filled on Stellar (GOLD, CETES and smaller EURC orders on testnet) need only the app. Orders filled on Base (PAXG, ZCHF, XSGD, tGBP and larger EURC orders) also need a running relayer, because someone has to deliver the order to Base. If none is running, the order waits. After 5 minutes a purchase can only be refunded to your Stellar wallet, when someone delivers it.
 

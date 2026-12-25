@@ -117,7 +117,6 @@ function SelectorBody({ onClose, assets, selected, balanceOf, onPick }: Props) {
               <div className="grow">
                 <div className="strong">
                   {a.code}
-                  {a.test && <span className="tag">Test</span>}
                 </div>
                 <div className="help ellipsis">
                   {a.name} · {routesOf(a).map((r) => (r === "base" ? "Base" : "Stellar")).join(" and ")}

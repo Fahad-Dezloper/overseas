@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ordersEnabled } from "@/lib/config";
+import { NETWORK_SWITCH, ordersEnabled } from "@/lib/config";
 import { useNetwork } from "@/lib/network";
 import { MAX_SLIPPAGE_BPS, setSlippage, setSound, useSlippage, useSound, validSlippage } from "@/lib/settings";
 import { Modal } from "../ui/Modal";
@@ -25,13 +25,15 @@ function SettingsBody() {
   const bad = custom !== "" && !validSlippage(customBps);
   return (
     <div className="modal-body stack-lg">
-      <section className="stack">
-        <h3>Network</h3>
-        <NetworkSwitch block />
-        <p className="help">
-          {net.id === "testnet" ? "Practice with free test money. Nothing here has value." : ordersEnabled("mainnet") ? "Real prices and real money." : "Real prices and balances. Orders are switched off in this version."}
-        </p>
-      </section>
+      {NETWORK_SWITCH && (
+        <section className="stack">
+          <h3>Network</h3>
+          <NetworkSwitch block />
+          <p className="help">
+            {net.id === "testnet" ? "Practice with free money. Nothing here has value." : ordersEnabled("mainnet") ? "Real prices and real money." : "Real prices and balances. Orders are switched off in this version."}
+          </p>
+        </section>
+      )}
       <section className="stack">
         <h3>Price protection</h3>
         <p className="help">If the price drops by more than this before your order fills, the order is cancelled and you keep your money.</p>

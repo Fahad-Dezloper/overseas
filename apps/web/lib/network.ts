@@ -1,15 +1,16 @@
 "use client";
 /** Which Stellar network the app reads and trades on. Remembered between visits. */
 import { useSyncExternalStore } from "react";
-import { NETWORKS, type NetworkConfig, type NetworkId } from "./config";
+import { NETWORK_SWITCH, NETWORKS, type NetworkConfig, type NetworkId } from "./config";
 import { createStore } from "./store";
 
 const KEY = "overseas-network";
-export const DEFAULT_NETWORK: NetworkId = "mainnet";
+export const DEFAULT_NETWORK: NetworkId = NETWORK_SWITCH ? "mainnet" : "testnet";
 
 export const network = createStore<NetworkId>(DEFAULT_NETWORK);
 
 export function restoreNetwork(): void {
+  if (!NETWORK_SWITCH) return;
   try {
     const v = localStorage.getItem(KEY);
     if (v === "testnet" || v === "mainnet") network.set(v);
