@@ -36,8 +36,7 @@
   --up-text: #86efac;
   --down-text: #fca5a5;
   --link: #60a5fa;
-  --brand: #f2c661;
-  /* the brand gold, a little calmer because it fills large buttons */
+  /* soft gold, calm enough to fill large buttons */
   --cta: #e3bb63;
   --cta-hover: #ebc571;
   --cta-press: #d1a950;
@@ -803,12 +802,10 @@ svg {
   justify-content: space-between;
   height: var(--bar);
   flex: none;
-  padding-left: 7px;
+  padding-left: 10px;
 }
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
 }
@@ -2166,9 +2163,6 @@ button.book-row:focus-visible {
   .sidebar[data-small="true"] .side-head {
     justify-content: center;
     padding: 0;
-  }
-  .sidebar[data-small="true"] .side-head .brand {
-    display: flex;
   }
   .spot {
     grid-template-columns: minmax(0, 1fr) 320px;

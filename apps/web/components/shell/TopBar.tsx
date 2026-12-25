@@ -6,7 +6,7 @@ import { assetsOf } from "@/lib/assets";
 import { NETWORKS, type NetworkId } from "@/lib/config";
 import { setNetwork, useNetwork } from "@/lib/network";
 import { TokenSelector } from "../swap/TokenSelector";
-import { Logo, Search, Sliders } from "../ui/icons";
+import { Search, Sliders } from "../ui/icons";
 import { WalletButton } from "../wallet/WalletButton";
 import { NAV } from "./nav";
 import { SettingsModal } from "./SettingsModal";
@@ -56,8 +56,8 @@ export function TopBar() {
   const [settings, setSettings] = useState(false);
   return (
     <header className="topbar">
-      <Link href="/swap" className="brand hide-md" aria-label="Overseas home">
-        <Logo size={24} />
+      <Link href="/swap" className="brand hide-md" aria-label="Overseas Exchange home">
+        Overseas
       </Link>
       <SearchAssets />
       <div className="topbar-right">

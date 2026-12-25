@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useMarkets } from "@/hooks/useMarkets";
 import { assetsOf } from "@/lib/assets";
 import { useNetwork } from "@/lib/network";
-import { Logo, PanelIcon, Sliders } from "../ui/icons";
+import { PanelIcon, Sliders } from "../ui/icons";
 import { Change } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
 import { NAV } from "./nav";
@@ -40,9 +40,8 @@ export function Sidebar() {
   return (
     <aside className="sidebar" data-small={small}>
       <div className="side-head">
-        <Link href="/swap" className="brand" aria-label="Overseas home">
-          <Logo size={26} />
-          <span className="side-text">Overseas</span>
+        <Link href="/swap" className="brand" aria-label="Overseas Exchange home">
+          <span className="side-text">Overseas Exchange</span>
         </Link>
         <button className="side-toggle" onClick={toggle} aria-label={small ? "Widen the menu" : "Narrow the menu"} aria-expanded={!small}>
           <PanelIcon size={18} />
