@@ -5,7 +5,7 @@ const exe=process.env.CHROME; const N=Math.round((TO-FROM)*FPS), WORKERS=5, out=
 const b=await chromium.launch({executablePath:exe}); const deck=pathToFileURL(path.join(import.meta.dirname,"deck.html")).href;
 const page=async()=>{const p=await b.newPage({viewport:{width:1920,height:1080}});p.on("pageerror",e=>console.log("error",e.message));await p.goto(deck);await p.evaluate(async u=>{setFrames(u);await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.src).map(i=>i.decode()))},pathToFileURL(work+"/frames/src").href);return p;};
 if(stills==="pdf"){const { PDFDocument }=createRequire(work+"/rec/x.js")("pdf-lib");const p=await page(),all=await PDFDocument.create();all.setTitle("Overseas pitch deck");
- for(const t of [11.9,34.5,53.9,74,118,154.9,166.9,179.9]){await p.evaluate(t=>seek(t),t);const d=await PDFDocument.load(await p.pdf({preferCSSPageSize:true,printBackground:true}));if(d.getPageCount()!==1)console.log("extra pages at",t);all.addPage((await all.copyPages(d,[0]))[0]);}
+ for(const t of [8.5,38.4,61.7,86.2,120.9,150.5,157.0,179.9]){await p.evaluate(t=>seek(t),t);const d=await PDFDocument.load(await p.pdf({preferCSSPageSize:true,printBackground:true}));if(d.getPageCount()!==1)console.log("extra pages at",t);all.addPage((await all.copyPages(d,[0]))[0]);}
  writeFileSync(path.join(import.meta.dirname,"../Overseas-pitch-deck.pdf"),await all.save());}
 else if(stills&&stills!=="video"){const p=await page();for(const t of stills.split(",")){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${work}/still-${t}.jpg`,type:"jpeg",quality:90});}}
 else{const CH=60;let next=0;const list=new Array(N);
