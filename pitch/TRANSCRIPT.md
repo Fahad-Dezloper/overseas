@@ -1,6 +1,6 @@
 # Overseas pitch transcript
 
-3 minutes, 413 words. Speak calmly, about 125 words a minute. The lines are timed to `Overseas-pitch.mp4`.
+3 minutes, 409 words. Speak calmly, about 125 words a minute. The lines are timed to `Overseas-pitch.mp4`.
 
 ## 1. Title (0:00 to 0:12)
 
@@ -20,7 +20,7 @@ So how does it work? You sign once, and Overseas compares prices on Stellar and 
 
 ## 5. Live demo (1:15 to 2:16)
 
-Let me show you, on testnet. I connect my Stellar wallet. I have a hundred USDC, and nothing on Base. First, euros. It checks both chains, and Stellar is cheaper. One signature, and the euros are in my wallet. Now gold. Stellar has no market for it, so we buy on Base. I sign once, on Stellar. Circle carries my dollars over, and Base buys the gold. So where is my gold? In my own account on Base. Euros here, gold there, one screen. And who controls it? Only my Stellar wallet. It has no other key. The proof? I sell it with the same wallet. It's sold on Base, and Circle sends the dollars home. And my USDC is back on Stellar. One wallet, both chains.
+Let me show you. I connect my Stellar wallet. I have a hundred USDC, and nothing on Base. First, euros. It checks both chains, and Stellar is cheaper. One signature, and the euros are in my wallet. Now gold. Stellar has no market for it, so we buy on Base. I sign once, on Stellar. Circle carries my dollars over, and Base buys the gold. So where is my gold? In my own account on Base. Euros here, gold there, one screen. And who controls it? Only my Stellar wallet. It has no other key. The proof? I sell it with the same wallet. It's sold on Base, and Circle sends the dollars home. And my USDC is back on Stellar. One wallet, both chains.
 
 ## 6. Why forex belongs on Stellar (2:16 to 2:35)
 
@@ -28,7 +28,7 @@ Why Stellar? Because forex needs rules, and here they're built into the network.
 
 ## 7. What works today (2:35 to 2:47)
 
-Full trades work today, on two test networks. One signature, both chains. You get the best price, and your money back if it misses. Real orders wait for the audit.
+Full trades work today. One signature, on Stellar and Base. You get the best price, and your money back if it misses. Real money waits for the audit.
 
 ## 8. How it earns, and close (2:47 to 3:00)
 
