@@ -1,11 +1,11 @@
 "use client";
 /**
- * One market as it moves: order book, trades and price, pushed by Stellar and Binance and read from the pools
+ * One market as it moves: order book, trades and price, pushed by Stellar and Kraken and read from the pools
  * on Base. Always the real market, also on testnet, where only the money is for testing.
  */
 import { useEffect, useMemo, useState } from "react";
 import { realAsset, type Asset } from "@/lib/assets";
-import { fetchTick, streamTick } from "@/lib/binance";
+import { fetchTick, streamTick } from "@/lib/ticks";
 import { fetchBaseTrades, fetchPoolBook } from "@/lib/gecko";
 import { fetchBook, fetchTrades, streamBook, streamTrades, type MarketTrade, type Timeframe } from "@/lib/horizon";
 import { connect, livePrice, recordTick, withLive, type Book, type Candle } from "@/lib/trade/book";
@@ -54,17 +54,17 @@ export function useStreams(asset: Asset): void {
       close.push(streamBook("mainnet", a, LEVELS, (b) => push<Book>(depthKey(a), () => b)));
       close.push(streamTrades("mainnet", a, (t) => push<MarketTrade[]>(tradesKey(a), (old) => (old?.some((x) => x.id === t.id) ? old : [t, ...(old ?? [])].slice(0, KEPT_TRADES)))));
     }
-    if (a.binance) close.push(streamTick(a.binance, (p) => push<number | null>(tickKey(a), () => p)));
+    if (a.kraken) close.push(streamTick(a.kraken, (p) => push<number | null>(tickKey(a), () => p)));
     return () => close.forEach((f) => f());
   }, [a, visible]);
 }
 
 export function useLivePrice(asset: Asset): number | null {
   const a = realAsset(asset);
-  const tick = useQuery<number | null>(a.binance ? tickKey(a) : null, () => fetchTick(a.binance!), { refreshMs: 10_000 });
+  const tick = useQuery<number | null>(a.kraken ? tickKey(a) : null, () => fetchTick(a.kraken!), { refreshMs: 10_000 });
   const depth = useDepth(a);
   const tape = useTape(a);
-  if (a.binance && !tick.error) return tick.data ?? null;
+  if (a.kraken && !tick.error) return tick.data ?? null;
   return livePrice(depth.data, tape.data?.[0]?.price);
 }
 

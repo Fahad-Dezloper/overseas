@@ -3,8 +3,8 @@ import type { Asset } from "../assets";
 import type { BaseChart, BasePrice } from "../gecko";
 import { DataError, DUST_USD, getJson, type MarketTrade } from "../horizon";
 import { mergeCandles, type Candle } from "../trade/book";
-import { binanceCandles } from "./binance";
 import { shared } from "./cache";
+import { krakenCandles } from "./kraken";
 
 const API = "https://api.geckoterminal.com/api/v2";
 /** GeckoTerminal counts calls per address, so one refusal pauses every request to it. */
@@ -43,11 +43,11 @@ const SERIES = [
   { from: 0, path: "minute?aggregate=1&limit=600", ttl: 45 },
 ];
 
-/** Bars oldest first. Binance where the token trades there, because it is live. The pool on Base otherwise. */
+/** Bars oldest first. Kraken where the token trades there, because it is live. The pool on Base otherwise. */
 export async function baseCandles(a: Asset, seconds: number): Promise<BaseChart> {
-  if (a.binance) {
-    const rows = await binanceCandles(a.binance, seconds).catch(() => null);
-    if (rows) return { source: "binance", rows };
+  if (a.kraken) {
+    const rows = await krakenCandles(a.kraken, seconds).catch(() => null);
+    if (rows) return { source: "kraken", rows };
   }
   return { source: "pool", rows: await poolCandles(a, seconds) };
 }

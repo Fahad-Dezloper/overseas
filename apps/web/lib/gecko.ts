@@ -1,6 +1,6 @@
 /**
  * Prices and charts of the tokens on Base. The price is read from the pools themselves, the same way an order
- * is quoted. Daily changes and charts come from Binance and GeckoTerminal through this app's own cached endpoint.
+ * is quoted. Daily changes and charts come from Kraken and GeckoTerminal through this app's own cached endpoint.
  */
 import { baseClient, quotePools, REMOTE } from "@overseas/sdk";
 import { assetOf, type Asset } from "./assets";
@@ -15,7 +15,7 @@ export interface BasePrice {
 }
 
 export interface BaseChart {
-  source: "binance" | "pool";
+  source: "kraken" | "pool";
   rows: Candle[];
 }
 

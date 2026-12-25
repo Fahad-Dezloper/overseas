@@ -29,7 +29,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
       const tf = TIMEFRAMES.find((t) => t.id === req.nextUrl.searchParams.get("tf"));
       if (!asset?.base || !tf) return NextResponse.json({ error: "Unknown asset or timeframe." }, { status: 400 });
       const chart = await baseCandles(asset, tf.sec);
-      return chart.source === "binance" ? answer(chart, 5) : answer(chart, 60);
+      return chart.source === "kraken" ? answer(chart, 5) : answer(chart, 60);
     }
     if (kind === "trades") {
       const asset = assetOf("mainnet", req.nextUrl.searchParams.get("asset") ?? "");

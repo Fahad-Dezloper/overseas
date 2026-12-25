@@ -81,7 +81,7 @@ export function useBook(a: Asset) {
 export function useCandles(asset: Asset, tf: Timeframe) {
   const a = realAsset(asset);
   const stellar = a.route === "stellar";
-  return useQuery<{ source: "stellar" | BaseChart["source"]; rows: Candle[] }>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles(a, tf.id).then((rows) => ({ source: "stellar" as const, rows })) : fetchBaseCandles(a, tf.id)), { refreshMs: a.binance ? 10_000 : stellar ? 30_000 : 45_000 });
+  return useQuery<{ source: "stellar" | BaseChart["source"]; rows: Candle[] }>(`candles:${a.route}:${a.id}:${tf.id}`, () => (stellar ? fetchCandles(a, tf.id).then((rows) => ({ source: "stellar" as const, rows })) : fetchBaseCandles(a, tf.id)), { refreshMs: a.kraken ? 10_000 : stellar ? 30_000 : 45_000 });
 }
 
 /** Chainlink prices of the real assets, by asset id. */

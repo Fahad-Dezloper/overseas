@@ -6,6 +6,8 @@ import { useNetwork } from "@/lib/network";
 import { External } from "../ui/icons";
 
 /** Where the asset lives and what someone should know before holding it. Wording follows docs/SPOT-DESIGN.md. */
+const chartSource = (a: Asset) => (a.kraken ? `Kraken ${a.kraken}` : a.route === "base" ? "The pool on Base" : "Trades on Stellar");
+
 export function AboutCard({ asset }: { asset: Asset }) {
   const net = useNetwork();
   const base = asset.route === "base";
@@ -24,7 +26,7 @@ export function AboutCard({ asset }: { asset: Asset }) {
         <dt>Largest order</dt>
         <dd className="num">{asset.limitUsdc ? fmtUsd(asset.limitUsdc, 0) : "No limit"}</dd>
         <dt>Price chart from</dt>
-        <dd>{realAsset(asset).binance ? "Binance PAXG/USDT" : realAsset(asset).route === "base" ? "The pool on Base" : "Trades on Stellar"}</dd>
+        <dd>{chartSource(realAsset(asset))}</dd>
       </dl>
       {base ? (
         <details className="facts">

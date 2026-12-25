@@ -28,8 +28,8 @@ export interface Asset {
   stellar?: { code: string; issuer?: string };
   /** Base route: token contract on this network, and the mainnet pool its chart is read from. */
   base?: { address: string; decimals: number; pool: string };
-  /** Busiest Binance market of the same token, for its chart. */
-  binance?: string;
+  /** Kraken market of the same token, for its chart and live price. Orders are never priced from it. */
+  kraken?: string;
   /** Chainlink price contract on Base mainnet, and how often it promises to update, in seconds. */
   feed?: { address: `0x${string}`; heartbeat: number };
   /** Largest order in USDC. Undefined on testnet demo assets. */
@@ -45,11 +45,11 @@ const usdc = (n: NetworkId): Asset => ({
   about: n === "testnet" ? "Test dollars without value." : "Dollar token issued by Circle.", stellar: NETWORKS[n].usdc, test: n === "testnet",
 });
 
-const xlm: Asset = { id: "XLM", code: "XLM", name: "Stellar Lumens", category: "native", logo: "/tokens/xlm.png", route: "stellar", dp: 4, about: "Pays Stellar network fees.", stellar: { code: "XLM" } };
+const xlm: Asset = { id: "XLM", code: "XLM", name: "Stellar Lumens", category: "native", logo: "/tokens/xlm.png", route: "stellar", dp: 4, about: "Pays Stellar network fees.", kraken: "XLM/USD", stellar: { code: "XLM" } };
 
 const BASE_ASSETS: Asset[] = [
   {
-    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", binance: "PAXGUSDT", feed: { address: "0xd49c546D32D5472a7F7704EC183128512a1B2fcb", heartbeat: 86_400 }, limitUsdc: 50_000,
+    id: "PAXG", code: "PAXG", name: "Gold", category: "gold", logo: "/tokens/paxg.png", route: "base", dp: 2, about: "One token is one troy ounce of gold held by Paxos.", kraken: "PAXG/USD", feed: { address: "0xd49c546D32D5472a7F7704EC183128512a1B2fcb", heartbeat: 86_400 }, limitUsdc: 50_000,
     base: { address: "0xe904AEA5E1b110c9174728fA2efFc8aeD19E98Ef", decimals: 18, pool: "0x108c5c97155d35847c61683f1a254d9c0470a591" },
   },
   {
@@ -79,7 +79,7 @@ const LISTS: Record<NetworkId, Asset[]> = {
   mainnet: [
     BASE_ASSETS[0]!,
     {
-      id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Euro token issued by Circle.", feed: { address: "0x9867186e52d2F1C2c565CDA6E747101Fa56501e0", heartbeat: 3_600 }, limitUsdc: 25_000,
+      id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Euro token issued by Circle.", kraken: "EURC/USD", feed: { address: "0x9867186e52d2F1C2c565CDA6E747101Fa56501e0", heartbeat: 3_600 }, limitUsdc: 25_000,
       stellar: { code: "EURC", issuer: "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2" },
       base: { address: "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", decimals: 6, pool: "0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598" },
     },
