@@ -44,6 +44,12 @@ export const Info = (p: P) => (
   </svg>
 );
 
+export const Lock = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="5" y="11" width="14" height="9" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
 export const Swap = (p: P) => (
   <svg {...base(p)}>
     <path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />

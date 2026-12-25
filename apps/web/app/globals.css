@@ -1441,6 +1441,42 @@ kbd {
   transition: transform var(--slow) var(--in-out);
 }
 
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.control svg {
+  flex: none;
+  color: var(--cta);
+}
+.control strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.where {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.where > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.where dt {
+  color: var(--text-2);
+}
+.where .link {
+  font-size: inherit;
+}
 .best {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -1982,6 +2018,9 @@ button.book-row:focus-visible {
 .ticket > *,
 .about > * {
   min-width: 0;
+}
+.ticket .quick button:nth-child(3) {
+  display: none;
 }
 .ticket .token-btn {
   padding: 0 10px;

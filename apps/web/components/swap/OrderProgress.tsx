@@ -1,10 +1,13 @@
 "use client";
 /** Live progress of an order that crosses to Base. Shows only what `remote` reports. */
+import Link from "next/link";
 import { useEffect } from "react";
-import { useQuery } from "@/hooks/useQuery";
+import { revalidate, useQuery } from "@/hooks/useQuery";
+import { useWallet } from "@/hooks/useWallet";
 import type { Asset } from "@/lib/assets";
-import { fmtAmount } from "@/lib/format";
-import { remote, REMOTE_STAGES, type RemoteOrder, type RemoteStage } from "@/lib/remote";
+import { explorer } from "@/lib/config";
+import { fmtAmount, shortAddr } from "@/lib/format";
+import { remote, REMOTE_STAGES, type RemoteAccount, type RemoteOrder, type RemoteStage } from "@/lib/remote";
 import { Check, Close, External } from "../ui/icons";
 import { Note } from "../ui/Feedback";
 
@@ -31,6 +34,16 @@ export function OrderProgress({ order, asset, onChange }: { order: RemoteOrder; 
   useEffect(() => {
     if (q.data && q.data !== order) onChange?.(q.data);
   }, [q.data, order, onChange]);
+
+  // Balances were last read when the order was signed. Read them again the moment it settles.
+  const settled = !!q.data && !LIVE.has(q.data.state);
+  useEffect(() => {
+    if (!settled) return;
+    const refresh = () => [`remote:holdings:${order.network}`, `account:${order.network}`].forEach(revalidate);
+    refresh();
+    const again = setTimeout(refresh, 3_000); // a public node can be a few seconds behind
+    return () => clearTimeout(again);
+  }, [settled, order.network]);
 
   const o = q.data ?? order;
   const stopped = o.state === "refunding" || o.state === "refunded" || o.state === "failed";
@@ -66,6 +79,7 @@ export function OrderProgress({ order, asset, onChange }: { order: RemoteOrder; 
           You received {fmtAmount(Number(o.received))} {o.side === "buy" ? asset.code : "USDC"}.
         </Note>
       )}
+      {o.state === "done" && o.side === "buy" && <WhereItIs order={o} code={asset.code} />}
       {o.state === "delayed" && <Note tone="warn">{o.message ?? "Your money is safe. The order continues by itself, and you can close this page."}</Note>}
       {o.state === "failed" && <Note tone="bad">{o.message ?? "Nothing was taken from your wallet."}</Note>}
       {(o.state === "refunding" || o.state === "refunded") && (
@@ -81,5 +95,31 @@ export function OrderProgress({ order, asset, onChange }: { order: RemoteOrder; 
       )}
       {q.error && live && <Note tone="warn">The latest status could not be loaded. Your order is not affected.</Note>}
     </section>
+  );
+}
+
+/** Answers "where is it, and who controls it?" after a purchase on Base. */
+function WhereItIs({ order, code }: { order: RemoteOrder; code: string }) {
+  const { address } = useWallet();
+  const q = useQuery<RemoteAccount>(address ? `remote:account:${order.network}:${address}` : null, () => remote.account(order.network, address!));
+  if (!address || !q.data) return null;
+  return (
+    <dl className="where">
+      <div>
+        <dt>Your {code} is in</dt>
+        <dd>
+          <a className="link" href={explorer.baseAddress(order.network, q.data.address)} target="_blank" rel="noreferrer">
+            {shortAddr(q.data.address, 6)} on Base <External size={11} />
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>Controlled only by</dt>
+        <dd>{shortAddr(address, 6)}, your Stellar wallet</dd>
+      </div>
+      <Link className="btn sm" href="/portfolio">
+        See it in Portfolio
+      </Link>
+    </dl>
   );
 }

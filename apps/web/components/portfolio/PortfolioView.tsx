@@ -14,7 +14,7 @@ import { remote, type RemoteAccount } from "@/lib/remote";
 import { OpenOrders } from "../spot/OpenOrders";
 import { BaseOrders } from "../swap/BaseOrders";
 import { Empty, Note, Skeleton } from "../ui/Feedback";
-import { ArrowRight, Close, External, Search } from "../ui/icons";
+import { ArrowRight, Close, External, Lock, Search } from "../ui/icons";
 import { Change, Price } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
 import { useConnect } from "../wallet/useConnect";
@@ -162,6 +162,14 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
         sub={baseAccount.data ? shortAddr(baseAccount.data.address, 6) : "Controlled by your Stellar wallet"}
         href={baseAccount.data && explorer.baseAddress(n, baseAccount.data.address)}
       >
+        {ready && (
+          <p className="control">
+            <Lock size={16} />
+            <span>
+              Controlled only by <strong>{watching ? "Stellar wallet" : "your Stellar wallet"} {shortAddr(address, 6)}</strong>. It has no key of its own: every sale needs that wallet&apos;s signature.
+            </span>
+          </p>
+        )}
         {!ready ? (
           <Empty title="Not open yet">{remote.availability(n).reason}</Empty>
         ) : held.error ? (
@@ -173,7 +181,7 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
             <Skeleton width="100%" height={36} />
           </div>
         ) : baseRows.length === 0 ? (
-          <Empty title="Nothing here yet">Gold, francs, Singapore dollars and pounds you buy will sit here.</Empty>
+          <Empty title="Nothing here yet">Gold and currencies you buy on Base will sit here.</Empty>
         ) : (
           <Table rows={baseRows} stats={m.stats} chain="Base" />
         )}

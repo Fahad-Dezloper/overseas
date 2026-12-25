@@ -35,6 +35,9 @@ function live(network: NetworkId): RemoteNetwork {
   return net;
 }
 
+/** The app's amounts have 7 decimals. A tail below that cannot be typed or sold, so it is not shown as a holding. */
+const SMALLEST = 1e-7;
+
 export const api: RemoteApi = {
   availability(network) {
     if (isLive(REMOTE[network])) return { ready: true };
@@ -53,7 +56,7 @@ export const api: RemoteApi = {
   async holdings(network, stellarAddress) {
     const net = live(network);
     const held = (await remoteHoldings(net, stellarAddress))!;
-    const assets = net.assets.map((a) => ({ assetId: a.symbol, amount: formatUnits(held.assets[a.symbol]!, a.decimals) })).filter((h) => Number(h.amount) > 0);
+    const assets = net.assets.map((a) => ({ assetId: a.symbol, amount: formatUnits(held.assets[a.symbol]!, a.decimals) })).filter((h) => Number(h.amount) >= SMALLEST);
     return held.usdc > 0n ? [...assets, { assetId: "USDC", amount: usdc(held.usdc) }] : assets;
   },
 
