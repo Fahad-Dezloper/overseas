@@ -52,15 +52,15 @@
       "pool_aquarius_GOLD": "694a86ae2222dd9e022cbb4832f90994a9241cdcd9099fd0c6852c02564aca0d",
       "pool_soroswap_CETES": "0105c33367670e183baec6950eff80ba7a9fa7ba22703b470830588196d7d34f",
       "pool_aquarius_CETES": "986b08b1b873d097da94dfa81db4a3826c673f3f87a817d109229b0ef1279af3",
-      "swap_buy": "bdf848459305632e313ab6e183092345aa935233675caebda0861dbd08916dca",
-      "swap_sell": "400975d5f6275b2eee67aebdfcdf1b4bd92c1464cfacb807dde1396f2a88412a"
+      "swap_buy": "e54046c8ad79b7c802fdb72e5462c4bbd76c53f8a38ee44d5497c96d5d4fc472",
+      "swap_sell": "dd013c22c2d00eaace03be7694bf4489dce91ff3b59f1b3a49ffc805789c9bb8"
     },
     "demo": {
-      "ran_at": "2026-12-24T08:54:50.748Z",
-      "user": "GDHDLAZTQTWTKQ5LWAVXS25JEYPPXZ2AO3MDVJGRDHCUB5OAA7SZIAU4",
+      "ran_at": "2026-12-25T11:53:41.092Z",
+      "user": "GCV3G4ANWHYTU2RAYYFO72Y4K5KYUC3GF3SOTISVGFC5EZ2VG7LZKPOM",
       "usdc_in": "100",
-      "eurc_received": "92.9923618",
-      "usdc_back": "99.4026304"
+      "eurc_received": "92.9596385",
+      "usdc_back": "99.4026301"
     }
   }
 }
