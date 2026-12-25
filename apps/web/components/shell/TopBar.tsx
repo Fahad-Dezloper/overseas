@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { assetsOf } from "@/lib/assets";
 import { NETWORKS, type NetworkId } from "@/lib/config";
@@ -8,7 +8,6 @@ import { setNetwork, useNetwork } from "@/lib/network";
 import { TokenSelector } from "../swap/TokenSelector";
 import { Search, Sliders } from "../ui/icons";
 import { WalletButton } from "../wallet/WalletButton";
-import { NAV } from "./nav";
 import { SettingsModal } from "./SettingsModal";
 
 export function NetworkSwitch({ block }: { block?: boolean }) {
@@ -74,19 +73,5 @@ export function TopBar() {
       </div>
       <SettingsModal open={settings} onClose={() => setSettings(false)} />
     </header>
-  );
-}
-
-export function BottomNav() {
-  const path = usePathname();
-  return (
-    <nav className="bottomnav" aria-label="Main">
-      {NAV.map(({ href, label, icon: Icon }) => (
-        <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
-          <Icon size={20} />
-          {label}
-        </Link>
-      ))}
-    </nav>
   );
 }

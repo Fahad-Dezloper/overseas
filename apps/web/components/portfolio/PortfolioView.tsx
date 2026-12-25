@@ -100,7 +100,11 @@ function WatchForm({ onWatch }: { onWatch: (a: string) => void }) {
   );
 }
 
+type Tab = "holdings" | "orders" | "history";
+const TAB_LABEL: Record<Tab, string> = { holdings: "Holdings", orders: "Orders", history: "History" };
+
 function Holdings({ address, watching, onStop }: { address: string; watching: boolean; onStop: () => void }) {
+  const [tab, setTab] = useState<Tab>("holdings");
   const net = useNetwork();
   const n = net.id;
   const acc = useAccount(address);
@@ -125,6 +129,9 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
   const all = [...stellarRows, ...baseRows];
   const total = all.reduce((s, r) => s + (r.usd ?? 0), 0);
   const unpriced = all.filter((r) => r.usd === null).length;
+  // Someone else's address shows its orders only where they can be read, which is on Base.
+  const tabs: Tab[] = ready || !watching ? ["holdings", "orders", "history"] : ["holdings", "history"];
+  const current = tabs.includes(tab) ? tab : "holdings";
 
   return (
     <div className="page">
@@ -144,63 +151,74 @@ function Holdings({ address, watching, onStop }: { address: string; watching: bo
         )}
       </div>
 
-      {acc.error && acc.data && <Note tone="warn">Balances could not be refreshed. {acc.error.message}</Note>}
+      <div className="tabs pills" role="group" aria-label="Show">
+        {tabs.map((t) => (
+          <button key={t} aria-pressed={t === current} onClick={() => setTab(t)}>
+            {TAB_LABEL[t]}
+          </button>
+        ))}
+      </div>
 
-      <HoldingsPanel title="Stellar wallet" sub={shortAddr(address, 6)} href={explorer.account(n, address)}>
-        {!acc.data ? (
-          acc.error ? (
-            <Empty title="Balances could not be loaded" error onRetry={() => void acc.refetch()}>
-              {acc.error.message}
-            </Empty>
-          ) : (
-            <div className="stack pad">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} width="100%" height={36} />
-              ))}
-            </div>
-          )
-        ) : !acc.data.exists ? (
-          <Empty title={`This account is not open on ${net.label} yet`}>{n === "testnet" ? "Get test money to open it." : "Send it at least 3 XLM to open it."}</Empty>
-        ) : (
-          <Table rows={stellarRows} stats={m.stats} chain="Stellar" />
-        )}
-        {!watching && <AccountSetup compact />}
-      </HoldingsPanel>
+      {current === "holdings" && (
+        <>
+          {acc.error && acc.data && <Note tone="warn">Balances could not be refreshed. {acc.error.message}</Note>}
 
-      <HoldingsPanel
-        title="Your account on Base"
-        sub={baseAccount.data ? shortAddr(baseAccount.data.address, 6) : "Controlled by your Stellar wallet"}
-        href={baseAccount.data && explorer.baseAddress(n, baseAccount.data.address)}
-      >
-        {ready && (
-          <p className="control">
-            <Lock size={16} />
-            <span>
-              Controlled only by <strong>{watching ? "Stellar wallet" : "your Stellar wallet"} {shortAddr(address, 6)}</strong>. It has no key of its own: every sale needs that wallet&apos;s signature.
-            </span>
-          </p>
-        )}
-        {!ready ? (
-          <Empty title="Not open yet">{remote.availability(n).reason}</Empty>
-        ) : held.error ? (
-          <Empty title="Your holdings on Base could not be loaded" error onRetry={() => void held.refetch()}>
-            {held.error.message}
-          </Empty>
-        ) : !held.data ? (
-          <div className="stack pad">
-            <Skeleton width="100%" height={36} />
-          </div>
-        ) : baseRows.length === 0 ? (
-          <Empty title="Nothing here yet">Gold and currencies you buy on Base will sit here.</Empty>
-        ) : (
-          <Table rows={baseRows} stats={m.stats} chain="Base" />
-        )}
-        {!watching && baseRows.some((r) => r.key === "USDC") && <BringBack address={address} />}
-      </HoldingsPanel>
+          <HoldingsPanel title="Stellar wallet" sub={shortAddr(address, 6)} href={explorer.account(n, address)}>
+            {!acc.data ? (
+              acc.error ? (
+                <Empty title="Balances could not be loaded" error onRetry={() => void acc.refetch()}>
+                  {acc.error.message}
+                </Empty>
+              ) : (
+                <div className="stack pad">
+                  {[0, 1, 2].map((i) => (
+                    <Skeleton key={i} width="100%" height={36} />
+                  ))}
+                </div>
+              )
+            ) : !acc.data.exists ? (
+              <Empty title={`This account is not open on ${net.label} yet`}>{n === "testnet" ? "Get test money to open it." : "Send it at least 3 XLM to open it."}</Empty>
+            ) : (
+              <Table rows={stellarRows} stats={m.stats} chain="Stellar" />
+            )}
+            {!watching && <AccountSetup compact />}
+          </HoldingsPanel>
 
-      {ready && <BaseOrders address={address} />}
-      {!watching && <OpenOrders />}
-      <History address={address} />
+          <HoldingsPanel
+            title="Your account on Base"
+            sub={baseAccount.data ? shortAddr(baseAccount.data.address, 6) : "Controlled by your Stellar wallet"}
+            href={baseAccount.data && explorer.baseAddress(n, baseAccount.data.address)}
+          >
+            {ready && (
+              <p className="control">
+                <Lock size={16} />
+                <span>
+                  Controlled only by <strong>{watching ? "Stellar wallet" : "your Stellar wallet"} {shortAddr(address, 6)}</strong>. It has no key of its own: every sale needs that wallet&apos;s signature.
+                </span>
+              </p>
+            )}
+            {!ready ? (
+              <Empty title="Not open yet">{remote.availability(n).reason}</Empty>
+            ) : held.error ? (
+              <Empty title="Your holdings on Base could not be loaded" error onRetry={() => void held.refetch()}>
+                {held.error.message}
+              </Empty>
+            ) : !held.data ? (
+              <div className="stack pad">
+                <Skeleton width="100%" height={36} />
+              </div>
+            ) : baseRows.length === 0 ? (
+              <Empty title="Nothing here yet">Gold and currencies you buy on Base will sit here.</Empty>
+            ) : (
+              <Table rows={baseRows} stats={m.stats} chain="Base" />
+            )}
+            {!watching && baseRows.some((r) => r.key === "USDC") && <BringBack address={address} />}
+          </HoldingsPanel>
+        </>
+      )}
+      {current === "orders" && ready && <BaseOrders address={address} />}
+      {current === "orders" && !watching && <OpenOrders />}
+      {current === "history" && <History address={address} />}
     </div>
   );
 }

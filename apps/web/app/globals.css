@@ -60,10 +60,11 @@
   --slow: 240ms;
   --out: cubic-bezier(0, 0, 0.2, 1);
   --in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.2, 0.4, 1);
 
   --bar: 56px;
-  --side: 280px;
-  --bottom: 0px;
+  /* room for the menu at the bottom */
+  --bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 * {
@@ -78,6 +79,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  padding-bottom: var(--bottom);
   color: var(--text);
   background: var(--bg);
   font: 400 14px/20px var(--font-inter), InterVariable, Inter, ui-sans-serif, system-ui, sans-serif;
@@ -743,7 +745,7 @@ svg {
 .toasts {
   position: fixed;
   right: 16px;
-  bottom: calc(16px + var(--bottom));
+  bottom: var(--bottom);
   z-index: 60;
   display: grid;
   gap: 8px;
@@ -781,128 +783,12 @@ svg {
 
 /* ------------------------------------------------------------------ shell */
 
-main {
-  padding-left: var(--side);
-}
-@media (min-width: 768px) {
-  .app:has(.dock[data-small="true"]) {
-    --side: 80px;
-  }
-}
 .brand {
   white-space: nowrap;
   font-size: 15px;
   font-weight: 600;
 }
 
-/* the menu box in the bottom-left corner */
-.dock {
-  position: fixed;
-  top: calc(var(--bar) + 16px);
-  bottom: 16px;
-  left: 16px;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  width: calc(var(--side) - 16px);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: rgb(18 18 18 / 0.92);
-  box-shadow: var(--edge);
-}
-.dock-pages {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 4px;
-  flex: none;
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.dock-pages a {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 5px;
-  height: 58px;
-  border-radius: 13px;
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 15px;
-  transition: background var(--base) var(--in-out), color var(--base) var(--in-out);
-}
-.dock-pages a:hover {
-  background: var(--surface);
-  color: var(--text);
-}
-.dock-pages a[aria-current="page"] {
-  background: var(--field);
-  color: var(--text);
-}
-.dock-pages a[aria-current="page"] svg {
-  color: var(--cta);
-}
-.dock-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: none;
-  padding: 10px 12px 4px 16px;
-}
-.dock-head h2 {
-  color: var(--text-3);
-  font-size: 12px;
-  font-weight: 500;
-}
-.dock-markets {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  padding: 0 8px 12px;
-  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-}
-.dock-markets a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  height: 48px;
-  padding: 0 8px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 17px;
-  transition: background var(--base) var(--in-out);
-}
-.dock-markets a:hover {
-  background: var(--surface);
-}
-.dock-markets a[aria-current="page"] {
-  background: var(--field);
-}
-.dock :focus-visible {
-  outline-offset: -2px;
-}
-.dock[data-small="true"] .dock-text {
-  display: none;
-}
-.dock[data-small="true"] .dock-pages {
-  grid-auto-flow: row;
-}
-.dock[data-small="true"] .dock-pages a {
-  height: 44px;
-}
-.dock[data-small="true"] .dock-head {
-  justify-content: center;
-  padding: 8px 0 4px;
-}
-.dock[data-small="true"] .dock-markets a {
-  justify-content: center;
-  padding: 0;
-}
 
 .topbar {
   position: sticky;
@@ -960,9 +846,6 @@ kbd {
   margin-left: auto;
 }
 
-.bottomnav {
-  display: none;
-}
 
 .wallet {
   position: relative;
@@ -1194,30 +1077,20 @@ kbd {
 
 .swap-page {
   /* radius of the two wheels. Their centres sit on the screen edges, a little in from the corners */
-  --r-wheel: clamp(200px, min(33vh, 21vw), 340px);
-  --reach: calc(1.7 * var(--r-wheel));
+  --r-wheel: clamp(150px, min(25vh, 16vw), 260px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 448px);
   justify-content: center;
   align-content: start;
   gap: 16px;
-  min-height: calc(100dvh - var(--bar));
-  overflow: clip;
-  padding: clamp(20px, 6vh, 64px) 16px 56px;
+    padding: clamp(16px, 7vh, 88px) 16px 32px;
 }
 .swap-column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
-}
-.swap-chart {
-  height: 340px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--bg);
 }
 .swap-card {
   display: grid;
@@ -1246,14 +1119,139 @@ kbd {
   font-weight: 500;
 }
 
+/* The menu: a pill at the bottom that grows into a grid of every market. */
+.menu {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 25;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 29px;
+  background: rgb(28 28 28 / 0.78);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 16px 48px rgb(0 0 0 / 0.55);
+  translate: -50% 0;
+  transition: width 360ms var(--spring), background var(--slow) var(--in-out);
+}
+.menu[data-open="true"] {
+  width: 480px;
+  background: rgb(22 22 22 / 0.96);
+}
+.menu-bar {
+  display: flex;
+  gap: 5px;
+}
+.menu-pages {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  touch-action: none;
+  user-select: none;
+}
+.menu-pages a {
+  position: relative;
+  height: 46px;
+  border-radius: var(--r-full);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 46px;
+  text-align: center;
+  transition: color var(--base) var(--in-out);
+}
+.menu-pages a:hover {
+  color: var(--text);
+}
+.menu-pages a[data-lit="true"] {
+  color: var(--cta);
+}
+.menu-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-radius: var(--r-full);
+  background: rgb(255 255 255 / 0.12);
+  transition: transform 380ms var(--spring), scale var(--base) var(--out);
+}
+.menu-pages[data-held="true"] .menu-thumb {
+  scale: 1.06;
+  transition: scale var(--base) var(--out);
+}
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+  transition: background var(--base) var(--in-out), scale var(--fast) var(--out);
+}
+.menu-toggle:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+.menu-toggle:active {
+  scale: 0.92;
+}
+.menu-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 360ms var(--spring), opacity var(--slow) var(--in-out);
+}
+.menu[data-open="true"] .menu-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.menu-more > div {
+  min-width: 0;
+  max-height: calc(100dvh - 180px);
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px 5px 11px;
+}
+.menu-grid a {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 8px 12px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 13px;
+  line-height: 18px;
+  transition: background var(--base) var(--in-out);
+}
+.menu-grid a:hover,
+.menu-grid a[aria-current="page"] {
+  background: rgb(255 255 255 / 0.12);
+}
+.menu-grid .token-logo {
+  margin-bottom: 6px;
+}
+.menu-grid .help {
+  max-width: 100%;
+}
+.menu :focus-visible {
+  outline-offset: -2px;
+}
+
 /* The wheels. Every token is turned to its angle, pushed out to the rim, and turned upright again. */
 .wheel {
   position: fixed;
   top: var(--bar);
   left: 0;
-  width: calc(var(--r-wheel) + 120px);
-  height: calc(var(--reach) + 12px);
-  overflow: hidden;
+  width: 0;
+  height: 0;
   pointer-events: none;
   user-select: none;
 }
@@ -1263,7 +1261,7 @@ kbd {
 .wheel-disc {
   --base-turn: 0deg;
   position: absolute;
-  top: calc(-0.3 * var(--r-wheel) - 30px);
+  top: calc(-0.45 * var(--r-wheel) - 30px);
   left: calc(-1 * var(--r-wheel) - 30px);
   width: calc(2 * var(--r-wheel) + 60px);
   height: calc(2 * var(--r-wheel) + 60px);
@@ -1275,7 +1273,7 @@ kbd {
 }
 .wheel[data-corner="bottom-right"] .wheel-disc {
   --base-turn: 180deg;
-  inset: auto calc(-1 * var(--r-wheel) - 30px) calc(-0.3 * var(--r-wheel) - 30px) auto;
+  inset: auto calc(-1 * var(--r-wheel) - 30px) calc(-0.45 * var(--r-wheel) - 30px) auto;
 }
 .wheel[data-held="true"] .wheel-disc {
   cursor: grabbing;
@@ -1308,9 +1306,9 @@ kbd {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
   border: 2px solid transparent;
   border-radius: 50%;
   background: var(--bg);
@@ -1320,62 +1318,61 @@ kbd {
 .wheel-token[data-near="true"] .wheel-logo {
   border-color: var(--text);
 }
+/* Only the chosen token has its name beside it. The others show theirs under the pointer. */
 .wheel-label {
   position: absolute;
-  right: 34px;
+  left: 28px;
   display: grid;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 12px;
   line-height: 16px;
-  text-align: right;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
   translate: 0 -50%;
+  transition: opacity var(--base) var(--in-out);
 }
 .wheel[data-corner="bottom-right"] .wheel-label {
-  right: auto;
-  left: 34px;
-  text-align: left;
+  right: 28px;
+  left: auto;
+  text-align: right;
+}
+.wheel-token[data-near="true"] .wheel-label {
+  left: 46px;
+  opacity: 1;
+}
+.wheel[data-corner="bottom-right"] .wheel-token[data-near="true"] .wheel-label {
+  right: 46px;
+  left: auto;
+}
+.wheel[data-held="false"] .wheel-token:hover .wheel-label {
+  opacity: 1;
 }
 .wheel-label strong {
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   line-height: 18px;
-  transition: color var(--base) var(--in-out);
-}
-.wheel-label .change {
-  justify-content: flex-end;
 }
 .wheel[data-corner="bottom-right"] .wheel-label .change {
-  justify-content: flex-start;
+  justify-content: flex-end;
 }
-.wheel-token:is([data-near="true"], :hover) .wheel-label strong {
-  color: var(--text);
+.wheel-held {
+  color: var(--text-3);
 }
 .wheel-marker {
   position: absolute;
-  top: calc(0.7 * var(--r-wheel));
-  left: calc(var(--r-wheel) + 30px);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-2);
-  font-size: 12px;
-  white-space: nowrap;
-  translate: 0 -50%;
-}
-.wheel-marker::before {
-  content: "";
+  top: calc(0.55 * var(--r-wheel));
+  left: calc(var(--r-wheel) + 28px);
   border: 5px solid transparent;
   border-right: 8px solid var(--text);
   border-left: 0;
+  translate: 0 -50%;
 }
 .wheel[data-corner="bottom-right"] .wheel-marker {
-  inset: auto calc(var(--r-wheel) + 30px) calc(0.7 * var(--r-wheel)) auto;
-  flex-direction: row-reverse;
-  translate: 0 50%;
-}
-.wheel[data-corner="bottom-right"] .wheel-marker::before {
+  inset: auto calc(var(--r-wheel) + 28px) calc(0.55 * var(--r-wheel)) auto;
   rotate: 180deg;
+  translate: 0 50%;
 }
 .wheel:has(.wheel-disc:focus-visible) .wheel-token[data-near="true"] .wheel-logo {
   outline: 2px solid var(--cta);
@@ -1390,8 +1387,8 @@ kbd {
 .wheel-sun {
   position: absolute;
   inset: 0;
-  width: 23%;
-  height: 23%;
+  width: 20%;
+  height: 20%;
   margin: auto;
   border-radius: 50%;
   background: radial-gradient(circle, #f0d08a, #dcae5c 60%, #c4914a);
@@ -1406,14 +1403,14 @@ kbd {
   animation: orbit 160s linear infinite;
 }
 .wheel-orbit.inner {
-  --d: calc(0.37 * var(--r-wheel));
-  width: 37%;
-  height: 37%;
+  --d: calc(0.45 * var(--r-wheel));
+  width: 45%;
+  height: 45%;
 }
 .wheel-orbit.outer {
-  --d: calc(0.54 * var(--r-wheel));
-  width: 54%;
-  height: 54%;
+  --d: calc(0.7 * var(--r-wheel));
+  width: 70%;
+  height: 70%;
   animation-duration: 240s;
 }
 .wheel-orbit > span {
@@ -1438,25 +1435,6 @@ kbd {
   }
 }
 
-/* on the swap page the menu box ends below the wheel */
-.app:has(.swap-page) main {
-  padding-left: 0;
-}
-.app:has(.swap-page) .dock {
-  top: auto;
-  max-height: calc(100dvh - var(--bar) - 1.7 * clamp(200px, min(33vh, 21vw), 340px) - 34px);
-}
-@media (min-width: 1200px) {
-  /* the chart fills the free corner above the receive wheel */
-  .swap-chart {
-    position: fixed;
-    top: calc(var(--bar) + 16px);
-    right: 16px;
-    width: calc(50% - 224px - 40px);
-    height: calc(100dvh - var(--bar) - var(--reach) - 44px);
-    min-height: 200px;
-  }
-}
 
 .token-cards {
   display: grid;
@@ -2415,30 +2393,6 @@ button.book-row:focus-visible {
   display: none;
 }
 
-@media (max-width: 1199px) {
-  .app {
-    --side: 80px;
-  }
-  .dock :is(.dock-text, .dock-head) {
-    display: none;
-  }
-  .dock-pages {
-    grid-auto-flow: row;
-  }
-  .dock-pages a {
-    height: 44px;
-  }
-  .dock-markets {
-    padding-top: 8px;
-  }
-  .dock-markets a {
-    justify-content: center;
-    padding: 0;
-  }
-  .wheel-marker > span {
-    display: none;
-  }
-}
 
 @media (max-width: 1099px) {
   .spot {
@@ -2451,9 +2405,6 @@ button.book-row:focus-visible {
   .wheel {
     display: none;
   }
-  .app:has(.swap-page) .dock {
-    max-height: calc(100dvh - var(--bar) - 32px);
-  }
 }
 
 @media (max-width: 859px) {
@@ -2463,23 +2414,13 @@ button.book-row:focus-visible {
 }
 
 @media (max-width: 767px) {
-  :root {
-    --bottom: calc(60px + env(safe-area-inset-bottom));
-  }
-  .app {
-    --side: 0px;
-  }
   .topbar .brand {
     margin-right: 0;
-  }
-  body {
-    padding-bottom: var(--bottom);
   }
   .hide-md {
     display: inline-flex;
   }
   .show-md,
-  .dock,
   kbd {
     display: none;
   }
@@ -2494,33 +2435,6 @@ button.book-row:focus-visible {
   }
   .search-pill > span {
     display: none;
-  }
-  .bottomnav {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .bottomnav a {
-    display: grid;
-    justify-items: center;
-    gap: 3px;
-    padding: 9px 0 8px;
-    color: var(--text-3);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 14px;
-    transition: color var(--base) var(--in-out);
-  }
-  .bottomnav a:focus-visible {
-    outline-offset: -3px;
-  }
-  .bottomnav a[aria-current="page"] {
-    color: var(--accent);
   }
 
   .spot {
@@ -2587,6 +2501,9 @@ button.book-row:focus-visible {
     gap: 12px;
     padding: 12px;
     border-radius: 28px;
+  }
+  .traded > svg {
+    width: 84px;
   }
   .token-card {
     padding: 12px;

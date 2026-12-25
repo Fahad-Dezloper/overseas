@@ -81,7 +81,7 @@ export function SwapForm({ asset, side, onPair, tabs, wheels }: FormProps) {
   // With a wallet: only what it holds, and the token being paid with. Without one: everything.
   const payable: WheelItem[] = all
     .filter((a) => !balanceFor || a.id === "USDC" || a.id === pay.id || Number(balanceFor(a) ?? 0) > 0)
-    .map((a) => ({ asset: a, note: balanceFor ? fmtAmount(Number(balanceFor(a) ?? 0)) : move(a) }));
+    .map((a) => ({ asset: a, note: move(a), held: balanceFor && fmtAmount(Number(balanceFor(a) ?? 0)) }));
   const receivable: WheelItem[] = all.map((a) => ({ asset: a, note: move(a) }));
 
   return (

@@ -1,14 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { History } from "@/components/portfolio/History";
-import { SpotChart } from "@/components/spot/SpotChart";
-import { BaseOrders } from "@/components/swap/BaseOrders";
 import { SwapForm, type Pair } from "@/components/swap/SwapForm";
 import { Change, Price } from "@/components/ui/Price";
+import { Sparkline } from "@/components/ui/Sparkline";
 import { TokenLogo } from "@/components/ui/TokenLogo";
 import { useMarkets } from "@/hooks/useMarkets";
-import { useWallet } from "@/hooks/useWallet";
 import { assetOf, assetsOf, type Asset } from "@/lib/assets";
 import type { NetworkId } from "@/lib/config";
 import { useNetwork } from "@/lib/network";
@@ -19,7 +16,7 @@ function resolve(n: NetworkId, id: string): Asset {
   return assetOf(n, id) ?? assetOf(n, twin) ?? assetsOf(n).find((a) => a.route === "stellar")!;
 }
 
-/** The traded asset with its price, above the card. */
+/** The traded asset with its price and last 24 hours, above the card. */
 function Traded({ asset }: { asset: Asset }) {
   const s = useMarkets().stats[asset.id];
   return (
@@ -29,15 +26,17 @@ function Traded({ asset }: { asset: Asset }) {
         <span className="strong block">{asset.code}</span>
         <span className="help block ellipsis">{asset.name}</span>
       </span>
-      <Price value={s?.price} dp={asset.dp} className="traded-price" />
-      <Change pct={s?.changePct} />
+      <Sparkline data={s?.spark ?? []} up={(s?.changePct ?? 0) >= 0} width={120} height={34} />
+      <span className="right">
+        <Price value={s?.price} dp={asset.dp} className="block traded-price" />
+        <Change pct={s?.changePct} className="help-size" />
+      </span>
     </Link>
   );
 }
 
 export function SwapView() {
   const { id: n } = useNetwork();
-  const w = useWallet();
   const [pair, setPair] = useState<Pair>({ side: "buy", assetId: "PAXG" });
   const asset = resolve(n, pair.assetId);
 
@@ -61,15 +60,6 @@ export function SwapView() {
           />
         </section>
       </div>
-      <div className="swap-chart">
-        <SpotChart key={`${n}:${asset.id}`} asset={asset} />
-      </div>
-      {w.address && (
-        <div className="swap-column swap-history">
-          <BaseOrders address={w.address} />
-          <History address={w.address} />
-        </div>
-      )}
     </div>
   );
 }

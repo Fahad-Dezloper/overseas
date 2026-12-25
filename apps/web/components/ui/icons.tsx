@@ -67,10 +67,12 @@ export const FlipIcon = (p: P) => (
     <path d="M8 4v15M8 4 4.5 7.5M8 4l3.5 3.5M16 20V5M16 20l3.5-3.5M16 20l-3.5-3.5" />
   </svg>
 );
-export const PanelIcon = (p: P) => (
+export const Grid = (p: P) => (
   <svg {...base(p)}>
-    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-    <path d="M9.5 4.5v15" />
+    <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" />
   </svg>
 );
 export const ArrowRight = (p: P) => (

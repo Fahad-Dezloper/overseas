@@ -8,8 +8,10 @@ import { TokenLogo } from "../ui/TokenLogo";
 
 export interface WheelItem {
   asset: Asset;
-  /** Second line of the label: a balance or today's move. */
+  /** Under the ticker: today's move. */
   note: React.ReactNode;
+  /** What the wallet holds of it. */
+  held?: string;
 }
 
 interface Props {
@@ -30,8 +32,8 @@ const TAP = 5;
 const TICKS = Array.from({ length: 90 }, (_, i) => i * 4);
 const SKY = assetsOf("mainnet");
 const ORBITS = [
-  { className: "inner", logos: SKY.slice(0, 4), size: 20 },
-  { className: "outer", logos: SKY.slice(3), size: 24 },
+  { className: "inner", logos: SKY.slice(0, 4), size: 16 },
+  { className: "outer", logos: SKY.slice(3), size: 20 },
 ];
 
 export function TokenWheel({ corner, label, items, activeId, onSelect }: Props) {
@@ -196,7 +198,7 @@ export function TokenWheel({ corner, label, items, activeId, onSelect }: Props) 
             ))}
           </g>
         </svg>
-        {items.map(({ asset, note }, i) => {
+        {items.map(({ asset, note, held: balance }, i) => {
           const a = (i - pos) * STEP;
           const off = Math.abs(a);
           return (
@@ -211,19 +213,18 @@ export function TokenWheel({ corner, label, items, activeId, onSelect }: Props) 
               style={{ "--a": `${a}deg`, "--size": 1 - Math.min(off / STEP, 2) * 0.09, opacity: Math.max(1 - off / FADE, 0), visibility: off < FADE ? undefined : "hidden" } as React.CSSProperties}
             >
               <span className="wheel-logo">
-                <TokenLogo asset={asset} size={32} badge={false} />
+                <TokenLogo asset={asset} size={28} badge={false} />
               </span>
               <span className="wheel-label">
                 <strong>{asset.code}</strong>
                 <span className="num">{note}</span>
+                {balance && <span className="num wheel-held">{balance} held</span>}
               </span>
             </div>
           );
         })}
       </div>
-      <span className="wheel-marker" aria-hidden>
-        <span>{label}</span>
-      </span>
+      <span className="wheel-marker" aria-hidden />
     </div>
   );
 }
