@@ -1,6 +1,6 @@
 """The words of the pitch. Works out when each line is said and writes script.json."""
 import json,pathlib
-S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and foreign currencies from a Stellar wallet, and really own them."]),
+S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and currencies from a Stellar wallet, and really own them."]),
 ("problem","The problem",[
  "Forex is the biggest market in the world. Over nine trillion dollars a day.",
  "But on chain, ninety-nine percent of stablecoin money is still US dollars.",
@@ -8,7 +8,7 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and for
  "Stellar trades about two hundred thousand.",
  "And the money is already here: over four hundred million USDC."]),
 ("solution","The solution",[
- "Most would launch an exchange and raise liquidity. But this is an engineering problem, not a liquidity problem.",
+ "Others raise liquidity for a new exchange. But this is an engineering problem, not a liquidity problem.",
  "So we connect Stellar to markets that already exist. You pay in USDC, and own the real token."]),
 ("route","How it works",[
  "You sign once. We compare Stellar and Base, after every fee.",
@@ -16,8 +16,8 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and for
  "If not, Circle carries your dollars and order to Base."]),
 ("control","Who controls it",[
  "Who controls the money there? Only you.",
- "Our Stellar contract takes only orders you signed. Circle confirms which wallet sent them.",
- "Our Base contract checks that. Your account there has no key of its own.",
+ "Our Stellar contract takes only orders you signed, and Circle confirms the wallet.",
+ "Our Base contract checks that, and your account there has no key.",
  "Without your Stellar signature, it can't spend a cent."]),
 ("demo","Live demo",[
  (0.3,"Let me show you. I connect my Stellar wallet."),
@@ -29,23 +29,27 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and for
  (22.6,"Here it is, in my own account on Base."),
  (26.0,"Only my Stellar wallet can move it."),
  (29.2,"So I sell it, with the same wallet."),
- (33.2,"And my dollars come home to Stellar.")]),
+ (32.6,"And my dollars come home to Stellar.")]),
 ("chain","The proof",[
  "Check it yourself. Here's my order on Stellar, signed once.",
  "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."]),
+("inside","What's inside",[
+ "And it's a full exchange. Market and limit orders, on both chains.",
+ "Gold, six currencies and three treasuries. Bad prices get refused.",
+ "And developers can build on all of it."]),
 ("new","Why forex belongs on Stellar",[
  "Why Stellar? Forex needs rules, and here they're built in.",
  "Real-world assets here grew from under one billion dollars to about six this year."]),
 ("proof","What works today",[
  "Buying, selling and refunds work today.",
- "We've tested with the real gold markets, on a local copy of Base. Real money goes live after a security audit."]),
+ "We've tested with real gold markets, on a local copy of Base. Real money goes live after a security audit."]),
 ("close","How it earns, and close",[
  "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base.",
- "If ten percent of that sixteen million a day came through us, that's about a million dollars a year.",
- "We'll bring our fees home to Stellar in USDC, so when we earn, the network grows.",
+ "Ten percent of that sixteen million a day would earn us about a million dollars a year.",
+ "And our fees come home to Stellar in USDC. When we earn, the network grows.",
  "Overseas Exchange. Stellar moves the world's money. Now it can trade it."])]
-DEMO=38.0;END=180.0;n=lambda s:len(s.split());t=0;scenes=[]
-other=sum(n(l) for i,_,L in S if i!="demo" for l in L);lines=sum(len(L) for i,_,L in S if i!="demo");GAP=.4  # a breath after each line
+DEMO=37.0;END=180.0;n=lambda s:len(s.split());t=0;scenes=[]
+other=sum(n(l) for i,_,L in S if i!="demo" for l in L);lines=sum(len(L) for i,_,L in S if i!="demo");GAP=.35  # a breath after each line
 rate=other/(END-DEMO-GAP*lines)
 for i,name,L in S:
     at=round(t,1);say=[]
