@@ -1,5 +1,5 @@
 /*
- * Overseas design system. Neutral greys on near-black, white text, and white for the main action.
+ * Overseas design system. Neutral greys on near-black, white text, and soft gold for the main action.
  * Cards are outlines on the page; only things you can fill in or press are filled.
  * Green and red are only used for buying, selling, price direction and results. Blue is for links.
  */
@@ -37,6 +37,11 @@
   --down-text: #fca5a5;
   --link: #60a5fa;
   --brand: #f2c661;
+  /* the brand gold, a little calmer because it fills large buttons */
+  --cta: #e3bb63;
+  --cta-hover: #ebc571;
+  --cta-press: #d1a950;
+  --cta-ink: #1a1204;
   /* a hairline of light along the top edge of cards */
   --edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 3.5px rgb(0 0 0 / 0.06);
   --up-wash: #1b3326;
@@ -341,14 +346,14 @@ svg {
 .btn.accent {
   /* the background changes at once, so fading text would be unreadable for a moment */
   transition: scale var(--fast) var(--out);
-  background: linear-gradient(#f2f2f2, #fafafa);
-  color: var(--accent-ink);
+  background: var(--cta);
+  color: var(--cta-ink);
 }
 .btn.accent:hover:not(:disabled) {
-  background: linear-gradient(#e5e5e5, #f5f5f5);
+  background: var(--cta-hover);
 }
 .btn.accent:active:not(:disabled) {
-  background: linear-gradient(#d4d4d4, #e5e5e5);
+  background: var(--cta-press);
 }
 .btn.accent:disabled {
   background: var(--raised);
