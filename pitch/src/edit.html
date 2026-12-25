@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Edit screen 2</title>
+<style>@font-face{font-family:Inter;src:url(/apps/web/app/fonts/InterVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{background:#17171a;color:#fafafa;font:500 14px/1.4 Inter;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #2c2c31}
+button{font:inherit;color:#fafafa;background:#2a2a30;border:0;padding:8px 13px;border-radius:6px;cursor:pointer}button:hover{background:#3a3a42}button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid #f2c661}#save{background:#f2c661;color:#141005;font-weight:600;margin-left:auto}#msg{color:#a3a3a3;min-width:120px}#msg.bad{color:#ff7b72}
+#gone{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;color:#a3a3a3;min-height:52px}#stage{flex:1;min-height:0;position:relative}iframe{position:absolute;border:0;width:1920px;height:1080px;transform-origin:0 0}</style>
+<header><button id="small">Smaller</button><button id="big">Bigger</button><button id="del">Delete</button><button id="undo">Undo</button><button id="reset">Start over</button><span id="msg" role="status">Drag anything</span><button id="save">Save</button></header>
+<div id="gone"></div><div id="stage"><iframe src="/pitch/src/deck.html" title="Screen 2"></iframe></div>
+<script>
+const $=q=>document.querySelector(q),F=$("iframe"),names={euro:"Euro",gold:"Gold",franc:"Franc",sgd:"SG dollar",silver:"Silver",pound:"Pound",more:"+ more","euro-stellar":"Euro on Stellar","gold-stellar":"Gold on Stellar",up:"Traded a lot",down:"Barely traded",left:"Other chains",right:"On Stellar",total:"$16 million a day","total-stellar":"$200,000 a day",want:"What traders want",count:"25+ currencies"};
+let L={},sel=null,past=[],dirty=false,W,D,gx,gy;
+const say=(t,bad)=>{$("#msg").textContent=t;$("#msg").className=bad?"bad":"";};
+const el=k=>D.querySelector(`#problem [data-k="${k}"]`);
+const fit=()=>{const r=$("#stage").getBoundingClientRect(),z=Math.min(r.width/1920,r.height/1080);F.style.transform=`scale(${z})`;F.style.left=(r.width-1920*z)/2+"px";F.style.top="0px";};
+const show=()=>{W.place(L);for(const e of D.querySelectorAll("#problem [data-k]"))e.classList.toggle("sel",e.dataset.k===sel);
+ for(const b of["small","big","del"])$("#"+b).disabled=!sel;$("#undo").disabled=!past.length;
+ const g=Object.keys(L).filter(k=>L[k].gone);$("#gone").replaceChildren(g.length?"Deleted, click to bring back:":"Click an item, then use the buttons, the Delete key or the arrow keys. Gold lines show when items line up.",...g.map(k=>{const b=document.createElement("button");b.textContent=names[k];b.onclick=()=>change(()=>{delete L[k].gone;sel=k;});return b;}));};
+const mark=()=>{past.push(JSON.stringify(L));if(past.length>100)past.shift();dirty=true;say("Not saved yet");};
+const change=f=>{mark();f();show();};
+const size=m=>sel&&change(()=>{const e=el(sel),a=e.offsetWidth,o=L[sel];o.s=Math.min(4,Math.max(.3,+(o.s*m).toFixed(2)));W.place(L);if(!e.matches(".q")&&!["want","count"].includes(sel))o.x-=Math.round((e.offsetWidth-a)/2);});
+const drop=()=>sel&&change(()=>{L[sel].gone=true;sel=null;});
+const undo=()=>{if(!past.length)return;L=JSON.parse(past.pop());if(sel&&L[sel].gone)sel=null;dirty=true;say("Not saved yet");show();};
+const save=async()=>{$("#save").disabled=true;say("Saving…");const sent=JSON.stringify(L);try{const r=await fetch("/save",{method:"POST",headers:{"content-type":"application/json"},body:sent}),j=await r.json();if(!r.ok)throw Error(j.error);if(JSON.stringify(L)===sent){dirty=false;say("Saved");}else say("Saved, newer changes not saved yet");}catch(e){say("Not saved: "+e.message,true);}$("#save").disabled=false;};
+const keys=e=>{const m=e.metaKey||e.ctrlKey,a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(m&&e.key==="z"){e.preventDefault();undo();}else if(m&&e.key==="s"){e.preventDefault();save();}else if(sel&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();drop();}else if(sel&&a){e.preventDefault();const n=e.shiftKey?10:1;change(()=>{L[sel].x+=a[0]*n;L[sel].y+=a[1]*n;});}};
+F.onload=async()=>{W=F.contentWindow;D=F.contentDocument;await W.seek(34.5);await Promise.all([400,500,600,700].map(w=>D.fonts.load(w+" 24px Inter")));await D.fonts.ready;
+ for(const e of D.querySelectorAll("#problem [data-k]")){const o=(W.LAYOUT||{})[e.dataset.k];L[e.dataset.k]=o?{s:1,...o}:{x:e.offsetLeft,y:e.offsetTop,s:1};}
+ const st=D.createElement("style");st.textContent='#problem [data-k]{cursor:grab;touch-action:none;user-select:none;pointer-events:auto}#problem .q{pointer-events:none!important}#problem .q>*{pointer-events:auto}#problem .q b{width:fit-content;margin:0 auto}#problem .sel:not(.q),#problem .sel.q .ti{outline:3px solid #f2c661;outline-offset:6px}#problem img{-webkit-user-drag:none}.gl{position:absolute;background:#f2c661;display:none;pointer-events:none}';D.head.append(st);
+ gx=D.createElement("div");gy=D.createElement("div");for(const g of[gx,gy]){g.className="gl";$$().append(g);}gx.style.cssText+="top:0;width:2px;height:1080px";gy.style.cssText+="left:0;height:2px;width:1920px";
+ let d=null;D.addEventListener("pointerdown",e=>{const t=e.target.closest("#problem [data-k]");if(!t){sel=null;show();return;}e.preventDefault();window.focus();sel=t.dataset.k;show();const o=L[sel];d={k:sel,sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,was:JSON.stringify(L),moved:false,
+   others:[...D.querySelectorAll("#problem [data-k]")].filter(n=>n!==t&&!L[n.dataset.k].gone).map(point),me:point(t)};D.documentElement.setPointerCapture(e.pointerId);});
+ D.addEventListener("pointermove",e=>{if(!d)return;let dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!d.moved&&Math.hypot(dx,dy)<3)return;if(!d.moved){d.moved=true;mark();}
+  const near=(v,a)=>a.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b,1e9),px=near(d.me[0]+dx,d.others.map(o=>o[0])),py=near(d.me[1]+dy,d.others.map(o=>o[1])),ox=!e.altKey&&Math.abs(px-d.me[0]-dx)<7,oy=!e.altKey&&Math.abs(py-d.me[1]-dy)<7;
+  if(ox)dx=px-d.me[0];if(oy)dy=py-d.me[1];gx.style.display=ox?"block":"none";gx.style.left=px-1+"px";gy.style.display=oy?"block":"none";gy.style.top=py-1+"px";
+  L[d.k].x=Math.round(d.x+dx);L[d.k].y=Math.round(d.y+dy);W.place(L);});
+ const end=()=>{d=null;gx.style.display=gy.style.display="none";show();};D.addEventListener("pointerup",end);D.addEventListener("pointercancel",end);D.addEventListener("keydown",keys);show();};
+const $$=()=>D.querySelector("#problem"),point=e=>{const r=(e.matches(".q")?e.querySelector(".ti"):e).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+$("#small").onclick=()=>size(1/1.1);$("#big").onclick=()=>size(1.1);$("#del").onclick=drop;$("#undo").onclick=undo;$("#save").onclick=save;
+$("#reset").onclick=()=>change(()=>{sel=null;W.place({});for(const e of D.querySelectorAll("#problem [data-k]"))L[e.dataset.k]={x:e.offsetLeft,y:e.offsetTop,s:1};});
+addEventListener("keydown",keys);addEventListener("resize",fit);addEventListener("beforeunload",e=>{if(dirty)e.preventDefault();});fit();
+</script>

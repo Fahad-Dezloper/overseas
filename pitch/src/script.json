@@ -1,0 +1,213 @@
+{
+ "length": 180,
+ "scenes": [
+  {
+   "id": "title",
+   "name": "Title",
+   "at": 0,
+   "say": [
+    [
+     0.6,
+     "Hi, I'm Fahad, and this is Overseas Exchange."
+    ],
+    [
+     4.2,
+     "We let you buy gold and forex with stablecoins, on Stellar."
+    ]
+   ]
+  },
+  {
+   "id": "problem",
+   "name": "The problem",
+   "at": 12,
+   "say": [
+    [
+     12.4,
+     "This is the state of forex and commodities."
+    ],
+    [
+     16.0,
+     "Other chains trade euros, francs, pounds, gold and silver. About sixteen million dollars a day."
+    ],
+    [
+     22.4,
+     "On Stellar, euros and gold together trade about two hundred thousand."
+    ],
+    [
+     27.8,
+     "Traders want the world's markets on Stellar."
+    ],
+    [
+     30.8,
+     "And more than twenty-five currencies are already on chain."
+    ]
+   ]
+  },
+  {
+   "id": "solution",
+   "name": "The solution",
+   "at": 35,
+   "say": [
+    [
+     35.4,
+     "So we built Overseas Exchange."
+    ],
+    [
+     37.8,
+     "It's a cross-chain forex and commodities exchange, directly from Stellar."
+    ],
+    [
+     43.4,
+     "You pay with USDC, and we buy wherever the market is, wherever the best price is."
+    ],
+    [
+     49.0,
+     "You own the real token. No second wallet, and no bridge to use."
+    ]
+   ]
+  },
+  {
+   "id": "route",
+   "name": "How it works",
+   "at": 54,
+   "say": [
+    [
+     54.4,
+     "So how does it work? You sign once, and Overseas compares prices on Stellar and Base."
+    ],
+    [
+     59.8,
+     "If Stellar is better, we buy there, and it lands in your wallet."
+    ],
+    [
+     64.2,
+     "If not, Circle carries your USDC and your order together to Base. We buy there, and only your wallet controls that account."
+    ],
+    [
+     71.2,
+     "No liquidity to raise. These markets already exist."
+    ]
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "Live demo",
+   "at": 75,
+   "say": [
+    [
+     75.3,
+     "Let me show you, on testnet. I connect my Stellar wallet."
+    ],
+    [
+     79.6,
+     "I have a hundred USDC, and nothing on Base."
+    ],
+    [
+     82.9,
+     "First, euros. It checks both chains, and Stellar is cheaper."
+    ],
+    [
+     88.4,
+     "One signature, and the euros are in my wallet."
+    ],
+    [
+     92.6,
+     "Now gold. Stellar has no market for it, so we buy on Base."
+    ],
+    [
+     97.8,
+     "I sign once, on Stellar. Circle carries my dollars over, and Base buys the gold."
+    ],
+    [
+     105.9,
+     "So where is my gold? In my own account on Base."
+    ],
+    [
+     110.3,
+     "Euros here, gold there, one screen."
+    ],
+    [
+     113.3,
+     "And who controls it? Only my Stellar wallet. It has no other key."
+    ],
+    [
+     119.2,
+     "The proof? I sell it with the same wallet."
+    ],
+    [
+     123.2,
+     "It's sold on Base, and Circle sends the dollars home."
+    ],
+    [
+     130.5,
+     "And my USDC is back on Stellar. One wallet, both chains."
+    ]
+   ]
+  },
+  {
+   "id": "new",
+   "name": "Why forex belongs on Stellar",
+   "at": 136,
+   "say": [
+    [
+     136.3,
+     "Why Stellar? Because forex needs rules, and here they're built into the network."
+    ],
+    [
+     141.2,
+     "Issuers can approve holders and freeze tokens, and KYC is a shared standard."
+    ],
+    [
+     145.8,
+     "The currencies and real-world assets are already coming here."
+    ],
+    [
+     149.6,
+     "And every new one makes our exchange bigger. One place for forex, on Stellar."
+    ]
+   ]
+  },
+  {
+   "id": "proof",
+   "name": "What works today",
+   "at": 155,
+   "say": [
+    [
+     155.3,
+     "Full trades work today, on two test networks. One signature, both chains."
+    ],
+    [
+     159.6,
+     "You get the best price, and your money back if it misses."
+    ],
+    [
+     164.0,
+     "Real orders wait for the audit."
+    ]
+   ]
+  },
+  {
+   "id": "close",
+   "name": "How it earns, and close",
+   "at": 167,
+   "say": [
+    [
+     167.3,
+     "On Stellar, a thousand dollars per order is free."
+    ],
+    [
+     170.3,
+     "Above that, a tenth of a percent. On Base, a fifth."
+    ],
+    [
+     173.7,
+     "And gold is just the start."
+    ],
+    [
+     175.6,
+     "Overseas Exchange. The world's money, from one Stellar wallet."
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Overseas teleprompter</title>
+<style>
+@font-face{font-family:Inter;src:url(../apps/web/app/fonts/InterVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{background:#0a0a0a;color:#fafafa;font:400 16px/1.4 Inter,system-ui,sans-serif;height:100vh;overflow:hidden}
+video{display:block;background:#000;width:100%}
+body.show{cursor:none;display:grid;place-items:center;background:#000}body.show video{width:100vw;height:100vh;object-fit:contain}
+#app{display:grid;grid-template:1fr 72px/1fr 34vw;height:100vh}
+#text{position:relative;overflow:clip;grid-row:1}
+#roll{position:absolute;left:0;right:0;top:0;padding:0 5vw;transition:transform .5s cubic-bezier(.3,0,.1,1)}
+#text.mirror{transform:scaleX(-1)}
+h2{font-weight:500;font-size:20px;color:#f2c661;margin:1.6em 0 .3em}
+p{font-size:var(--fs,56px);line-height:1.28;font-weight:600;letter-spacing:-.015em;padding:.14em 0;color:#6b6b6b;cursor:pointer}
+p.now{color:#a3a3a3}p b{font-weight:inherit}p.now b.on,p.now.all{color:#fff}p.past{color:#3d3d3d}
+i{display:block;font-style:normal;font-size:20px;color:#929292;padding:.2em 0}
+#side{border-left:1px solid #262626;padding:24px;display:flex;flex-direction:column;gap:20px;min-width:0}
+#clock{font-size:88px;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#clock.end{color:#f87171}
+.m{color:#a3a3a3}#bar{grid-column:1/3;border-top:1px solid #262626;display:flex;align-items:center;gap:10px;padding:0 24px;background:#171717}
+button{font:500 15px Inter,system-ui;color:#fafafa;background:#262626;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;white-space:nowrap}button:hover{background:#404040}button.go{background:#fafafa;color:#0a0a0a;min-width:92px}
+button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}#seek{flex:1;min-width:80px;accent-color:#f2c661}
+#behind{display:none}body.back #app{grid-template-columns:1fr 0}body.back #side{position:fixed;inset:0 0 72px 0;padding:0;border:0;z-index:0}body.back #side>:not(video){display:none}body.back #side video{height:100%;object-fit:cover;opacity:.32}body.back #text{z-index:1}body.back p{color:#a3a3a3;text-shadow:0 2px 12px #000}body.back p.now{color:#d4d4d4}
+#count{position:fixed;inset:0;display:none;place-items:center;font-size:30vh;font-weight:600;background:#0a0a0ae6;z-index:9}
+</style>
+<body><div id="app"><main id="text"><div id="roll"></div></main>
+<aside id="side"><video id="v" src="Overseas-pitch.mp4" muted playsinline preload="auto"></video><div id="clock">3:00</div><div><div id="scene" style="font-size:22px;font-weight:600"></div><div id="next" class="m"></div></div><div id="msg" class="m">Space: start or pause. Left and right arrows: previous or next section. Click a line to jump to it. While paused, scroll to read ahead. Your lines turn white at the right speed.</div></aside>
+<div id="bar"><button class="go" id="play">Start</button><button id="restart">Restart</button><input id="seek" type="range" min="0" max="180" step="0.1" value="0" aria-label="Position"><button id="open">Open audience window</button><button id="back">Video behind text</button><button id="mirror">Mirror</button><button id="less" aria-label="Smaller text">A-</button><button id="more" aria-label="Bigger text">A+</button></div></div><div id="count"></div>
+<script>
+const S=/*SCRIPT*/,$=i=>document.getElementById(i),v=$("v");
+if(location.hash==="#show"){ // the clean window the audience sees: only follows the teleprompter
+ document.body.className="show";document.body.replaceChildren(v);document.title="Overseas pitch";
+ addEventListener("message",e=>{const d=e.data;if(e.source!==opener||typeof d?.t!=="number")return;if(Math.abs(v.currentTime-d.t)>(d.on?.15:.02))v.currentTime=d.t;d.on?v.play().catch(()=>{}):v.pause();});
+ const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();addEventListener("dblclick",full);addEventListener("keydown",e=>e.key==="f"?full():opener?.postMessage({key:e.key},"*"));v.addEventListener("loadeddata",()=>opener?.postMessage({ready:1},"*"));
+}else{
+ const L=[],roll=$("roll");
+ S.scenes.forEach((s,k)=>{const h=document.createElement("h2");h.textContent=`${k+1}. ${s.name}`;roll.append(h);for(const[t,text]of s.say){const p=document.createElement("p"),w=text.split(" ");w.forEach((x,i)=>{const b=document.createElement("b");b.textContent=x;p.append(b,i<w.length-1?" ":"")});p.onclick=()=>jump(t);roll.append(p);L.push({t,p,n:w.length,s:k});}});
+ L.forEach((l,i)=>{const end=L[i+1]?.t??S.length;l.d=Math.min(end-l.t-.15,l.n/2.35);const gap=end-l.t-l.d;if(gap>1.6&&L[i+1]){const e=document.createElement("i");e.textContent=`pause ${Math.round(gap)} seconds`;l.p.after(e);}});
+ let show=null,counting=0,last=-1,look=0;
+ const send=()=>show&&!show.closed&&show.postMessage({t:v.currentTime,on:!v.paused},"*");
+ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+ const jump=t=>{look=0;v.currentTime=t;last=-2;send();};
+ async function toggle(){if(counting)return;if(!v.paused){v.pause();send();return;}
+  if(v.ended)v.currentTime=0;if(v.currentTime<.05){counting=1;for(const n of[3,2,1]){$("count").style.display="grid";$("count").textContent=n;await new Promise(r=>setTimeout(r,1000));}$("count").style.display="none";counting=0;}
+  await v.play();send();}
+ const place=()=>{const l=L[Math.max(0,last)],y=l.p.offsetTop+l.p.offsetHeight/2;roll.style.transform=`translateY(${$("text").clientHeight*.4-y-look}px)`;};
+ // While paused, scroll to read ahead. Starting or jumping returns to the current line.
+ $("text").addEventListener("wheel",e=>{if(!v.paused)return;const y=L[Math.max(0,last)].p.offsetTop;look=Math.min(roll.offsetHeight-y-200,Math.max(-y,look+e.deltaY));place();},{passive:true});
+ v.addEventListener("play",()=>{look=0;place();});
+ function draw(){const t=v.currentTime,i=L.findLastIndex(l=>l.t<=t+.01);
+  if(i!==last){last=i;L.forEach((l,k)=>{l.p.className=k<i?"past":k===Math.max(0,i)?"now":""});place();}
+  if(i>=0){const l=L[i],k=(t-l.t)/l.d*l.n;[...l.p.children].forEach((b,j)=>b.className=j<k?"on":"");}
+  const s=S.scenes.findLastIndex(x=>x.at<=t),n=S.scenes[s+1],left=Math.max(0,S.length-t);$("scene").textContent=`On screen: ${S.scenes[s].name}`;$("next").textContent=n?`Next: ${n.name} in ${Math.ceil(n.at-t)} s`:"Last section";
+  $("clock").textContent=fmt(Math.ceil(left));$("clock").className=left<10?"end":"";$("seek").value=t;$("play").textContent=v.paused?"Start":"Pause";requestAnimationFrame(draw);}
+ const section=d=>{const t=v.currentTime,k=S.scenes.findLastIndex(s=>s.at<=t+.05);jump(S.scenes[Math.min(S.scenes.length-1,Math.max(0,d<0&&t-S.scenes[k].at>2?k:k+d))].at);};
+ let fs=Number(localStorage.getItem("fs"))||56;const size=d=>{fs=Math.min(120,Math.max(28,fs+d));localStorage.setItem("fs",fs);document.body.style.setProperty("--fs",fs+"px");place();};
+ const key=k=>{if(k===" ")toggle();else if(k==="ArrowRight")section(1);else if(k==="ArrowLeft")section(-1);};
+ addEventListener("keydown",e=>{if([" ","ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();key(e.key);}});
+ addEventListener("message",e=>{if(!show||e.source!==show)return;e.data.ready?send():e.data.key&&key(e.data.key);});
+ $("play").onclick=toggle;$("restart").onclick=()=>{v.pause();jump(0);};$("seek").oninput=e=>jump(+e.target.value);
+ $("open").onclick=()=>{show=window.open(location.href.split("#")[0]+"#show","overseas-show","width=1280,height=720");$("msg").textContent=show?"Audience window: move it to the screen you share or record, then double-click it for full screen.":"The browser blocked the audience window. Allow pop-ups for this file and try again.";};
+ $("back").onclick=()=>{document.body.classList.toggle("back");place();};$("mirror").onclick=()=>$("text").classList.toggle("mirror");$("less").onclick=()=>size(-6);$("more").onclick=()=>size(6);
+ document.querySelectorAll("button,#seek").forEach(b=>b.addEventListener("click",()=>b.blur()));addEventListener("resize",place);v.onerror=()=>$("msg").textContent="Overseas-pitch.mp4 is missing. Keep it in the same folder as this file.";
+ setInterval(send,500);v.onended=send;last=-2;size(0);draw();
+}
+</script></body></html>
