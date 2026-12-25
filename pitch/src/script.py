@@ -5,40 +5,47 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and for
  "Forex is the biggest market in the world. Over nine trillion dollars a day.",
  "But on chain, ninety-nine percent of stablecoin money is still US dollars.",
  "Other chains trade about sixteen million dollars a day of currencies and metals.",
- "Stellar, a network built to move money, trades about two hundred thousand.",
- "Yet over four hundred million USDC already sits here. The money is here. The markets are not."]),
+ "Stellar trades about two hundred thousand.",
+ "And the money is already here: over four hundred million USDC."]),
 ("solution","The solution",[
- "Most people would launch an exchange, then go raise liquidity. But traders wait for liquidity, and liquidity waits for traders.",
- "We think it's an engineering problem, not a liquidity problem.",
- "So Overseas connects Stellar to markets that already exist. You pay in USDC, we find the best price, and you own the real token."]),
+ "Most would launch an exchange and raise liquidity. But this is an engineering problem, not a liquidity problem.",
+ "So we connect Stellar to markets that already exist. You pay in USDC, and own the real token."]),
 ("route","How it works",[
  "You sign once. We compare Stellar and Base, after every fee.",
- "For a hundred dollars of euros, Stellar wins. For fifty thousand, Base gives about two hundred euros more.",
  "If Stellar is better, it lands in your wallet.",
- "If not, Circle carries your dollars and your order to Base, into an account only your wallet controls."]),
+ "If not, Circle carries your dollars and order to Base."]),
+("control","Who controls it",[
+ "Who controls the money there? Only you.",
+ "Our Stellar contract takes only orders you signed. Circle confirms which wallet sent them.",
+ "Our Base contract checks that. Your account there has no key of its own.",
+ "Without your Stellar signature, it can't spend a cent."]),
 ("demo","Live demo",[
  (0.3,"Let me show you. I connect my Stellar wallet."),
- (3.5,"I have a hundred USDC, and nothing on Base."),
- (6.7,"First, euros. It checks both chains, and Stellar wins."),
- (11.5,"One signature, and the euros are mine."),
- (14.9,"Now gold. This token has no market on Stellar, so the order goes to Base."),
- (20.2,"I still sign once, on Stellar. Circle moves the dollars, and Base buys the gold."),
- (26.8,"Here it is, in my own account on Base."),
- (31.3,"Only my Stellar wallet can move it. Not even we can."),
- (35.6,"So I sell it, with the same wallet."),
- (39.6,"And my dollars come home to Stellar. One wallet, both chains.")]),
+ (3.4,"I have a hundred USDC, and nothing on Base."),
+ (6.4,"First, euros. Stellar has the best price."),
+ (9.6,"One signature, and the euros are mine."),
+ (12.4,"Now gold. This one trades on Base, so the order goes there."),
+ (16.9,"I still sign once, on Stellar. Circle moves the dollars, and Base buys the gold."),
+ (22.6,"Here it is, in my own account on Base."),
+ (26.0,"Only my Stellar wallet can move it."),
+ (29.2,"So I sell it, with the same wallet."),
+ (33.2,"And my dollars come home to Stellar.")]),
+("chain","The proof",[
+ "Check it yourself. Here's my order on Stellar, signed once.",
+ "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."]),
 ("new","Why forex belongs on Stellar",[
- "Why Stellar? Forex needs rules, and here they're built into the network.",
- "Real-world assets here grew from under one billion dollars to about six, this year.",
- "Every trade starts on Stellar, and every sale brings the dollars back. When we grow, the network grows."]),
+ "Why Stellar? Forex needs rules, and here they're built in.",
+ "Real-world assets here grew from under one billion dollars to about six this year."]),
 ("proof","What works today",[
- "Buying, selling and refunds work today. Real money waits for one thing: a security audit."]),
+ "Buying, selling and refunds work today.",
+ "We've tested with the real gold markets, on a local copy of Base. Real money goes live after a security audit."]),
 ("close","How it earns, and close",[
- "The business is simple. Small Stellar orders are free. Then we take a tenth of a percent, and a fifth on Base.",
- "Win a tenth of that sixteen million, and it's about a million dollars a year in fees.",
- "Gold is just the start. Overseas Exchange. The world's money, from one Stellar wallet."])]
-DEMO=45.0;END=180.0;n=lambda s:len(s.split());t=0;scenes=[]
-other=sum(n(l) for i,_,L in S if i!="demo" for l in L);lines=sum(len(L) for i,_,L in S if i!="demo");GAP=.45  # a breath after each line
+ "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base.",
+ "If ten percent of that sixteen million a day came through us, that's about a million dollars a year.",
+ "We'll bring our fees home to Stellar in USDC, so when we earn, the network grows.",
+ "Overseas Exchange. Stellar moves the world's money. Now it can trade it."])]
+DEMO=38.0;END=180.0;n=lambda s:len(s.split());t=0;scenes=[]
+other=sum(n(l) for i,_,L in S if i!="demo" for l in L);lines=sum(len(L) for i,_,L in S if i!="demo");GAP=.4  # a breath after each line
 rate=other/(END-DEMO-GAP*lines)
 for i,name,L in S:
     at=round(t,1);say=[]

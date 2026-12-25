@@ -30,150 +30,184 @@
      "Other chains trade about sixteen million dollars a day of currencies and metals."
     ],
     [
-     25.8,
-     "Stellar, a network built to move money, trades about two hundred thousand."
+     25.7,
+     "Stellar trades about two hundred thousand."
     ],
     [
-     31.1,
-     "Yet over four hundred million USDC already sits here. The money is here. The markets are not."
+     28.6,
+     "And the money is already here: over four hundred million USDC."
     ]
    ]
   },
   {
    "id": "solution",
    "name": "The solution",
-   "at": 38.5,
+   "at": 33.5,
    "say": [
     [
-     38.8,
-     "Most people would launch an exchange, then go raise liquidity. But traders wait for liquidity, and liquidity waits for traders."
+     33.8,
+     "Most would launch an exchange and raise liquidity. But this is an engineering problem, not a liquidity problem."
     ],
     [
-     47.0,
-     "We think it's an engineering problem, not a liquidity problem."
-    ],
-    [
-     51.6,
-     "So Overseas connects Stellar to markets that already exist. You pay in USDC, we find the best price, and you own the real token."
+     41.2,
+     "So we connect Stellar to markets that already exist. You pay in USDC, and own the real token."
     ]
    ]
   },
   {
    "id": "route",
    "name": "How it works",
-   "at": 61.8,
+   "at": 49.0,
    "say": [
     [
-     62.1,
+     49.3,
      "You sign once. We compare Stellar and Base, after every fee."
     ],
     [
-     66.7,
-     "For a hundred dollars of euros, Stellar wins. For fifty thousand, Base gives about two hundred euros more."
-    ],
-    [
-     74.5,
+     53.9,
      "If Stellar is better, it lands in your wallet."
     ],
     [
-     78.6,
-     "If not, Circle carries your dollars and your order to Base, into an account only your wallet controls."
+     57.9,
+     "If not, Circle carries your dollars and order to Base."
+    ]
+   ]
+  },
+  {
+   "id": "control",
+   "name": "Who controls it",
+   "at": 62.4,
+   "say": [
+    [
+     62.7,
+     "Who controls the money there? Only you."
+    ],
+    [
+     65.7,
+     "Our Stellar contract takes only orders you signed. Circle confirms which wallet sent them."
+    ],
+    [
+     71.8,
+     "Our Base contract checks that. Your account there has no key of its own."
+    ],
+    [
+     77.9,
+     "Without your Stellar signature, it can't spend a cent."
     ]
    ]
   },
   {
    "id": "demo",
    "name": "Live demo",
-   "at": 86.3,
+   "at": 82.0,
    "say": [
     [
-     86.6,
+     82.3,
      "Let me show you. I connect my Stellar wallet."
     ],
     [
-     89.8,
+     85.4,
      "I have a hundred USDC, and nothing on Base."
     ],
     [
-     93.0,
-     "First, euros. It checks both chains, and Stellar wins."
+     88.4,
+     "First, euros. Stellar has the best price."
     ],
     [
-     97.8,
+     91.6,
      "One signature, and the euros are mine."
     ],
     [
-     101.2,
-     "Now gold. This token has no market on Stellar, so the order goes to Base."
+     94.4,
+     "Now gold. This one trades on Base, so the order goes there."
     ],
     [
-     106.5,
+     98.9,
      "I still sign once, on Stellar. Circle moves the dollars, and Base buys the gold."
     ],
     [
-     113.1,
+     104.6,
      "Here it is, in my own account on Base."
     ],
     [
-     117.6,
-     "Only my Stellar wallet can move it. Not even we can."
+     108.0,
+     "Only my Stellar wallet can move it."
     ],
     [
-     121.9,
+     111.2,
      "So I sell it, with the same wallet."
     ],
     [
-     125.9,
-     "And my dollars come home to Stellar. One wallet, both chains."
+     115.2,
+     "And my dollars come home to Stellar."
+    ]
+   ]
+  },
+  {
+   "id": "chain",
+   "name": "The proof",
+   "at": 120.0,
+   "say": [
+    [
+     120.3,
+     "Check it yourself. Here's my order on Stellar, signed once."
+    ],
+    [
+     124.5,
+     "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."
     ]
    ]
   },
   {
    "id": "new",
    "name": "Why forex belongs on Stellar",
-   "at": 131.3,
+   "at": 130.2,
    "say": [
     [
-     131.6,
-     "Why Stellar? Forex needs rules, and here they're built into the network."
+     130.5,
+     "Why Stellar? Forex needs rules, and here they're built in."
     ],
     [
-     136.7,
-     "Real-world assets here grew from under one billion dollars to about six, this year."
-    ],
-    [
-     142.8,
-     "Every trade starts on Stellar, and every sale brings the dollars back. When we grow, the network grows."
+     134.7,
+     "Real-world assets here grew from under one billion dollars to about six this year."
     ]
    ]
   },
   {
    "id": "proof",
    "name": "What works today",
-   "at": 150.6,
+   "at": 140.8,
    "say": [
     [
-     150.9,
-     "Buying, selling and refunds work today. Real money waits for one thing: a security audit."
+     141.1,
+     "Buying, selling and refunds work today."
+    ],
+    [
+     143.7,
+     "We've tested with the real gold markets, on a local copy of Base. Real money goes live after a security audit."
     ]
    ]
   },
   {
    "id": "close",
    "name": "How it earns, and close",
-   "at": 157.1,
+   "at": 152.7,
    "say": [
     [
-     157.4,
-     "The business is simple. Small Stellar orders are free. Then we take a tenth of a percent, and a fifth on Base."
+     153.0,
+     "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base."
     ],
     [
-     166.5,
-     "Win a tenth of that sixteen million, and it's about a million dollars a year in fees."
+     159.6,
+     "If ten percent of that sixteen million a day came through us, that's about a million dollars a year."
     ],
     [
-     173.9,
-     "Gold is just the start. Overseas Exchange. The world's money, from one Stellar wallet."
+     167.8,
+     "We'll bring our fees home to Stellar in USDC, so when we earn, the network grows."
+    ],
+    [
+     174.7,
+     "Overseas Exchange. Stellar moves the world's money. Now it can trade it."
     ]
    ]
   }

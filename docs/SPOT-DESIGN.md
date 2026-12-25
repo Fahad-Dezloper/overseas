@@ -101,6 +101,19 @@ Per order, so no wallet tracking is needed. Splitting a Stellar order avoids the
 
 Repeat it with `pnpm --filter @overseas/keeper remote:demo`.
 
+### The trade in the pitch video
+
+25 December, on the public test networks, all signed by one Stellar wallet, [`GDHF57HD…`](https://stellar.expert/explorer/testnet/account/GDHF57HD72OCPGNB5KFWMRYN6TA5RHID4QMMYYMU3T55XCGKAL3H4BZT). Its account on Base is [`0xd150a270…`](https://base-sepolia.blockscout.com/address/0xd150a270f79dab3852386f2dbe4926756bc7490b).
+
+| Time (UTC) | Chain | What happened |
+|---|---|---|
+| 15:39:04 | Stellar | [20 USDC bought 18.64 EURC](https://stellar.expert/explorer/testnet/tx/74a6cde6dcd4d4fc9cfb0e143d5a9548d3cfb1f4354b7846443d7ff63fb87bc9) |
+| 15:39:29 | Stellar | [Signed the gold order: 20 USDC burned with the order attached](https://stellar.expert/explorer/testnet/tx/e918b8a356c9a707e6db1ae311da8e51b15860c68c0824347e29771571dbc4a9) |
+| 15:39:41 | Base | [20 USDC arrived, the account was created and bought 0.005464 PAXG](https://base-sepolia.blockscout.com/tx/0xc25155e8d5fd00d296ad43b2baf5fec9571fbd7a8cf59189ee46921e1678aea8) |
+| 15:40:19 | Stellar | [Signed the sale](https://stellar.expert/explorer/testnet/tx/55ed046b4613ab010bb955d5b0996036b7470b735771990073bfec726e51bc99) |
+| 15:40:30 | Base | [Gold sold, USDC sent home](https://base-sepolia.blockscout.com/tx/0xba917a1f4f3b6040f145926cb453d444d2940747f1dbb721f50167451198ce25) |
+| 15:40:44 | Stellar | [19.86 USDC back in the wallet](https://stellar.expert/explorer/testnet/tx/eb71507e5277eeaa399b537be872e56b9144695116c83775c8769b2332a2bbbc) |
+
 ## Testnet demo
 
 Stellar testnet and Base Sepolia, with Circle's test USDC. EURC has an official test token there. Gold, francs, Singapore dollars and pounds have none, so we issue clearly labelled mock tokens and open small Uniswap pools for them. Circle's faucet gives 20 USDC per 2 hours, so demo orders are a few dollars.
