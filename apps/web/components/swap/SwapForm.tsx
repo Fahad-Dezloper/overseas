@@ -11,11 +11,13 @@ import { useNetwork } from "@/lib/network";
 import { choosePair, type Side } from "@/lib/trade/rules";
 import { SettingsModal } from "../shell/SettingsModal";
 import { Refresh, Sliders } from "../ui/icons";
+import { Change } from "../ui/Price";
 import { AmountBox, AmountPair } from "./AmountBox";
 import { BestPrice } from "./BestPrice";
 import { OrderAction } from "./OrderAction";
 import { OrderDetails } from "./OrderDetails";
 import { TokenSelector } from "./TokenSelector";
+import { TokenWheel, type WheelItem } from "./TokenWheel";
 
 export interface Pair {
   side: Side;
@@ -25,7 +27,16 @@ export interface Pair {
 /** Plain digits for the input when a result becomes the next amount. */
 const asInput = (v: number) => (v >= 1000 ? v.toFixed(2) : v.toFixed(v >= 1 ? 4 : 7)).replace(/\.?0+$/, "");
 
-export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Side; onPair: (p: Pair) => void; tabs: React.ReactNode }) {
+interface FormProps {
+  asset: Asset;
+  side: Side;
+  onPair: (p: Pair) => void;
+  tabs: React.ReactNode;
+  /** Also choose both tokens with the wheels in the corners of the page. */
+  wheels?: boolean;
+}
+
+export function SwapForm({ asset, side, onPair, tabs, wheels }: FormProps) {
   const { id: n } = useNetwork();
   const w = useWallet();
   const account = useAccount(w.address);
@@ -50,9 +61,8 @@ export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Si
     if (out) setAmount(asInput(out));
     onPair({ side: side === "buy" ? "sell" : "buy", assetId: asset.id });
   };
-  const pick = (a: Asset) => {
-    if (!picking) return;
-    const next = choosePair({ side, assetId: asset.id }, picking, a.id);
+  const pick = (field: "pay" | "receive", a: Asset) => {
+    const next = choosePair({ side, assetId: asset.id }, field, a.id);
     if (next.side !== side || next.assetId !== asset.id) setAmount(next.side === "buy" && side === "buy" ? amount : "");
     onPair(next);
   };
@@ -66,8 +76,22 @@ export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Si
     };
   }, [w.address, account.data, holdings.data]);
 
+  const all = [USDC[n], ...assetsOf(n)];
+  const move = (a: Asset) => (a.id === "USDC" ? a.name : <Change pct={stats[a.id]?.changePct} />);
+  // With a wallet: only what it holds, and the token being paid with. Without one: everything.
+  const payable: WheelItem[] = all
+    .filter((a) => !balanceFor || a.id === "USDC" || a.id === pay.id || Number(balanceFor(a) ?? 0) > 0)
+    .map((a) => ({ asset: a, note: balanceFor ? fmtAmount(Number(balanceFor(a) ?? 0)) : move(a) }));
+  const receivable: WheelItem[] = all.map((a) => ({ asset: a, note: move(a) }));
+
   return (
     <>
+      {wheels && (
+        <>
+          <TokenWheel corner="top-left" label="You pay" items={payable} activeId={pay.id} onSelect={(a) => pick("pay", a)} />
+          <TokenWheel corner="bottom-right" label="You receive" items={receivable} activeId={receive.id} onSelect={(a) => pick("receive", a)} />
+        </>
+      )}
       <div className="card-head">
         {tabs}
         <div className="row tight">
@@ -101,7 +125,7 @@ export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Si
         assets={[USDC[n], ...assetsOf(n)]}
         selected={picking === "pay" ? pay.id : receive.id}
         balanceOf={balanceFor}
-        onPick={pick}
+        onPick={(a) => picking && pick(picking, a)}
       />
       <SettingsModal open={settings} onClose={() => setSettings(false)} />
     </>

@@ -56,8 +56,8 @@ export function TopBar() {
   const [settings, setSettings] = useState(false);
   return (
     <header className="topbar">
-      <Link href="/swap" className="brand hide-md" aria-label="Overseas Exchange home">
-        Overseas
+      <Link href="/swap" className="brand" aria-label="Overseas Exchange home">
+        Overseas<span className="show-md"> Exchange</span>
       </Link>
       <SearchAssets />
       <div className="topbar-right">

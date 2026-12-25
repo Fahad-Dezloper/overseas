@@ -160,7 +160,7 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
   const cta = ((): Cta => {
     if (busy) return { label: "Waiting for your wallet…", busy: true };
     if (n === "testnet" && closed) return { label: "Not open yet" };
-    if (!ordersEnabled(n) || closed) return { label: "Try it on testnet", tone: "soft", onClick: () => setNetwork("testnet") };
+    if (!ordersEnabled(n) || closed) return { label: "Try it on testnet", onClick: () => setNetwork("testnet") };
     if (w.status !== "connected") return { label: w.status === "connecting" ? "Connecting…" : "Connect wallet", busy: w.status === "connecting", onClick: () => void connect() };
     if (wrongNetwork) return { label: "Check my wallet network again", tone: "soft", onClick: () => void refreshNetwork() };
     if (account.error && !account.data) return { label: "Load my balance again", tone: "soft", onClick: () => void account.refetch() };

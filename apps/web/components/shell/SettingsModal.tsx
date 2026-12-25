@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ordersEnabled } from "@/lib/config";
 import { useNetwork } from "@/lib/network";
-import { MAX_SLIPPAGE_BPS, setSlippage, useSlippage, validSlippage } from "@/lib/settings";
+import { MAX_SLIPPAGE_BPS, setSlippage, setSound, useSlippage, useSound, validSlippage } from "@/lib/settings";
 import { Modal } from "../ui/Modal";
 import { NetworkSwitch } from "./TopBar";
 
@@ -19,6 +19,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
 function SettingsBody() {
   const bps = useSlippage();
   const net = useNetwork();
+  const sound = useSound();
   const [custom, setCustom] = useState(PRESETS.includes(bps) ? "" : String(bps / 100));
   const customBps = Math.round(Number(custom) * 100);
   const bad = custom !== "" && !validSlippage(customBps);
@@ -67,6 +68,17 @@ function SettingsBody() {
         </div>
         {bad && <p className="help down">Choose between 0.01% and {MAX_SLIPPAGE_BPS / 100}%.</p>}
         {!bad && bps > 100 && <p className="help warn-text">A high value can fill your order at a noticeably worse price.</p>}
+      </section>
+      <section className="stack">
+        <h3>Wheel sound</h3>
+        <div className="seg" role="group" aria-label="Wheel sound">
+          <button aria-pressed={sound} onClick={() => setSound(true)}>
+            On
+          </button>
+          <button aria-pressed={!sound} onClick={() => setSound(false)}>
+            Off
+          </button>
+        </div>
       </section>
     </div>
   );

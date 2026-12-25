@@ -125,7 +125,7 @@ These orders came from our own test wallets.
 
 ## Tests
 
-180 tests: 43 for the Stellar contracts, 32 for the Base contracts, 65 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
+185 tests: 43 for the Stellar contracts, 32 for the Base contracts, 70 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
 
 ```bash
 pnpm test                                   # every package

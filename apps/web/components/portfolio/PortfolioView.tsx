@@ -6,13 +6,14 @@ import { useRemoteHoldings } from "@/hooks/useMarketOrder";
 import { useMarkets, type MarketStat } from "@/hooks/useMarkets";
 import { useQuery } from "@/hooks/useQuery";
 import { useAccount, useWallet } from "@/hooks/useWallet";
-import { assetOf, matchStellar, type Asset } from "@/lib/assets";
+import { assetOf, assetsOf, matchStellar, type Asset } from "@/lib/assets";
 import { explorer } from "@/lib/config";
 import { fmtAmount, fmtUsd, NONE, shortAddr } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
 import { remote, type RemoteAccount } from "@/lib/remote";
 import { OpenOrders } from "../spot/OpenOrders";
 import { BaseOrders } from "../swap/BaseOrders";
+import { TokenCard } from "../swap/TokenCard";
 import { Empty, Note, Skeleton } from "../ui/Feedback";
 import { ArrowRight, Close, External, Lock, Search } from "../ui/icons";
 import { Change, Price } from "../ui/Price";
@@ -41,6 +42,7 @@ const value = (a: Asset | undefined, amount: number, stats: Record<string, Marke
 
 export function PortfolioView() {
   const w = useWallet();
+  const { id: n } = useNetwork();
   const connect = useConnect();
   const [watched, setWatched] = useState<string | null>(null);
   const address = w.address ?? watched ?? undefined;
@@ -57,6 +59,14 @@ export function PortfolioView() {
           {w.status === "connecting" && <span className="spinner" />} Connect wallet
         </button>
       </div>
+      <section className="own" aria-label="What you can own">
+        <h2>What you can own</h2>
+        <div className="token-cards">
+          {assetsOf(n).map((a) => (
+            <TokenCard key={a.id} asset={a} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
