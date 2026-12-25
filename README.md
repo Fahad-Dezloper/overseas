@@ -2,6 +2,8 @@
 
 Buy gold and foreign currencies from a Stellar wallet, and own the real token.
 
+**Try it: [overseas.faahhad.com](https://overseas.faahhad.com)**, on testnet. The steps are in [How to run](#how-to-run).
+
 You pay in USDC on Stellar and sign once. Overseas compares the price on every chain where the asset trades, after all fees, and sends the order to the best one. Bought on Stellar, it lands in your Stellar wallet. Bought on Base, it is held in **an account there that only your Stellar wallet can command**. Selling brings USDC back to Stellar. There is no leverage, no pooled vault and no wrapped token.
 
 | Trades on | Assets |
@@ -76,7 +78,7 @@ Needs [Node](https://nodejs.org) 22.12 or later and [pnpm](https://pnpm.io/insta
 pnpm demo      # installs everything, then opens the app on http://localhost:3000
 ```
 
-To place an order, with a Stellar wallet such as Varial (formerly Freighter):
+To place an order, there or on the [live app](https://overseas.faahhad.com), with a Stellar wallet such as Varial (formerly Freighter):
 
 1. Choose **Testnet** in your wallet. The app runs on testnet.
 2. Connect the wallet and press **Get it** to receive free XLM and USDC.
