@@ -2,7 +2,7 @@
 import type { Asset } from "../assets";
 import type { BaseChart, BasePrice } from "../gecko";
 import { DataError, DUST_USD, getJson, type MarketTrade } from "../horizon";
-import { mergeCandles, type Candle } from "../trade/book";
+import { dayStats, mergeCandles, type Candle } from "../trade/book";
 import { shared } from "./cache";
 import { krakenCandles } from "./kraken";
 
@@ -24,6 +24,16 @@ const cached = <T>(path: string, seconds: number): Promise<T> => shared(["gecko"
 
 const num = (v: string | null | undefined) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
 
+/** Bars the daily change is measured from, the same as on the Spot screen, so both show one number. */
+const QUARTER = 900;
+
+async function krakenDay(a: Asset): Promise<Partial<BasePrice>> {
+  if (!a.kraken) return {};
+  const rows = await krakenCandles(a.kraken, QUARTER).catch(() => []);
+  const { changePct, volume } = dayStats(rows, Date.now() / 1000, QUARTER);
+  return changePct === null ? {} : { changePct, volume };
+}
+
 /** Prices and daily figures by asset id. One call for every token. */
 export async function basePrices(assets: Asset[]): Promise<Record<string, BasePrice>> {
   const addrs = assets.map((a) => a.base!.address.toLowerCase());
@@ -32,7 +42,8 @@ export async function basePrices(assets: Asset[]): Promise<Record<string, BasePr
     120,
   );
   const a = r.data.attributes;
-  return Object.fromEntries(assets.map((x, i) => [x.id, { price: num(a.token_prices[addrs[i]!]), changePct: num(a.h24_price_change_percentage?.[addrs[i]!]), volume: num(a.h24_volume_usd?.[addrs[i]!]) }]));
+  const days = await Promise.all(assets.map(krakenDay));
+  return Object.fromEntries(assets.map((x, i) => [x.id, { price: num(a.token_prices[addrs[i]!]), changePct: num(a.h24_price_change_percentage?.[addrs[i]!]), volume: num(a.h24_volume_usd?.[addrs[i]!]), ...days[i] }]));
 }
 
 /** Series read upstream. Longer bars are built from these, so a new timeframe costs no extra call. */

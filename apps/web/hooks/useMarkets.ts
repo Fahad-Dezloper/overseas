@@ -16,29 +16,31 @@ export interface MarketStat {
   changePct: number | null;
   /** 24 h volume in USD. */
   volume: number | null;
-  /** Hourly closes of the last day, oldest first. */
+  /** Closes of the last day, oldest first. */
   spark: number[];
 }
 
 type Stats = Record<string, MarketStat>;
 const DAY = 86_400;
+/** The Spot screen measures the day from the same bars, so both show one number. */
+const QUARTER = 900;
 
 async function stellarStat(n: NetworkId, a: Asset): Promise<MarketStat> {
   const real = realAsset(a);
   // A test asset keeps its own price, and shows the daily change of the real one.
-  const bars = real.route === "stellar" ? fetchCandles(real, "1H") : fetchBaseCandles(real, "1H").then((c) => c.rows);
+  const bars = real.route === "stellar" ? fetchCandles(real, "15m") : fetchBaseCandles(real, "15m").then((c) => c.rows);
   // The price comes from the order book, so it is shown even when the history is not available.
-  const [book, hours] = await Promise.all([fetchBook(n, a, 1), bars.catch((): Candle[] => [])]);
+  const [book, quarters] = await Promise.all([fetchBook(n, a, 1), bars.catch((): Candle[] => [])]);
   const now = Date.now() / 1000;
-  const recent = hours.filter((c) => c.time > now - 2 * DAY);
-  const day = dayStats(recent, now);
+  const recent = quarters.filter((c) => c.time > now - 2 * DAY);
+  const day = dayStats(recent, now, QUARTER);
   // With orders on one side only, a single small order would set the price, so other sources come first.
   const mid = book.spreadPct === null ? null : book.mid;
   // Demo assets often have no orders on the test exchange, but they do trade in the router's pools.
   const pool = a.test && mid === null ? await poolPrice(a.code).catch(() => null) : null;
   return {
     price: mid ?? pool ?? (a.test ? null : recent.at(-1)?.close) ?? book.mid,
-    changePct: hours.length ? day.changePct : null,
+    changePct: quarters.length ? day.changePct : null,
     volume: a.test ? null : day.volume,
     spark: recent.filter((c) => c.time > now - DAY).map((c) => c.close),
   };

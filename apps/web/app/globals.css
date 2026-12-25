@@ -1086,7 +1086,7 @@ kbd {
   justify-content: center;
   align-content: start;
   gap: 16px;
-    padding: clamp(16px, 7vh, 88px) 16px 32px;
+  padding: clamp(16px, 7vh, 88px) 16px 32px;
 }
 .swap-column {
   display: grid;
@@ -2673,6 +2673,30 @@ button.book-row:focus-visible {
 }
 
 
+/* Laptop heights: the whole order fits above the menu, with the button in reach. */
+@media (max-height: 880px) and (min-width: 768px) {
+  .swap-page {
+    padding-top: 12px;
+  }
+  .swap-column {
+    gap: 8px;
+  }
+  .swap-column .traded {
+    padding-block: 8px;
+  }
+  .swap-column .swap-card {
+    gap: 9px;
+    padding: 10px;
+  }
+  .swap-column .amount-box {
+    padding-block: 10px;
+  }
+}
+@media (max-height: 760px) and (min-width: 768px) {
+  .swap-column .traded {
+    display: none;
+  }
+}
 @media (max-width: 1239px) {
   .spot {
     grid-template:
