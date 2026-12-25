@@ -1,6 +1,7 @@
 "use client";
 import { StrKey } from "@stellar/stellar-sdk";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useRemoteHoldings } from "@/hooks/useMarketOrder";
 import { useMarkets, type MarketStat } from "@/hooks/useMarkets";
@@ -104,7 +105,9 @@ type Tab = "holdings" | "orders" | "history";
 const TAB_LABEL: Record<Tab, string> = { holdings: "Holdings", orders: "Orders", history: "History" };
 
 function Holdings({ address, watching, onStop }: { address: string; watching: boolean; onStop: () => void }) {
-  const [tab, setTab] = useState<Tab>("holdings");
+  // In the address, so that other pages can link straight to a tab.
+  const tab = (useSearchParams().get("tab") ?? "holdings") as Tab;
+  const setTab = (t: Tab) => window.history.replaceState(null, "", t === "holdings" ? "/portfolio" : `/portfolio?tab=${t}`);
   const net = useNetwork();
   const n = net.id;
   const acc = useAccount(address);

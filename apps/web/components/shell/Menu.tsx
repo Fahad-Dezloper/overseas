@@ -1,14 +1,15 @@
 "use client";
-/** The menu at the bottom of the screen: slide or press to change page, and open the grid to reach every market. */
+/** The menu at the bottom of the screen: slide or press to change page, and open it to reach orders, history, settings and every market. */
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMarkets } from "@/hooks/useMarkets";
 import { assetsOf } from "@/lib/assets";
 import { useNetwork } from "@/lib/network";
-import { Close, Grid } from "../ui/icons";
-import { Change } from "../ui/Price";
+import { Clock, Close, Dots, Orders, Sliders } from "../ui/icons";
+import { Change, Price } from "../ui/Price";
 import { TokenLogo } from "../ui/TokenLogo";
+import { SettingsModal } from "./SettingsModal";
 
 const PAGES = [
   { href: "/swap", label: "Swap" },
@@ -25,6 +26,7 @@ export function Menu() {
   const net = useNetwork();
   const { stats } = useMarkets();
   const [open, setOpen] = useState(false);
+  const [settings, setSettings] = useState(false);
   /** Where the highlight is while it is being dragged, in pages from the left. */
   const [drag, setDrag] = useState<number | null>(null);
   /** The page asked for, so the highlight moves before the page has loaded. */
@@ -82,20 +84,39 @@ export function Menu() {
   const at = drag ?? next ?? here;
   return (
     <nav ref={box} className="menu" data-open={open} aria-label="Main">
-      <div className="menu-more" id="menu-markets" inert={!open}>
+      <div className="menu-more" id="menu-more" inert={!open}>
         <div>
-          <ul className="menu-grid">
-            {assetsOf(net.id).map((a) => (
-              <li key={a.id}>
-                <Link href={`/spot/${a.id}`} aria-current={path.toLowerCase() === `/spot/${a.id}`.toLowerCase() ? "page" : undefined} onClick={() => setOpen(false)}>
-                  <TokenLogo asset={a} size={34} badge={false} />
-                  <strong>{a.code}</strong>
-                  <span className="help ellipsis">{a.name}</span>
-                  <Change pct={stats[a.id]?.changePct} className="help-size" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="menu-panel">
+            <div className="menu-quick">
+              <Link href="/portfolio?tab=orders" onClick={() => setOpen(false)}>
+                <Orders size={18} /> Orders
+              </Link>
+              <Link href="/portfolio?tab=history" onClick={() => setOpen(false)}>
+                <Clock size={18} /> History
+              </Link>
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setSettings(true);
+                }}
+              >
+                <Sliders size={18} /> Settings
+              </button>
+            </div>
+            <ul className="menu-grid">
+              {assetsOf(net.id).map((a, i) => (
+                <li key={a.id} style={{ "--i": i } as React.CSSProperties}>
+                  <Link href={`/spot/${a.id}`} aria-current={path.toLowerCase() === `/spot/${a.id}`.toLowerCase() ? "page" : undefined} onClick={() => setOpen(false)}>
+                    <TokenLogo asset={a} size={30} badge={false} />
+                    <strong>{a.code}</strong>
+                    <span className="help ellipsis">{a.name}</span>
+                    <Price value={stats[a.id]?.price} dp={a.dp} className="menu-price" />
+                    <Change pct={stats[a.id]?.changePct} className="help-size" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
       <div className="menu-bar">
@@ -107,10 +128,12 @@ export function Menu() {
             </Link>
           ))}
         </div>
-        <button className="menu-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu-markets" aria-label={open ? "Close the list of markets" : "Show all markets"}>
-          {open ? <Close size={18} /> : <Grid size={20} />}
+        <button className="menu-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu-more" aria-label={open ? "Close" : "More: orders, history, settings and all markets"}>
+          <Dots size={22} />
+          <Close size={18} />
         </button>
       </div>
+      <SettingsModal open={settings} onClose={() => setSettings(false)} />
     </nav>
   );
 }

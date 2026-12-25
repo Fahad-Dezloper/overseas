@@ -67,12 +67,21 @@ export const FlipIcon = (p: P) => (
     <path d="M8 4v15M8 4 4.5 7.5M8 4l3.5 3.5M16 20V5M16 20l3.5-3.5M16 20l-3.5-3.5" />
   </svg>
 );
-export const Grid = (p: P) => (
+/** Six dots: more to choose from. */
+export const Dots = (p: P) => (
+  <svg {...base(p)} fill="currentColor" stroke="none">
+    {[5, 12, 19].flatMap((x) => [8, 16].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" />))}
+  </svg>
+);
+export const Orders = (p: P) => (
   <svg {...base(p)}>
-    <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
-    <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
-    <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
-    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" />
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+  </svg>
+);
+export const Clock = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
   </svg>
 );
 export const ArrowRight = (p: P) => (
