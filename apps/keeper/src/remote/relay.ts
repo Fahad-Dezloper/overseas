@@ -7,7 +7,7 @@
 import {
   baseClient, contractErrorCode, expiresAtBlock, FEE_BID, isDelivered, isHome, orderEvents, quotePools, readExecution, readOrder, relayFee,
   requestReattestation, type Attested, type RemoteNetwork, routerAbi, type SignedOrder, sleep, trackOrder,
-} from "@orbitfx/sdk";
+} from "@overseas/sdk";
 import { Contract, type Keypair, rpc, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { type Account, createWalletClient, erc20Abi, type Hash, type Hex, hexToBytes, http, isAddressEqual, type WalletClient } from "viem";
 import { base, baseSepolia } from "viem/chains";

@@ -2,7 +2,7 @@
  * Prices and charts of the tokens on Base. The price is read from the pools themselves, the same way an order
  * is quoted. Daily changes and charts come from Binance and GeckoTerminal through this app's own cached endpoint.
  */
-import { baseClient, quotePools, REMOTE } from "@orbitfx/sdk";
+import { baseClient, quotePools, REMOTE } from "@overseas/sdk";
 import type { Asset } from "./assets";
 import { getJson } from "./horizon";
 import type { Candle } from "./trade/book";

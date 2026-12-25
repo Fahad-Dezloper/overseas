@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  transpilePackages: ["@orbitfx/sdk"],
+  transpilePackages: ["@overseas/sdk"],
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
   webpack(cfg) {
-    // @orbitfx/sdk is ESM TypeScript that imports siblings as "./x.js".
+    // @overseas/sdk is ESM TypeScript that imports siblings as "./x.js".
     cfg.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"], ".mjs": [".mts", ".mjs"] };
     return cfg;
   },

@@ -2,13 +2,13 @@
  * Proves the Base route end to end on test networks, with real transactions on both chains:
  * a buy, an order that cannot fill and is refunded, and a sale back to USDC on Stellar.
  *
- * Usage: pnpm --filter @orbitfx/keeper remote:demo [symbol] [usdc]     (stop `remote` first: it uses the same keys)
+ * Usage: pnpm --filter @overseas/keeper remote:demo [symbol] [usdc]     (stop `remote` first: it uses the same keys)
  */
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gatewayClient, isRefund, NETWORKS, ORDER_LIFETIME_SECONDS, placeOrder, quoteBuy, quoteSell, REMOTE, remoteAsset, remoteHoldings, type RemoteQuote, sleep, TxSender } from "@orbitfx/sdk";
+import { gatewayClient, isRefund, NETWORKS, ORDER_LIFETIME_SECONDS, placeOrder, quoteBuy, quoteSell, REMOTE, remoteAsset, remoteHoldings, type RemoteQuote, sleep, TxSender } from "@overseas/sdk";
 import { Horizon, rpc } from "@stellar/stellar-sdk";
 import { formatUnits, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";

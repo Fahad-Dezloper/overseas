@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the price side of OrbitFX to Stellar testnet: accounts, the test oracle that receives real mainnet
+# Deploy the price side of Overseas to Stellar testnet: accounts, the test oracle that receives real mainnet
 # prices, and the adapter the swap router reads them through. Then run scripts/deploy-router.sh.
 #
 # Testnet only. Secret keys stay in the stellar CLI keystore, never in the repo.

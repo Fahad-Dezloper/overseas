@@ -1,5 +1,5 @@
 /** Finds a wallet's recent Base orders from the gateway's events, so they show on any device. */
-import { orderEvents, type RemoteNetwork } from "@orbitfx/sdk";
+import { orderEvents, type RemoteNetwork } from "@overseas/sdk";
 import { rpc, scValToNative } from "@stellar/stellar-sdk";
 import { formatUnits, isAddressEqual, toHex } from "viem";
 import type { StoredOrder } from "./history";

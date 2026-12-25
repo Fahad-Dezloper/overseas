@@ -1,4 +1,4 @@
-//! OrbitFX swap router.
+//! Overseas swap router.
 //!
 //! Swaps between USDC and a listed token through Soroswap and Aquarius, optionally splitting one
 //! order across both. The caller picks the route off-chain; the contract makes a bad one harmless:

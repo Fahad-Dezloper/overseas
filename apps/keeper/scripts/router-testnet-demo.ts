@@ -7,12 +7,12 @@
  *   3. The router refuses a minimum it cannot meet, and a pool price far from the oracle.
  *   4. The account sells the EURC back.
  *
- * Steps 2 to 4 need fresh oracle rounds: run `pnpm --filter @orbitfx/keeper relayer` alongside.
- * Usage: pnpm --filter @orbitfx/keeper router:demo
+ * Steps 2 to 4 need fresh oracle rounds: run `pnpm --filter @overseas/keeper relayer` alongside.
+ * Usage: pnpm --filter @overseas/keeper router:demo
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { Asset, contract, Horizon, Keypair, Operation, TransactionBuilder, type xdr } from "@stellar/stellar-sdk";
-import { ContractCallError, ErrorCode, FEE_BID, NETWORKS, PRICE_SCALE, readPools, routerClient, sleep, sortTokens, splitRoute, TESTNET, toContractLegs, TxSender, view, type RouterPool } from "@orbitfx/sdk";
+import { ContractCallError, ErrorCode, FEE_BID, NETWORKS, PRICE_SCALE, readPools, routerClient, sleep, sortTokens, splitRoute, TESTNET, toContractLegs, TxSender, view, type RouterPool } from "@overseas/sdk";
 import { config, testnetServer } from "../src/lib/env.js";
 import { loadKeypair } from "../src/lib/keys.js";
 import { buyUsdc } from "../src/lib/usdc.js";

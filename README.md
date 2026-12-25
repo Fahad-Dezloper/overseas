@@ -1,8 +1,8 @@
-# OrbitFX
+# Overseas
 
 Buy gold and foreign currencies from a Stellar wallet, and own the real token.
 
-You pay in USDC on Stellar and sign once. If the asset has a good market on Stellar, it lands in your Stellar wallet. If it does not, OrbitFX buys it on Base and holds it in **an account there that only your Stellar wallet can command**. Selling brings USDC back to Stellar. There is no leverage, no pooled vault and no wrapped token.
+You pay in USDC on Stellar and sign once. If the asset has a good market on Stellar, it lands in your Stellar wallet. If it does not, Overseas buys it on Base and holds it in **an account there that only your Stellar wallet can command**. Selling brings USDC back to Stellar. There is no leverage, no pooled vault and no wrapped token.
 
 | Route | Assets |
 |---|---|
@@ -53,7 +53,7 @@ A relayer delivers the messages. It cannot change an order. It earns at most the
 | Stellar, the part above | 0.10% |
 | Base, each way | 0.20% plus the network cost, about 2 cents on 23 December 2026 |
 
-An order that does not fill pays no OrbitFX fee. A refunded purchase still pays the network cost.
+An order that does not fill pays no platform fee. A refunded purchase still pays the network cost.
 
 ## How to run
 
@@ -79,7 +79,7 @@ Everything on screen is read from public sources, without keys: Stellar Horizon 
 Optional. Copy [.env.example](.env.example) to `.env.testnet`, add your own test keys, then:
 
 ```bash
-pnpm --filter @orbitfx/keeper start
+pnpm --filter @overseas/keeper start
 ```
 
 It delivers Base orders, and copies oracle prices to the testnet. Copying prices needs the owner key of our test oracle; delivering orders does not. Restart it after a new deployment. It can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first, and never run two copies with the same keys.
@@ -90,7 +90,7 @@ fly deploy --ha=false --no-public-ips
 
 ## Contracts and transactions
 
-All on test networks. Full list: [deployments](deployments).
+All on test networks. Full list: [deployments](deployments). The Base contracts are named `OrbitRouter` and `OrbitAccount` in the code, from the project's first name.
 
 | Contract | Network | Address |
 |---|---|---|
@@ -114,11 +114,11 @@ These orders came from our own test wallets.
 
 ```bash
 pnpm test                                   # every package
-pnpm --filter @orbitfx/contracts test       # Stellar contracts
-pnpm --filter @orbitfx/evm test             # Base contracts, including attacks
-pnpm --filter @orbitfx/evm test:fork        # against a local copy of Base with the real Circle contracts and pools
-pnpm --filter @orbitfx/keeper router:demo   # real testnet swaps on Stellar
-pnpm --filter @orbitfx/keeper remote:demo   # real round trip between the two test networks
+pnpm --filter @overseas/contracts test       # Stellar contracts
+pnpm --filter @overseas/evm test             # Base contracts, including attacks
+pnpm --filter @overseas/evm test:fork        # against a local copy of Base with the real Circle contracts and pools
+pnpm --filter @overseas/keeper router:demo   # real testnet swaps on Stellar
+pnpm --filter @overseas/keeper remote:demo   # real round trip between the two test networks
 ```
 
 ## Layout

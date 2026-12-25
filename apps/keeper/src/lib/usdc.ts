@@ -1,5 +1,5 @@
 /** Circle's test USDC, bought with free test XLM on Stellar's testnet exchange. */
-import { FEE_BID, NETWORKS, REMOTE } from "@orbitfx/sdk";
+import { FEE_BID, NETWORKS, REMOTE } from "@overseas/sdk";
 import { Asset, Horizon, type Keypair, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 
 const net = REMOTE.testnet.stellar;

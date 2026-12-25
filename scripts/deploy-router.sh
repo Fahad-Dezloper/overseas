@@ -2,7 +2,7 @@
 # Deploy the swap router to Stellar testnet and list the demo assets.
 #
 # Needs a finished scripts/deploy-testnet.sh. Adds the router, the venues and every transaction hash to
-# deployments/testnet.json. Create the pools afterwards: pnpm --filter @orbitfx/keeper router:demo
+# deployments/testnet.json. Create the pools afterwards: pnpm --filter @overseas/keeper router:demo
 #
 # Testnet only. Usage: scripts/deploy-router.sh
 set -euo pipefail

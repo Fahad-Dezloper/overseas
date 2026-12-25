@@ -1,9 +1,9 @@
 /**
  * Relayer checkpoint: for each market and each of the last N oracle rounds, compare the testnet
  * oracle's stored price with Reflector mainnet's price for the same round (read-only).
- * Usage: pnpm --filter @orbitfx/keeper verify:prices [rounds=12]
+ * Usage: pnpm --filter @overseas/keeper verify:prices [rounds=12]
  */
-import { ORACLE_RESOLUTION, oracleClient, view } from "@orbitfx/sdk";
+import { ORACLE_RESOLUTION, oracleClient, view } from "@overseas/sdk";
 import { config } from "../src/lib/env.js";
 import { PRIMARY_FEEDS, testnetAsset } from "../src/relayer/feeds.js";
 

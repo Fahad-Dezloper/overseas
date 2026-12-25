@@ -1,4 +1,4 @@
-/** `pnpm --filter @orbitfx/keeper remote` */
+/** `pnpm --filter @overseas/keeper remote` */
 import { logger } from "../lib/log.js";
 import { startRemote } from "./run.js";
 

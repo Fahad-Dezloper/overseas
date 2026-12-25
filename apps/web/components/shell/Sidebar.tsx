@@ -12,7 +12,7 @@ import { TokenLogo } from "../ui/TokenLogo";
 import { NAV } from "./nav";
 import { SettingsModal } from "./SettingsModal";
 
-const KEY = "orbitfx.sidebar";
+const KEY = "overseas.sidebar";
 
 export function Sidebar() {
   const path = usePathname();
@@ -40,9 +40,9 @@ export function Sidebar() {
   return (
     <aside className="sidebar" data-small={small}>
       <div className="side-head">
-        <Link href="/swap" className="brand" aria-label="OrbitFX home">
+        <Link href="/swap" className="brand" aria-label="Overseas home">
           <Logo size={26} />
-          <span className="side-text">OrbitFX</span>
+          <span className="side-text">Overseas</span>
         </Link>
         <button className="side-toggle" onClick={toggle} aria-label={small ? "Widen the menu" : "Narrow the menu"} aria-expanded={!small}>
           <PanelIcon size={18} />

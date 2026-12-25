@@ -1,4 +1,4 @@
-//! OrbitFX gateway: sends orders from Stellar to the user's own account on another chain.
+//! Overseas gateway: sends orders from Stellar to the user's own account on another chain.
 //!
 //! Each call burns USDC through Circle CCTP with an order attached. Circle attests the burn together
 //! with the Stellar address that authorised it, and only that address can command its remote account.

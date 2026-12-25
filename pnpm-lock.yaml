@@ -17,7 +17,7 @@ importers:
 
   apps/keeper:
     dependencies:
-      '@orbitfx/sdk':
+      '@overseas/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       '@stellar/stellar-sdk':
@@ -27,7 +27,7 @@ importers:
         specifier: 2.58.15
         version: 2.58.15(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@4.6.7)
     devDependencies:
-      '@orbitfx/tsconfig':
+      '@overseas/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@types/node':
@@ -51,7 +51,7 @@ importers:
       '@creit.tech/stellar-wallets-kit':
         specifier: 2.8.0
         version: 2.8.0(@types/react@19.3.4)(bufferutil@4.2.0)(near-api-js@5.1.1)(react@19.3.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@4.6.7)
-      '@orbitfx/sdk':
+      '@overseas/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       '@stellar/stellar-sdk':
@@ -73,7 +73,7 @@ importers:
         specifier: 2.58.15
         version: 2.58.15(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@4.6.7)
     devDependencies:
-      '@orbitfx/tsconfig':
+      '@overseas/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@types/node':
@@ -109,7 +109,7 @@ importers:
         specifier: 2.58.15
         version: 2.58.15(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@4.6.7)
     devDependencies:
-      '@orbitfx/tsconfig':
+      '@overseas/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
       '@types/node':

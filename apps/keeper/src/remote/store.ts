@@ -1,7 +1,7 @@
 /** Orders in progress, on disk. Losing this file loses no money: orders can be found again from the chain. */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { OrderStatus } from "@orbitfx/sdk";
+import type { OrderStatus } from "@overseas/sdk";
 
 export interface Job {
   stellarTx: string;

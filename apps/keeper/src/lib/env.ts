@@ -1,5 +1,5 @@
 /** Runtime configuration: testnet deployment defaults, overridable through environment variables. */
-import { NETWORKS, TESTNET } from "@orbitfx/sdk";
+import { NETWORKS, TESTNET } from "@overseas/sdk";
 import { rpc } from "@stellar/stellar-sdk";
 
 const env = (name: string, fallback: string) => process.env[name] || fallback;

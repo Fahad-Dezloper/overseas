@@ -2,7 +2,7 @@
  * Everything that can be bought or sold, per network. Assets are matched by code and issuer (Stellar)
  * or contract address (Base), never by ticker alone: copies of these tickers exist on both chains.
  */
-import { REMOTE } from "@orbitfx/sdk";
+import { REMOTE } from "@overseas/sdk";
 import { DEMO_ISSUER, NETWORKS, type NetworkId } from "./config";
 
 export type Category = "currency" | "gold" | "bond" | "cash" | "native";
@@ -89,9 +89,9 @@ const LISTS: Record<NetworkId, Asset[]> = {
     { id: "TESOURO", code: "TESOURO", name: "Brazilian treasuries", category: "bond", logo: "/tokens/tesouro.png", route: "stellar", dp: 5, about: "A real bond token from Etherfuse that earns yield. It is not cash.", limitUsdc: 25_000, stellar: { code: "TESOURO", issuer: ETHERFUSE } },
   ],
   testnet: [
-    { id: "GOLD", code: "GOLD", name: "Gold, test", category: "gold", logo: "/tokens/paxg.png", route: "stellar", dp: 2, about: "Demo gold issued by OrbitFX. It has no value.", stellar: { code: "GOLD", issuer: DEMO_ISSUER }, test: true },
-    { id: "EURC", code: "EURC", name: "Euro, test", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by OrbitFX. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, test: true },
-    { id: "CETES", code: "CETES", name: "Mexican treasuries, test", category: "bond", logo: "/tokens/cetes.png", route: "stellar", dp: 5, about: "Demo bond issued by OrbitFX. It has no value.", stellar: { code: "CETES", issuer: DEMO_ISSUER }, test: true },
+    { id: "GOLD", code: "GOLD", name: "Gold, test", category: "gold", logo: "/tokens/paxg.png", route: "stellar", dp: 2, about: "Demo gold issued by Overseas. It has no value.", stellar: { code: "GOLD", issuer: DEMO_ISSUER }, test: true },
+    { id: "EURC", code: "EURC", name: "Euro, test", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by Overseas. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, test: true },
+    { id: "CETES", code: "CETES", name: "Mexican treasuries, test", category: "bond", logo: "/tokens/cetes.png", route: "stellar", dp: 5, about: "Demo bond issued by Overseas. It has no value.", stellar: { code: "CETES", issuer: DEMO_ISSUER }, test: true },
     ...BASE_TEST_ASSETS,
   ],
 };

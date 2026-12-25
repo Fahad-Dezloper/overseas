@@ -1,5 +1,5 @@
-/** Testnet swaps through the OrbitFX swap router (Soroswap and Aquarius pools of demo assets). */
-import { adapterClient, PRICE_SCALE, readPools, routerClient, splitRoute, TESTNET, toContractLegs, view, type RouteLeg, type Side } from "@orbitfx/sdk";
+/** Testnet swaps through the Overseas swap router (Soroswap and Aquarius pools of demo assets). */
+import { adapterClient, PRICE_SCALE, readPools, routerClient, splitRoute, TESTNET, toContractLegs, view, type RouteLeg, type Side } from "@overseas/sdk";
 import { afterSlippage, toUnits } from "../amount";
 import { testnetRpc, walletSigning, walletTx, type OrderResult } from "./tx";
 

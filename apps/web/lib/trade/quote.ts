@@ -76,7 +76,7 @@ async function pathQuote({ network, asset, side, amount, slippageBps }: QuoteReq
     impact: book.mid === null ? null : impactPct(side, Number(fromUnits(send)), Number(fromUnits(gross)), book.mid),
     via: ["Stellar DEX", ...path.path.map((p) => p.code)].join(" via "),
     eta: "about 5 sec",
-    fees: [{ label: "OrbitFX fee", value: feeText(Number(fromUnits(fee))), hint: "Free up to 1,000 USDC. 0.10% on the part above." }, NETWORK_FEE],
+    fees: [{ label: "Platform fee", value: feeText(Number(fromUnits(fee))), hint: "Free up to 1,000 USDC. 0.10% on the part above." }, NETWORK_FEE],
     unchecked: false,
     order: { network, asset, side, send, minimum, fee, path: path.path },
   };
@@ -95,7 +95,7 @@ async function testnetQuote({ asset, side, amount, slippageBps }: QuoteRequest):
     impact: q.costPct,
     via: q.legs.map((l) => `${q.legs.length > 1 ? `${Math.round((Number(l.amountIn) / 1e7 / q.amountIn) * 100)}% ` : ""}${VENUES[l.venue]}`).join(" + "),
     eta: "about 10 sec",
-    fees: [{ label: "OrbitFX fee", value: "Free on testnet" }, { label: "Network fee", value: "Test XLM", hint: "Your wallet shows the exact amount before you sign." }],
+    fees: [{ label: "Platform fee", value: "Free on testnet" }, { label: "Network fee", value: "Test XLM", hint: "Your wallet shows the exact amount before you sign." }],
     unchecked: q.oracle === null,
     router: q,
   };

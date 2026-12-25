@@ -1,11 +1,11 @@
 /**
  * Moves Circle's test USDC from a Stellar test account to the Base Sepolia deployer, to fill the demo pools.
  *
- * Usage: pnpm --filter @orbitfx/keeper base:fund <identity> <usdc>
- *        pnpm --filter @orbitfx/keeper base:fund --finish <stellar tx>     (if it stopped after the first half)
+ * Usage: pnpm --filter @overseas/keeper base:fund <identity> <usdc>
+ *        pnpm --filter @overseas/keeper base:fund --finish <stellar tx>     (if it stopped after the first half)
  */
 import { fileURLToPath } from "node:url";
-import { FEE_BID, REMOTE, sleep } from "@orbitfx/sdk";
+import { FEE_BID, REMOTE, sleep } from "@overseas/sdk";
 import { Address, Asset, type Keypair, nativeToScVal, Operation, rpc, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { createPublicClient, createWalletClient, hexToBytes, http, pad, parseAbi, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";

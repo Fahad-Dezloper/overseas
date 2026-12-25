@@ -1,7 +1,7 @@
 /** Starts the Stellar to Base relayer on the test networks, if a Base Sepolia key is configured. */
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { REMOTE } from "@orbitfx/sdk";
+import { REMOTE } from "@overseas/sdk";
 import type { Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { loadKeypair } from "../lib/keys.js";

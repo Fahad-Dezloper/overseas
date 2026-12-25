@@ -4,7 +4,7 @@ FROM node:22-slim AS build
 RUN npm install --global pnpm@11.10.0
 WORKDIR /app
 COPY . .
-RUN pnpm install --frozen-lockfile --filter @orbitfx/keeper... && pnpm --filter @orbitfx/keeper bundle
+RUN pnpm install --frozen-lockfile --filter @overseas/keeper... && pnpm --filter @overseas/keeper bundle
 
 FROM node:22-alpine
 COPY --from=build --chown=node:node /app/apps/keeper/dist/main.mjs /app/main.mjs

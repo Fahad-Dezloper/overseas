@@ -1,4 +1,4 @@
-import { type OrderStatus, REMOTE } from "@orbitfx/sdk";
+import { type OrderStatus, REMOTE } from "@overseas/sdk";
 import { describe, expect, it } from "vitest";
 import type { StoredOrder } from "./history";
 import { readEvent } from "./discover";

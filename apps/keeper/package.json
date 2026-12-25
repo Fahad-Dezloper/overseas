@@ -1,5 +1,5 @@
 {
-  "name": "@orbitfx/keeper",
+  "name": "@overseas/keeper",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,12 +19,12 @@
     "topup": "tsx scripts/topup-xlm.ts"
   },
   "dependencies": {
-    "@orbitfx/sdk": "workspace:*",
+    "@overseas/sdk": "workspace:*",
     "@stellar/stellar-sdk": "^17.4.0",
     "viem": "2.58.15"
   },
   "devDependencies": {
-    "@orbitfx/tsconfig": "workspace:*",
+    "@overseas/tsconfig": "workspace:*",
     "@types/node": "^22.10.0",
     "esbuild": "0.28.2",
     "tsx": "^4.19.0",

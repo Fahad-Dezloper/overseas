@@ -2,7 +2,7 @@
  * Independent prices from Chainlink's contracts on Base. No order is filled at these prices: they are what a
  * quote is compared with, so a pool with a wrong or manipulated price is noticed.
  */
-import { baseClient, REMOTE } from "@orbitfx/sdk";
+import { baseClient, REMOTE } from "@overseas/sdk";
 import { parseAbi } from "viem";
 import { assetsOf, type Asset } from "./assets";
 

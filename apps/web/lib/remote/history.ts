@@ -20,7 +20,7 @@ export interface StoredOrder {
 }
 
 const KEEP = 100;
-const key = (n: NetworkId) => `orbitfx.remote.${n}`;
+const key = (n: NetworkId) => `overseas.remote.${n}`;
 
 export function loadOrders(network: NetworkId): StoredOrder[] {
   try {

@@ -1,5 +1,5 @@
 {
-  "name": "@orbitfx/contracts",
+  "name": "@overseas/contracts",
   "private": true,
   "scripts": {
     "build": "stellar contract build",

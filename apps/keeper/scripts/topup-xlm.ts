@@ -1,9 +1,9 @@
 /**
  * Tops up a TESTNET identity with friendbot XLM: funds throwaway accounts (10,000 XLM each) and
  * merges them into the target. The relayers pay their network fees from it.
- * Usage: pnpm --filter @orbitfx/keeper topup [identity=orbitfx-keeper] [count=1]
+ * Usage: pnpm --filter @overseas/keeper topup [identity=orbitfx-keeper] [count=1]
  */
-import { FEE_BID } from "@orbitfx/sdk";
+import { FEE_BID } from "@overseas/sdk";
 import { Horizon, Keypair, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { config } from "../src/lib/env.js";
 import { loadKeypair } from "../src/lib/keys.js";

@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { createStore } from "./store";
 
-const KEY = "orbitfx-slippage-bps";
+const KEY = "overseas-slippage-bps";
 export const DEFAULT_SLIPPAGE_BPS = 50;
 export const MAX_SLIPPAGE_BPS = 300;
 

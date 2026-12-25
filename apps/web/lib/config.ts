@@ -1,4 +1,4 @@
-import { NETWORKS as SDK_NETWORKS, TESTNET } from "@orbitfx/sdk";
+import { NETWORKS as SDK_NETWORKS, TESTNET } from "@overseas/sdk";
 
 /** Real-money orders. Off unless the build sets the flag; `lib/chain/wallet.ts` refuses to sign without it. */
 export const MAINNET_ORDERS_ENABLED = process.env.NEXT_PUBLIC_MAINNET_ORDERS === "true";

@@ -149,7 +149,7 @@ function LimitForm({ asset, side, onPair, tabs, picked }: { asset: Asset; side: 
       </button>
       {!ordersEnabled(n) && <p className="help center">Live mainnet prices. Real orders are switched off in this version.</p>}
       {error && <Note tone="bad">{error}</Note>}
-      <p className="help">No OrbitFX fee. Your order waits in Stellar&apos;s public order book until someone fills it or you cancel it.</p>
+      <p className="help">No platform fee. Your order waits in Stellar&apos;s public order book until someone fills it or you cancel it.</p>
       <AccountSetup compact />
       <TokenSelector open={picking !== null} onClose={() => setPicking(null)} assets={[USDC[n], ...assetsOf(n)]} selected={picking === "pay" ? pay.id : receive.id} onPick={pick} />
     </>

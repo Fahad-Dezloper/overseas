@@ -11,7 +11,7 @@ import "./globals.css";
 const inter = localFont({ src: "./fonts/InterVariable.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "OrbitFX: buy gold and currencies", template: "%s · OrbitFX" },
+  title: { default: "Overseas: buy gold and currencies", template: "%s · Overseas" },
   description: "Buy gold, currencies and government bonds with USDC from your Stellar wallet, and own the real token.",
 };
 

@@ -72,7 +72,7 @@ contract OrbitRouter is ReentrancyGuardTransient {
 
     uint32 private constant STELLAR_DOMAIN = 27;
     uint256 private constant BPS = 10_000;
-    /// OrbitFX fee on the USDC side of a filled order. Unfilled orders pay nothing.
+    /// Platform fee on the USDC side of a filled order. Unfilled orders pay nothing.
     uint256 public constant FEE_BPS = 20;
     /// Most a relayer can ever earn per order, 2 USDC, whatever the order says. A tampered website could
     /// otherwise have a user sign away the whole order as a fee.

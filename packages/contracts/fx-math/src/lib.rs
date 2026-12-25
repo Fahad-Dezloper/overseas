@@ -1,4 +1,4 @@
-//! Fixed-point helpers shared by every OrbitFX contract.
+//! Fixed-point helpers shared by every Overseas contract.
 //!
 //! Conventions (used everywhere, never mixed):
 //! - Prices: i128 with `PRICE_DECIMALS` (14) decimals, asset priced in USD.

@@ -44,7 +44,7 @@ export const Info = (p: P) => (
   </svg>
 );
 
-/** OrbitFX mark: a ring with one satellite, drawn on a 24px grid. */
+/** Overseas mark: a ring with one satellite, drawn on a 24px grid. */
 export const Logo = ({ size = 20 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
     <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />

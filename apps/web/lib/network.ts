@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { NETWORKS, type NetworkConfig, type NetworkId } from "./config";
 import { createStore } from "./store";
 
-const KEY = "orbitfx-network";
+const KEY = "overseas-network";
 export const DEFAULT_NETWORK: NetworkId = "mainnet";
 
 export const network = createStore<NetworkId>(DEFAULT_NETWORK);

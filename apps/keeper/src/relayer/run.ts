@@ -1,9 +1,9 @@
 /**
  * Testnet price relayer. Reads live Reflector MAINNET prices (read-only simulation, nothing is ever
- * sent to mainnet) and writes them to the OrbitFX testnet oracle with the same round timestamp, so
+ * sent to mainnet) and writes them to the Overseas testnet oracle with the same round timestamp, so
  * the swap router checks trades against real market prices. Polls every `POLL_SECONDS`; writes once per new round.
  */
-import { oracleClient, TxSender, view } from "@orbitfx/sdk";
+import { oracleClient, TxSender, view } from "@overseas/sdk";
 import { config, testnetServer } from "../lib/env.js";
 import { loadKeypair } from "../lib/keys.js";
 import type { Logger } from "../lib/log.js";

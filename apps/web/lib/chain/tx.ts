@@ -4,7 +4,7 @@
  * toast that ends in an explorer link or a sentence explaining what went wrong.
  */
 import { Asset as StellarAsset, Horizon, Operation, rpc, TransactionBuilder, type contract, type xdr } from "@stellar/stellar-sdk";
-import { contractErrorCode, ContractCallError, FEE_BID, unwrap } from "@orbitfx/sdk";
+import { contractErrorCode, ContractCallError, FEE_BID, unwrap } from "@overseas/sdk";
 import { explorer, FRIENDBOT_URL, NETWORKS, type NetworkId } from "../config";
 import { network } from "../network";
 import { toast, updateToast } from "../toast";

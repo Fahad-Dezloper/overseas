@@ -56,7 +56,7 @@ export function TopBar() {
   const [settings, setSettings] = useState(false);
   return (
     <header className="topbar">
-      <Link href="/swap" className="brand hide-md" aria-label="OrbitFX home">
+      <Link href="/swap" className="brand hide-md" aria-label="Overseas home">
         <Logo size={24} />
       </Link>
       <SearchAssets />

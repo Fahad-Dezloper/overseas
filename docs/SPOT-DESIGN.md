@@ -1,10 +1,10 @@
-# OrbitFX spot exchange: design
+# Overseas spot exchange: design
 
 Status: approved and in progress since 23 December 2026.
 
 ## Goal
 
-Buy gold and currencies with USDC from a Stellar wallet, own the real token, and sell back to USDC on Stellar. No leverage, no OrbitFX liquidity, no operator who can take funds.
+Buy gold and currencies with USDC from a Stellar wallet, own the real token, and sell back to USDC on Stellar. No leverage, no liquidity of our own, no operator who can take funds.
 
 Two routes, chosen per order:
 
@@ -49,7 +49,7 @@ Circle CCTP carries both the money and the instruction. A CCTP message names the
 The account has two exits only: a swap to or from USDC, and a CCTP burn to its own Stellar address. There is no owner key, admin or upgrade. The token, pool, minimum output, deadline and maximum relay fee are in the order the user signs, so the relayer cannot change them. The relay fee is also capped at 2 USDC in both contracts, whatever was signed.
 
 ### Buy
-1. The user signs one Stellar transaction calling the OrbitFX gateway contract. It approves and burns USDC through CCTP with the user as the caller, and attaches the order.
+1. The user signs one Stellar transaction calling the Overseas gateway contract. It approves and burns USDC through CCTP with the user as the caller, and attaches the order.
 2. Circle attests in about 5 seconds.
 3. A relayer submits it to the Base router: mint USDC to the account, create the account if new, pay the relay fee, take our fee and swap with the signed minimum.
 4. If the price is past the minimum, the delivery reverts as a whole and the message can be delivered again. After the deadline (5 minutes) the only thing it can do is burn the USDC back to the user's Stellar address, less the relay fee. Our fee is charged only on orders that fill.
@@ -99,7 +99,7 @@ Per order, so no wallet tracking is needed. Splitting a Stellar order avoids the
 | A full round trip on the public test networks: 10 USDC to gold on Base and back | 23 December. Buy, 17 seconds: [`f17c364e…`](https://stellar.expert/explorer/testnet/tx/f17c364efe42b626f7aca15eb6f590641d18c4247fba80da550b03f5f17cfbb5) then [`0x7d4ebec1…`](https://sepolia.basescan.org/tx/0x7d4ebec18fd522b95494bb1d02eb1af642ab6cd17c17496424c5c7a15b3c9699). Sale, 31 seconds: [`a042178f…`](https://stellar.expert/explorer/testnet/tx/a042178fa93aabd52c72f57307df27045f838a07948d6504bc027e30f5695cb0), [`0xd785def5…`](https://sepolia.basescan.org/tx/0xd785def5280f33dcfc20757180e4a1fd5e31a7e34c30d278e74ee4cb5c181121), paid out in [`4437fe34…`](https://stellar.expert/explorer/testnet/tx/4437fe3457503c397064ca62738a92967d8c8fd59557389ed3983b2c9be2ebe5). 9.91 USDC came back |
 | A purchase that cannot fill is refunded to the Stellar wallet | Same day: [`21fb49ac…`](https://stellar.expert/explorer/testnet/tx/21fb49acb5cad0ae3b47eb4e7f461131acb4b75b0aa7e0b80b4d9406ec578598), refunded in [`0x34650b7e…`](https://sepolia.basescan.org/tx/0x34650b7ed34ab541529e2fc299227031f0199879d50c95316a66427944d64c01). It cost 0.02 USDC. Two relayers raced to deliver it and it was paid once |
 
-Repeat it with `pnpm --filter @orbitfx/keeper remote:demo`.
+Repeat it with `pnpm --filter @overseas/keeper remote:demo`.
 
 ## Testnet demo
 

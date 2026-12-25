@@ -1,4 +1,4 @@
-//! OrbitFX oracle adapter.
+//! Overseas oracle adapter.
 //!
 //! Turns Reflector's SEP-40 feeds into one safe price per market:
 //! - normalises every feed to 14 decimals (asset priced in USD),

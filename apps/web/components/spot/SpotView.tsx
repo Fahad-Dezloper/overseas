@@ -70,7 +70,7 @@ export function SpotView({ id, limit }: { id: string; limit: boolean }) {
   const price = useMarkets().stats[asset?.id ?? ""]?.price;
 
   useEffect(() => {
-    if (asset) document.title = `${price ? `${fmtUsd(price, asset.dp)} ` : ""}${asset.code} · OrbitFX`;
+    if (asset) document.title = `${price ? `${fmtUsd(price, asset.dp)} ` : ""}${asset.code} · Overseas`;
   }, [asset, price]);
 
   const w = useWallet();

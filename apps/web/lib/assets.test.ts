@@ -1,4 +1,4 @@
-import { REMOTE } from "@orbitfx/sdk";
+import { REMOTE } from "@overseas/sdk";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { assetOf, assetsOf, matchStellar, searchAssets, USDC } from "./assets";

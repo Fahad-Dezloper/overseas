@@ -40,7 +40,7 @@ export interface RemoteQuote {
   /** The least the user can end up with if the order fills. */
   worstOut: bigint;
   /** Fees in USDC, 6 decimals. */
-  fees: { orbit: bigint; relay: bigint; maxRelay: bigint; circle: bigint };
+  fees: { platform: bigint; relay: bigint; maxRelay: bigint; circle: bigint };
   /** How much worse the price is than for a tiny order, in basis points. */
   impactBps: number;
 }
@@ -78,14 +78,14 @@ export async function quoteBuy(net: RemoteNetwork, asset: RemoteAsset, usdc: big
   const relay = await relayFee(net, "buy", client);
   if (relay.max * 2n > usdc) throw new QuoteError("too-small", "Base is busy, so this order is too small for its network cost right now");
   const afterRelay = usdc - relay.expected;
-  const orbit = feeOf(afterRelay, REMOTE_FEE_BPS);
-  const { pool, out, impact } = await best(client, asset, net.base.usdc, asset.token, afterRelay - orbit, 1_000_000n);
+  const platform = feeOf(afterRelay, REMOTE_FEE_BPS);
+  const { pool, out, impact } = await best(client, asset, net.base.usdc, asset.token, afterRelay - platform, 1_000_000n);
   // If the relayer takes its full allowance, less USDC reaches the pool, so the signed minimum allows for that.
   const worstIn = cut(usdc - relay.max, REMOTE_FEE_BPS);
-  const minOut = cut((out * worstIn) / (afterRelay - orbit), BigInt(slippageBps));
+  const minOut = cut((out * worstIn) / (afterRelay - platform), BigInt(slippageBps));
   return {
     side: "buy", asset, pool, amountIn: usdc, amountOut: out, minOut, worstOut: minOut, impactBps: impact,
-    fees: { orbit, relay: relay.expected, maxRelay: relay.max, circle: 0n },
+    fees: { platform, relay: relay.expected, maxRelay: relay.max, circle: 0n },
   };
 }
 
@@ -96,8 +96,8 @@ export async function quoteSell(net: RemoteNetwork, asset: RemoteAsset, amount: 
     relayFee(net, "sell", client),
     best(client, asset, asset.token, net.base.usdc, amount, probe),
   ]);
-  const orbit = feeOf(swap.out, REMOTE_FEE_BPS);
-  const sent = swap.out - orbit - relay.expected;
+  const platform = feeOf(swap.out, REMOTE_FEE_BPS);
+  const sent = swap.out - platform - relay.expected;
   if (sent <= 0n) throw new QuoteError("too-small", "This amount is worth less than the network cost of selling it");
   const circle = circleFee(sent);
   const minOut = cut(swap.out, BigInt(slippageBps));
@@ -105,7 +105,7 @@ export async function quoteSell(net: RemoteNetwork, asset: RemoteAsset, amount: 
   return {
     side: "sell", asset, pool: swap.pool, amountIn: amount, amountOut: sent - circle, minOut,
     worstOut: worstSent > 0n ? worstSent - feeOf(worstSent, CIRCLE_MAX_BPS) - 1n : 0n, impactBps: swap.impact,
-    fees: { orbit, relay: relay.expected, maxRelay: relay.max, circle },
+    fees: { platform, relay: relay.expected, maxRelay: relay.max, circle },
   };
 }
 

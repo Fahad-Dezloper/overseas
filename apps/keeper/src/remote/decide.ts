@@ -1,5 +1,5 @@
 /** Whether to deliver an attested order now. Kept free of network calls so every case can be tested. */
-import { MAX_RELAY_FEE, REMOTE_FEE_BPS, type SignedOrder } from "@orbitfx/sdk";
+import { MAX_RELAY_FEE, REMOTE_FEE_BPS, type SignedOrder } from "@overseas/sdk";
 
 export interface Facts {
   order: SignedOrder;

@@ -1,5 +1,5 @@
 {
-  "extends": "@orbitfx/tsconfig/base.json",
+  "extends": "@overseas/tsconfig/base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "noEmit": true,

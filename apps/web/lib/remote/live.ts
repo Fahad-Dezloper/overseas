@@ -2,7 +2,7 @@
 import {
   gatewayClient, type OrderStatus, placeOrder, quoteBuy, QuoteError, quoteSell, readOrder, relayFee, REMOTE, type RemoteAsset,
   remoteAccount, remoteAsset, remoteHoldings, type RemoteNetwork, type RemoteQuote as SdkQuote, trackOrder, baseClient,
-} from "@orbitfx/sdk";
+} from "@overseas/sdk";
 import { rpc, Transaction, TransactionBuilder } from "@stellar/stellar-sdk";
 import { bytesToHex, formatUnits, parseUnits } from "viem";
 import { sendSigned } from "../chain/send";
@@ -152,7 +152,7 @@ const dropped = (o: StoredOrder): RemoteOrder => ({ ...base(o), state: "failed",
 function present(network: NetworkId, asset: RemoteAsset, q: SdkQuote): RemoteQuote {
   const out = q.side === "buy" ? asset.decimals : USDC_DECIMALS;
   const fees = [
-    { label: "OrbitFX fee", amount: usdc(q.fees.orbit), hint: "0.20%, only if the order fills" },
+    { label: "Platform fee", amount: usdc(q.fees.platform), hint: "0.20%, only if the order fills" },
     { label: "Network", amount: usdc(q.fees.relay), hint: `Moving the order between Stellar and Base. At most ${usdc(q.fees.maxRelay)} USDC, also charged if the order is refunded.` },
   ];
   if (q.fees.circle > 0n) fees.push({ label: "Circle transfer", amount: usdc(q.fees.circle), hint: "Charged by Circle to send USDC back quickly" });

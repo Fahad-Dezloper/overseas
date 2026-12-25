@@ -1,16 +1,16 @@
 {
-  "name": "orbitfx",
+  "name": "overseas",
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@11.10.0",
   "scripts": {
-    "demo": "pnpm install --frozen-lockfile && pnpm --filter @orbitfx/web dev",
+    "demo": "pnpm install --frozen-lockfile && pnpm --filter @overseas/web dev",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "contracts:test": "turbo run test --filter=@orbitfx/contracts",
-    "contracts:build": "turbo run build --filter=@orbitfx/contracts"
+    "contracts:test": "turbo run test --filter=@overseas/contracts",
+    "contracts:build": "turbo run build --filter=@overseas/contracts"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

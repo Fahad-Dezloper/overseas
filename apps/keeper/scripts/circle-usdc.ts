@@ -1,4 +1,4 @@
-/** Usage: pnpm --filter @orbitfx/keeper circle:usdc <identity> <usdc> */
+/** Usage: pnpm --filter @overseas/keeper circle:usdc <identity> <usdc> */
 import { loadKeypair } from "../src/lib/keys.js";
 import { buyUsdc } from "../src/lib/usdc.js";
 

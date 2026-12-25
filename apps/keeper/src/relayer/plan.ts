@@ -6,7 +6,7 @@
  * has not advanced to that round is carried forward at its latest price (flagged `carried`), so no
  * market goes stale, which would leave the swap router without a price to check against.
  */
-import { ORACLE_RESOLUTION } from "@orbitfx/sdk";
+import { ORACLE_RESOLUTION } from "@overseas/sdk";
 
 export interface Reading {
   market: string;

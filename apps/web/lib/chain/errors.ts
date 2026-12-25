@@ -1,5 +1,5 @@
 /** Wallet, network and contract errors turned into sentences a person can act on. */
-import { contractErrorCode, ContractCallError, errorName } from "@orbitfx/sdk";
+import { contractErrorCode, ContractCallError, errorName } from "@overseas/sdk";
 
 const CONTRACT: Record<string, string> = {
   RouterPaused: "Swaps are paused right now. Nothing was swapped.",

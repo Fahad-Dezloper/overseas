@@ -1,5 +1,5 @@
 /** Reflector mainnet feeds (read-only) and the testnet oracle keys they are copied to. */
-import { MARKETS, type OracleSource, Oracle, REFLECTOR_MAINNET, oracleClient, view, type Network } from "@orbitfx/sdk";
+import { MARKETS, type OracleSource, Oracle, REFLECTOR_MAINNET, oracleClient, view, type Network } from "@overseas/sdk";
 import { retry } from "../lib/retry.js";
 import type { Reading } from "./plan.js";
 
