@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMarkets } from "@/hooks/useMarkets";
-import { CATEGORY_LABEL, searchAssets, type Asset, type Category } from "@/lib/assets";
+import { CATEGORY_LABEL, routesOf, searchAssets, type Asset, type Category } from "@/lib/assets";
 import { fmtAmount, fmtUsd } from "@/lib/format";
 import { Search } from "../ui/icons";
 import { Modal } from "../ui/Modal";
@@ -120,7 +120,7 @@ function SelectorBody({ onClose, assets, selected, balanceOf, onPick }: Props) {
                   {a.test && <span className="tag">Test</span>}
                 </div>
                 <div className="help ellipsis">
-                  {a.name} · {a.route === "base" ? "Base" : "Stellar"}
+                  {a.name} · {routesOf(a).map((r) => (r === "base" ? "Base" : "Stellar")).join(" and ")}
                 </div>
               </div>
               <div className="right">

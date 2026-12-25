@@ -55,7 +55,8 @@ export function BaseOrders({ address, asset }: { address?: string; asset?: Asset
       ) : (
         <ul className="history">
           {rows.map((o) => {
-            const a = assetOf(n, o.assetId);
+            const listed = assetOf(n, o.assetId);
+            const a = listed && { ...listed, route: "base" as const };
             if (!a) return null;
             const shown = open[o.id] ?? moving(o);
             const s = STATUS[o.state];

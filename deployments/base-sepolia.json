@@ -19,6 +19,10 @@
     "tGBP": {
       "token": "0xce2835F68aC4b0627ff097743676DCb0820B8fBe",
       "pool": "0xBdFaA2bb43b8D0BbedeC87838b2eC984b5321B6c"
+    },
+    "EURC": {
+      "token": "0xB6692BCe7Ca4A1484C6495260671B7BE94BD1b58",
+      "pool": "0xcF9731C3dc06796e72e7D1518E9eCB1EE1348aB9"
     }
   },
   "txs": {

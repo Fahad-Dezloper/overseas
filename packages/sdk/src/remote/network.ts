@@ -59,6 +59,11 @@ const MAINNET_ASSETS: RemoteAsset[] = [
     pools: ["0x108c5c97155D35847c61683F1a254D9c0470A591", "0x57Db0333fD91E67ebE9B8B21919024f3a297cc2c"], reference: fx("XAU"),
   },
   {
+    // Also traded on Stellar. The app compares both and uses the better one.
+    symbol: "EURC", name: "Euro", token: "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", decimals: 6, maxBuy: 50_000, demo: false,
+    pools: ["0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598", "0xdc65a7a69e1d647b12e87de6c1c7a84db80c0703"], reference: fx("EUR"),
+  },
+  {
     symbol: "ZCHF", name: "Swiss franc", token: "0xD4dD9e2F021BB459D5A5f6c24C12fE09c5D45553", decimals: 18, maxBuy: 50_000, demo: false,
     pools: ["0x80891885537e20E240987385490017Fc03D9d7Ed"],
   },

@@ -12,6 +12,7 @@ import { choosePair, type Side } from "@/lib/trade/rules";
 import { SettingsModal } from "../shell/SettingsModal";
 import { Refresh, Sliders } from "../ui/icons";
 import { AmountBox, AmountPair } from "./AmountBox";
+import { BestPrice } from "./BestPrice";
 import { OrderAction } from "./OrderAction";
 import { OrderDetails } from "./OrderDetails";
 import { TokenSelector } from "./TokenSelector";
@@ -57,7 +58,12 @@ export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Si
   };
   const balanceFor = useMemo(() => {
     if (!w.address || !account.data) return undefined;
-    return (a: Asset) => (a.route === "base" ? holdings.data?.find((h) => h.assetId === a.id)?.amount : (balanceOf(account.data, a)?.available ?? "0"));
+    return (a: Asset) => {
+      const base = holdings.data?.find((h) => h.assetId === a.id)?.amount;
+      if (a.route === "base") return base;
+      const stellar = balanceOf(account.data, a)?.available ?? "0";
+      return a.base && base ? String(Number(stellar) + Number(base)) : stellar;
+    };
   }, [w.address, account.data, holdings.data]);
 
   return (
@@ -86,6 +92,7 @@ export function SwapForm({ asset, side, onPair, tabs }: { asset: Asset; side: Si
           loading={order.loading}
         />
       </AmountPair>
+      <BestPrice order={order} asset={asset} />
       <OrderDetails order={order} asset={asset} side={side} />
       <OrderAction order={order} asset={asset} />
       <TokenSelector

@@ -1,18 +1,20 @@
 import { REMOTE } from "@overseas/sdk";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assetOf, assetsOf, matchStellar, searchAssets, USDC } from "./assets";
+import { assetOf, assetsOf, matchStellar, routesOf, searchAssets, USDC } from "./assets";
 
 const EURC = "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2";
 
 describe("asset list", () => {
   it("uses the tokens, decimals and limits of the Base route", () => {
     for (const n of ["mainnet", "testnet"] as const) {
-      const listed = assetsOf(n).filter((a) => a.route === "base");
-      expect(listed.map((a) => a.id)).toEqual(REMOTE[n].assets.map((t) => t.symbol));
+      const listed = assetsOf(n).filter((a) => a.base);
+      expect(listed.map((a) => a.id).sort()).toEqual(REMOTE[n].assets.map((t) => t.symbol).sort());
       for (const a of listed) {
         const t = REMOTE[n].assets.find((x) => x.symbol === a.id)!;
-        expect([a.base!.address.toLowerCase(), a.base!.decimals, a.limitUsdc], a.id).toEqual([t.token.toLowerCase(), t.decimals, t.maxBuy]);
+        expect([a.base!.address.toLowerCase(), a.base!.decimals], a.id).toEqual([t.token.toLowerCase(), t.decimals]);
+        // An asset that also trades on Stellar takes its Base limit from the quote.
+        if (a.route === "base") expect(a.limitUsdc, a.id).toBe(t.maxBuy);
       }
     }
   });
@@ -40,6 +42,12 @@ describe("asset list", () => {
     expect(matchStellar("mainnet", "EURC", "GAJXGKLU3WR5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWCFAKEFAKEFA")).toBeUndefined();
     expect(matchStellar("testnet", "EURC", EURC)).toBeUndefined();
     expect(matchStellar("mainnet", undefined, undefined)?.id).toBe("XLM");
+  });
+
+  it("knows which assets trade on both chains", () => {
+    for (const n of ["mainnet", "testnet"] as const) expect(assetsOf(n).filter((a) => routesOf(a).length > 1).map((a) => a.id)).toEqual(["EURC"]);
+    expect(routesOf(assetOf("mainnet", "PAXG")!)).toEqual(["base"]);
+    expect(routesOf(assetOf("mainnet", "CETES")!)).toEqual(["stellar"]);
   });
 
   it("searches by ticker, name and category", () => {

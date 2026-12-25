@@ -2,7 +2,7 @@
 /** Everything a market order needs, shared by the Swap card and the Spot ticket. */
 import { useEffect, useRef, useState } from "react";
 import { useConnect } from "@/components/wallet/useConnect";
-import { USDC, type Asset } from "@/lib/assets";
+import { routesOf, USDC, type Asset } from "@/lib/assets";
 import { friendlyError } from "@/lib/chain/errors";
 import { executeRouter } from "@/lib/chain/router";
 import { executePath } from "@/lib/chain/stellar";
@@ -14,7 +14,8 @@ import { balanceOf } from "@/lib/horizon";
 import { setNetwork, useNetwork } from "@/lib/network";
 import { remote, RemoteUnavailableError, type RemoteHolding, type RemoteOrder } from "@/lib/remote";
 import { useSlippage } from "@/lib/settings";
-import { getQuote, type Quote } from "@/lib/trade/quote";
+import { compareRoutes } from "@/lib/trade/best";
+import { getQuotes, type Quote, type RouteOption } from "@/lib/trade/quote";
 import { impactPct, orderProblem, walletProblem, type Problem, type Side } from "@/lib/trade/rules";
 import { toast, updateToast } from "@/lib/toast";
 import { useDebounced } from "./useDebounced";
@@ -70,26 +71,38 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
   const available = remote.availability(n);
   const closed = asset.route === "base" && !available.ready;
   // Real prices are shown even while orders are closed, when the route can quote.
-  const key = valid ? `quote:${n}:${asset.id}:${side}:${settledAmount}:${slippageBps}:${asset.route === "base" ? (w.address ?? "") : ""}` : null;
-  const q = useQuery<Quote | null>(key, () => getQuote({ network: n, asset, side, amount: settledAmount, slippageBps, address: w.address }), { refreshMs: QUOTE_REFRESH_MS });
+  const key = valid ? `quote:${n}:${asset.id}:${side}:${settledAmount}:${slippageBps}:${asset.base ? (w.address ?? "") : ""}` : null;
+  const q = useQuery<RouteOption[]>(key, () => getQuotes({ network: n, asset, side, amount: settledAmount, slippageBps, address: w.address }), { refreshMs: QUOTE_REFRESH_MS });
 
   const cannotQuote = q.error instanceof RemoteUnavailableError;
-  const quote = settled && !q.error ? (q.data ?? undefined) : undefined;
+  // The token being sold can sit on either chain, and only what is there can be sold there.
+  const onStellar = asset.route === "stellar" && account.data ? Number(balanceOf(account.data, asset)?.available ?? 0) : undefined;
+  const onBase = asset.base && holdings.data ? Number(holdings.data.find((h) => h.assetId === asset.id)?.amount ?? 0) : undefined;
+  const compared =
+    settled && !q.error && q.data
+      ? compareRoutes(q.data, { side, amountIn: Number(settledAmount), held: { stellar: onStellar, base: onBase }, open: ordersEnabled(n) && !available.ready ? ["stellar"] : ["stellar", "base"], test: asset.test, stellarLimit: asset.limitUsdc })
+      : [];
+  const quote = compared[0]?.quote ?? undefined;
+  /** The asset on the chain that won, or on the one where the user holds more of it. */
+  const home = side === "sell" && routesOf(asset).length > 1 && (onBase ?? 0) > (onStellar ?? 0) ? "base" : asset.route;
+  const route = quote?.route ?? home;
+  // The listed limit is for the asset's home. On Base the quote brings its own.
+  const routed: Asset = { ...asset, route, limitUsdc: route === asset.route ? asset.limitUsdc : undefined };
   const loading = Number(clean) > 0 && (!settled || q.loading);
-  const noRoute = settled && valid && q.data === null && !q.loading && !q.error;
+  const noRoute = settled && valid && !!q.data && !quote && !q.loading && !q.error;
   const price = stats[asset.id]?.price ?? null;
   const amountIn = Number(clean || NaN);
   const usd = side === "buy" ? amountIn : quote ? quote.received : price === null ? null : amountIn * price;
   // Test pools keep the price they were opened with, so comparing them with the real market says nothing.
   const reference = asset.test ? undefined : references.data?.[asset.id];
   const offReference = quote && reference ? impactPct(side, quote.amountIn, quote.received, reference.price) : null;
-  const problem: Problem | null = orderProblem({ asset, side, amountIn, usd: Number.isFinite(usd) ? usd : null, impact: quote?.impact ?? null, offReference, maxUsdc: quote?.maxUsdc });
+  const problem: Problem | null = orderProblem({ asset: routed, side, amountIn, usd: Number.isFinite(usd) ? usd : null, impact: quote?.impact ?? null, offReference, maxUsdc: quote?.maxUsdc });
 
   // What the user pays with, and what is left of it.
-  const pay = side === "buy" ? USDC[n] : asset;
+  const pay = side === "buy" ? USDC[n] : routed;
   const payLine = balanceOf(account.data, pay);
   const balance = pay.route === "base" ? (holdings.data?.find((h) => h.assetId === pay.id)?.amount ?? (holdings.data ? "0" : undefined)) : account.data ? (payLine?.available ?? "0") : undefined;
-  const receive = side === "buy" ? asset : USDC[n];
+  const receive = side === "buy" ? routed : USDC[n];
   const canReceive = receive.route === "base" || !!balanceOf(account.data, receive);
   const xlm = Number(account.data?.balances.find((b) => !b.issuer)?.available ?? 0);
   const issue = account.data && balance !== undefined ? walletProblem({ exists: account.data.exists, available: Number(balance), spendableXlm: xlm, canReceive }, amountIn || 0) : null;
@@ -167,6 +180,7 @@ export function useMarketOrder({ asset, side, amount, onDone }: { asset: Asset; 
   return {
     network: net,
     quote,
+    compared,
     loading,
     error: settled && !cannotQuote ? q.error : undefined,
     refetch: q.refetch,

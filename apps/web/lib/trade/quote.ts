@@ -1,6 +1,7 @@
 /** One quote shape for every route, so the screens do not care where an order is filled. */
+import { QuoteError } from "@overseas/sdk";
 import { afterSlippage, fromUnits, toUnits } from "../amount";
-import { USDC, type Asset } from "../assets";
+import { routesOf, USDC, type Asset, type RouteKind } from "../assets";
 import { quoteRouter, routerHas, type RouterQuote } from "../chain/router";
 import type { PathOrder } from "../chain/stellar";
 import type { NetworkId } from "../config";
@@ -16,6 +17,8 @@ export interface Fee {
 }
 
 interface Common {
+  /** The chain this quote is filled on. */
+  route: RouteKind;
   amountIn: number;
   /** After every fee. */
   received: number;
@@ -49,9 +52,43 @@ const feeText = (n: number) => (n === 0 ? "Free" : `${n < 0.01 ? n.toFixed(4) : 
 
 const VENUES = { soroswap: "Soroswap", aquarius: "Aquarius" };
 
+/** What one chain offers for an order. */
+export interface RouteOption {
+  route: RouteKind;
+  /** Null when this chain cannot fill the order. */
+  quote: Quote | null;
+  /** Why there is no quote, in a few words. */
+  note?: string;
+}
+
+/** A slow chain must not hold up the price from the other one. */
+const COMPARE_TIMEOUT_MS = 6_000;
+
+/** Asks every chain that trades the asset. Fails only when none has a price and at least one gave a reason. */
+export async function getQuotes(r: QuoteRequest): Promise<RouteOption[]> {
+  const routes = routesOf(r.asset);
+  const asked = routes.map((route) => quoteOn(r, route));
+  const results = await Promise.allSettled(routes.length > 1 ? asked.map((p) => within(p, COMPARE_TIMEOUT_MS)) : asked);
+  const failed = results.find((x) => x.status === "rejected");
+  if (failed && !results.some((x) => x.status === "fulfilled" && x.value)) throw failed.reason;
+  return results.map((x, i) => {
+    const route = routes[i]!;
+    if (x.status === "fulfilled") return x.value ? { route, quote: x.value } : { route, quote: null, note: "Cannot fill this amount" };
+    return { route, quote: null, note: x.reason instanceof QuoteError ? NOTES[x.reason.code] : "No price right now" };
+  });
+}
+
+const NOTES: Record<QuoteError["code"], string> = { "too-small": "Amount is too small", "too-large": "Amount is too large", "no-liquidity": "Cannot fill this amount" };
+
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error("No answer in time")), ms)));
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 /** Null means nobody can fill this amount right now. */
-export async function getQuote(r: QuoteRequest): Promise<Quote | null> {
-  if (r.asset.route === "base") return remoteQuote(r);
+function quoteOn(r: QuoteRequest, route: RouteKind): Promise<Quote | null> {
+  if (route === "base") return remoteQuote(r);
   return r.network === "testnet" && routerHas(r.asset.code) ? testnetQuote(r) : pathQuote(r);
 }
 
@@ -70,6 +107,7 @@ async function pathQuote({ network, asset, side, amount, slippageBps }: QuoteReq
   const net = (v: bigint) => Number(fromUnits(buy ? v : v - fee));
   return {
     kind: "path",
+    route: "stellar",
     amountIn: Number(amount),
     received: net(gross),
     minimum: net(minimum),
@@ -89,6 +127,7 @@ async function testnetQuote({ asset, side, amount, slippageBps }: QuoteRequest):
   if (!q) return null;
   return {
     kind: "router",
+    route: "stellar",
     amountIn: q.amountIn,
     received: q.received,
     minimum: q.minimum,
@@ -105,6 +144,7 @@ async function remoteQuote({ network, asset, side, amount, slippageBps, address 
   const q = await remote.quote({ network, assetId: asset.id, side, amountIn: amount, slippageBps, stellarAddress: address });
   return {
     kind: "remote",
+    route: "base",
     amountIn: Number(q.amountIn),
     received: Number(q.received),
     minimum: Number(q.minimum),

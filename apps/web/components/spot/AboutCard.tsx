@@ -20,7 +20,7 @@ export function AboutCard({ asset }: { asset: Asset }) {
       </div>
       <dl>
         <dt>Sits on</dt>
-        <dd>{base ? "Base" : "Stellar"}</dd>
+        <dd>{base ? "Base" : asset.base ? "Stellar or Base" : "Stellar"}</dd>
         <dt>Largest order</dt>
         <dd className="num">{asset.limitUsdc ? fmtUsd(asset.limitUsdc, 0) : "No limit"}</dd>
       </dl>
@@ -43,7 +43,11 @@ export function AboutCard({ asset }: { asset: Asset }) {
           </ul>
         </details>
       ) : (
-        <p className="help">Held in your own Stellar wallet. The swap settles in one Stellar transaction.</p>
+        <p className="help">
+          {asset.base
+            ? `Each order goes to the chain with the better price. Bought on Stellar, ${asset.code} sits in your Stellar wallet. Bought on Base, it sits there in an account that only your Stellar wallet controls.`
+            : "Held in your own Stellar wallet. The swap settles in one Stellar transaction."}
+        </p>
       )}
     </section>
   );

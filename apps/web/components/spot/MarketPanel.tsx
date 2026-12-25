@@ -24,6 +24,7 @@ export function MarketPanel({ asset, address, onPrice }: { asset: Asset; address
       {tab === "book" && <Book asset={asset} onPrice={onPrice} />}
       {tab === "trades" && <Trades asset={asset} />}
       {tab === "orders" && (asset.route === "base" ? <BaseOrders address={address} asset={asset} /> : <OpenOrders asset={asset} />)}
+      {tab === "orders" && asset.route === "stellar" && asset.base && <BaseOrders address={address} asset={asset} />}
     </section>
   );
 }

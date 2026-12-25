@@ -3,7 +3,7 @@
 #
 #   scripts/deploy-remote.sh stellar   gateway on Stellar (works before the router exists: its address is known)
 #   scripts/deploy-remote.sh base      router on Base Sepolia (needs a little Base Sepolia ETH)
-#   scripts/deploy-remote.sh markets   demo tokens and pools, then lists them in the gateway
+#   scripts/deploy-remote.sh markets [SYMBOL]   demo tokens and pools, then lists them in the gateway
 #
 # Needs .env.testnet with BASE_SEPOLIA_KEY and BASE_SEPOLIA_ADDRESS. Results go to deployments/base-sepolia.json.
 # To rehearse on a local copy of Base Sepolia, set BASE_SEPOLIA_RPC and REMOTE_DEPLOYMENT.
@@ -63,8 +63,9 @@ deploy_base() {
 }
 
 deploy_markets() {
-  local gateway; gateway="$(get gateway)"
+  local only="${1:-}" gateway; gateway="$(get gateway)"
   while read -r symbol decimals price; do
+    [ -z "$only" ] || [ "$only" = "$symbol" ] || continue
     local log token pool
     log="$(cd "$ROOT/packages/evm" && SYMBOL=$symbol DECIMALS=$decimals PRICE=$price DEPTH="${DEPTH:-300000000}" "$FORGE" script \
       script/DemoMarkets.s.sol:DemoMarkets --rpc-url $RPC --private-key "$BASE_SEPOLIA_KEY" --broadcast --slow)"
@@ -76,6 +77,7 @@ deploy_markets() {
     echo "$symbol $token pool $pool"
   done <<MARKETS
 PAXG 18 3588600000
+EURC 6 1069000
 ZCHF 18 1155000
 XSGD 6 769500
 tGBP 18 1280000
@@ -85,6 +87,6 @@ MARKETS
 case "${1:-}" in
   stellar) deploy_stellar ;;
   base) deploy_base ;;
-  markets) deploy_markets ;;
+  markets) deploy_markets "${2:-}" ;;
   *) grep '^#  ' "$0"; exit 1 ;;
 esac

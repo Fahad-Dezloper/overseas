@@ -161,6 +161,6 @@ describe("network settings", () => {
     expect(REMOTE.mainnet.stellar.gateway).toBeNull();
     expect(REMOTE.mainnet.base.router).toBeNull();
     expect(REMOTE.testnet.assets.every((a) => a.demo && a.maxBuy <= 100)).toBe(true);
-    expect(REMOTE.mainnet.assets.map((a) => a.symbol)).toEqual(["PAXG", "ZCHF", "XSGD", "tGBP"]);
+    expect(REMOTE.mainnet.assets.map((a) => a.symbol)).toEqual(["PAXG", "EURC", "ZCHF", "XSGD", "tGBP"]);
   });
 });

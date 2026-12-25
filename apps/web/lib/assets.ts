@@ -18,7 +18,7 @@ export interface Asset {
   name: string;
   category: Category;
   logo: string;
-  /** Where the asset is traded and held. */
+  /** Where the asset is traded and held. An asset with both `stellar` and `base` trades on both, and this is its home. */
   route: RouteKind;
   /** Decimals used when showing its price in dollars. */
   dp: number;
@@ -72,12 +72,16 @@ const BASE_TEST_ASSETS: Asset[] = BASE_ASSETS.flatMap((a) => {
   return t ? [{ ...a, limitUsdc: t.maxBuy, test: true, about: `Test version of ${a.code} on Base Sepolia. It has no value.`, base: { ...a.base!, address: t.token, decimals: t.decimals } }] : [];
 });
 
+const euroOnBase = REMOTE.testnet.assets.find((x) => x.symbol === "EURC");
+const testEuro = euroOnBase && { address: euroOnBase.token, decimals: euroOnBase.decimals, pool: euroOnBase.pools[0]! };
+
 const LISTS: Record<NetworkId, Asset[]> = {
   mainnet: [
     BASE_ASSETS[0]!,
     {
       id: "EURC", code: "EURC", name: "Euro", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Euro token issued by Circle.", feed: { address: "0x9867186e52d2F1C2c565CDA6E747101Fa56501e0", heartbeat: 3_600 }, limitUsdc: 25_000,
       stellar: { code: "EURC", issuer: "GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2" },
+      base: { address: "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", decimals: 6, pool: "0x6eaec4f69c92bd16a4b018ceb6fe7a446a113598" },
     },
     ...BASE_ASSETS.slice(1),
     {
@@ -90,11 +94,14 @@ const LISTS: Record<NetworkId, Asset[]> = {
   ],
   testnet: [
     { id: "GOLD", code: "GOLD", name: "Gold, test", category: "gold", logo: "/tokens/paxg.png", route: "stellar", dp: 2, about: "Demo gold issued by Overseas. It has no value.", stellar: { code: "GOLD", issuer: DEMO_ISSUER }, test: true },
-    { id: "EURC", code: "EURC", name: "Euro, test", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by Overseas. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, test: true },
+    { id: "EURC", code: "EURC", name: "Euro, test", category: "currency", logo: "/tokens/eurc.png", route: "stellar", dp: 4, about: "Demo euro issued by Overseas. It has no value.", stellar: { code: "EURC", issuer: DEMO_ISSUER }, base: testEuro, test: true },
     { id: "CETES", code: "CETES", name: "Mexican treasuries, test", category: "bond", logo: "/tokens/cetes.png", route: "stellar", dp: 5, about: "Demo bond issued by Overseas. It has no value.", stellar: { code: "CETES", issuer: DEMO_ISSUER }, test: true },
     ...BASE_TEST_ASSETS,
   ],
 };
+
+/** Every chain where the asset can be traded, its home first. */
+export const routesOf = (a: Asset): RouteKind[] => (a.route === "base" ? ["base"] : a.base ? ["stellar", "base"] : ["stellar"]);
 
 /** Assets that trade against USDC. */
 export const assetsOf = (n: NetworkId): Asset[] => LISTS[n];

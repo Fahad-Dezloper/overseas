@@ -19,7 +19,7 @@ Limits are the largest order that kept total cost near 0.5% on 23 December. The 
 
 | Asset | Token | Route | Limit (USDC) |
 |---|---|---|---|
-| Euro | EURC (Circle) | Stellar | 25,000 |
+| Euro | EURC (Circle) | Stellar or Base, whichever is better | 25,000 on Stellar, 50,000 on Base |
 | US treasuries | USTRY (Etherfuse) | Stellar | 100,000 |
 | Mexican treasuries | CETES (Etherfuse) | Stellar | 100,000 |
 | Brazilian treasuries | TESOURO (Etherfuse) | Stellar | 25,000 |
