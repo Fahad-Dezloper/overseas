@@ -34,7 +34,7 @@
      "Stellar trades about two hundred thousand."
     ],
     [
-     26.5,
+     26.6,
      "And the money is already here: over four hundred million USDC."
     ]
    ]
@@ -42,14 +42,14 @@
   {
    "id": "solution",
    "name": "The solution",
-   "at": 31.1,
+   "at": 31.2,
    "say": [
     [
-     31.4,
+     31.5,
      "Others raise liquidity for a new exchange. But this is an engineering problem, not a liquidity problem."
     ],
     [
-     38.1,
+     38.2,
      "So we connect Stellar to markets that already exist. You pay in USDC, and own the real token."
     ]
    ]
@@ -57,18 +57,18 @@
   {
    "id": "route",
    "name": "How it works",
-   "at": 45.4,
+   "at": 45.5,
    "say": [
     [
-     45.7,
+     45.8,
      "You sign once. We compare Stellar and Base, after every fee."
     ],
     [
-     50.0,
+     50.1,
      "If Stellar is better, it lands in your wallet."
     ],
     [
-     53.8,
+     54.0,
      "If not, Circle carries your dollars and order to Base."
     ]
    ]
@@ -76,69 +76,69 @@
   {
    "id": "control",
    "name": "Who controls it",
-   "at": 58.1,
+   "at": 58.2,
    "say": [
     [
-     58.4,
-     "Who controls the money there? Only you."
+     58.5,
+     "Here's the hard engineering part. One Stellar signature has to control an account on another chain."
     ],
     [
-     61.1,
+     64.7,
      "Our Stellar contract takes only orders you signed, and Circle confirms the wallet."
     ],
     [
-     66.5,
+     70.1,
      "Our Base contract checks that, and your account there has no key."
     ],
     [
-     71.5,
-     "Without your Stellar signature, it can't spend a cent."
+     75.1,
+     "Without your Stellar signature, it can't spend a cent. Not even we can move it."
     ]
    ]
   },
   {
    "id": "demo",
    "name": "Live demo",
-   "at": 75.3,
+   "at": 81.3,
    "say": [
     [
-     75.6,
+     81.6,
      "Let me show you. I connect my Stellar wallet."
     ],
     [
-     78.7,
+     84.7,
      "I have a hundred USDC, and nothing on Base."
     ],
     [
-     81.7,
+     87.7,
      "First, euros. Stellar has the best price."
     ],
     [
-     84.9,
+     90.9,
      "One signature, and the euros are mine."
     ],
     [
-     87.7,
+     93.7,
      "Now gold. This one trades on Base, so the order goes there."
     ],
     [
-     92.2,
+     98.2,
      "I still sign once, on Stellar. Circle moves the dollars, and Base buys the gold."
     ],
     [
-     97.9,
+     103.9,
      "Here it is, in my own account on Base."
     ],
     [
-     101.3,
+     107.3,
      "Only my Stellar wallet can move it."
     ],
     [
-     104.5,
+     110.5,
      "So I sell it, with the same wallet."
     ],
     [
-     107.9,
+     113.9,
      "And my dollars come home to Stellar."
     ]
    ]
@@ -146,48 +146,29 @@
   {
    "id": "chain",
    "name": "The proof",
-   "at": 112.3,
+   "at": 118.3,
    "say": [
     [
-     112.6,
+     118.6,
      "Check it yourself. Here's my order on Stellar, signed once."
     ],
     [
-     116.6,
+     122.6,
      "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."
-    ]
-   ]
-  },
-  {
-   "id": "inside",
-   "name": "What's inside",
-   "at": 121.9,
-   "say": [
-    [
-     122.2,
-     "And it's a full exchange. Market and limit orders, on both chains."
-    ],
-    [
-     126.9,
-     "Gold, six currencies and three treasuries. Bad prices get refused."
-    ],
-    [
-     131.2,
-     "And developers can build on all of it."
     ]
    ]
   },
   {
    "id": "new",
    "name": "Why forex belongs on Stellar",
-   "at": 134.6,
+   "at": 127.9,
    "say": [
     [
-     134.9,
+     128.2,
      "Why Stellar? Forex needs rules, and here they're built in."
     ],
     [
-     138.8,
+     132.2,
      "Real-world assets here grew from under one billion dollars to about six this year."
     ]
    ]
@@ -195,14 +176,14 @@
   {
    "id": "proof",
    "name": "What works today",
-   "at": 144.6,
+   "at": 138.0,
    "say": [
     [
-     144.9,
-     "Buying, selling and refunds work today."
+     138.3,
+     "This is built, and it works today. Buying, selling and refunds."
     ],
     [
-     147.3,
+     142.6,
      "We've tested with real gold markets, on a local copy of Base. Real money goes live after a security audit."
     ]
    ]
@@ -210,19 +191,23 @@
   {
    "id": "close",
    "name": "How it earns, and close",
-   "at": 155.4,
+   "at": 150.7,
    "say": [
     [
-     155.7,
+     151.0,
      "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base."
     ],
     [
-     161.9,
+     157.3,
      "Ten percent of that sixteen million a day would earn us about a million dollars a year."
     ],
     [
-     168.8,
-     "And our fees come home to Stellar in USDC. When we earn, the network grows."
+     164.2,
+     "We'll bring our fees home to Stellar, so when we earn, the network grows."
+    ],
+    [
+     170.0,
+     "This is the working core. Next, we make it a full exchange."
     ],
     [
      175.0,

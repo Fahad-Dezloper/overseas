@@ -15,10 +15,10 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and cur
  "If Stellar is better, it lands in your wallet.",
  "If not, Circle carries your dollars and order to Base."]),
 ("control","Who controls it",[
- "Who controls the money there? Only you.",
+ "Here's the hard engineering part. One Stellar signature has to control an account on another chain.",
  "Our Stellar contract takes only orders you signed, and Circle confirms the wallet.",
  "Our Base contract checks that, and your account there has no key.",
- "Without your Stellar signature, it can't spend a cent."]),
+ "Without your Stellar signature, it can't spend a cent. Not even we can move it."]),
 ("demo","Live demo",[
  (0.3,"Let me show you. I connect my Stellar wallet."),
  (3.4,"I have a hundred USDC, and nothing on Base."),
@@ -33,20 +33,17 @@ S=[("title","Title",["Hi, I'm Fahad. This is Overseas Exchange. Buy gold and cur
 ("chain","The proof",[
  "Check it yourself. Here's my order on Stellar, signed once.",
  "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."]),
-("inside","What's inside",[
- "And it's a full exchange. Market and limit orders, on both chains.",
- "Gold, six currencies and three treasuries. Bad prices get refused.",
- "And developers can build on all of it."]),
 ("new","Why forex belongs on Stellar",[
  "Why Stellar? Forex needs rules, and here they're built in.",
  "Real-world assets here grew from under one billion dollars to about six this year."]),
 ("proof","What works today",[
- "Buying, selling and refunds work today.",
+ "This is built, and it works today. Buying, selling and refunds.",
  "We've tested with real gold markets, on a local copy of Base. Real money goes live after a security audit."]),
 ("close","How it earns, and close",[
  "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base.",
  "Ten percent of that sixteen million a day would earn us about a million dollars a year.",
- "And our fees come home to Stellar in USDC. When we earn, the network grows.",
+ "We'll bring our fees home to Stellar, so when we earn, the network grows.",
+ "This is the working core. Next, we make it a full exchange.",
  "Overseas Exchange. Stellar moves the world's money. Now it can trade it."])]
 DEMO=37.0;END=180.0;n=lambda s:len(s.split());t=0;scenes=[]
 other=sum(n(l) for i,_,L in S if i!="demo" for l in L);lines=sum(len(L) for i,_,L in S if i!="demo");GAP=.35  # a breath after each line
