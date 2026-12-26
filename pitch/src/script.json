@@ -1,5 +1,5 @@
 {
- "length": 180,
+ "length": 232.5,
  "scenes": [
   {
    "id": "title",
@@ -8,152 +8,168 @@
    "say": [
     [
      0.3,
-     "Hi, I'm Fahad. This is Overseas Exchange. Buy gold and currencies from a Stellar wallet, and really own them."
+     "Hi, I'm Fahad, and this is what I've built: Overseas Exchange."
+    ],
+    [
+     4.6,
+     "Buy gold and forex on Stellar, at the best price across chains."
     ]
    ]
   },
   {
    "id": "problem",
    "name": "The problem",
-   "at": 7.7,
+   "at": 9.5,
    "say": [
     [
-     8.0,
+     9.8,
      "Forex is the biggest market in the world. Over nine trillion dollars a day."
     ],
     [
-     13.5,
-     "But on chain, ninety-nine percent of stablecoin money is still US dollars."
+     15.2,
+     "It's moving on chain. Other chains trade about sixteen million dollars of currencies and gold a day."
     ],
     [
-     18.5,
-     "Other chains trade about sixteen million dollars a day of currencies and metals."
-    ],
-    [
-     23.9,
+     22.0,
      "Stellar trades about two hundred thousand."
     ],
     [
-     26.6,
-     "And the money is already here: over four hundred million USDC."
+     24.7,
+     "But the money is here. Stellar already holds over four hundred million dollars in USDC."
+    ],
+    [
+     30.8,
+     "So the money is on Stellar, and the markets are on other chains."
     ]
    ]
   },
   {
    "id": "solution",
    "name": "The solution",
-   "at": 31.2,
+   "at": 36.1,
    "say": [
     [
-     31.5,
-     "Others raise liquidity for a new exchange. But this is an engineering problem, not a liquidity problem."
+     36.4,
+     "Most would launch a new exchange, and raise liquidity from zero."
     ],
     [
-     38.2,
-     "So we connect Stellar to markets that already exist. You pay in USDC, and own the real token."
+     40.6,
+     "But the liquidity already exists. Only the connection is missing, and that's an engineering problem."
+    ],
+    [
+     46.7,
+     "So Overseas is a cross-chain exchange. It connects Stellar to markets that already have liquidity, and you never leave Stellar."
     ]
    ]
   },
   {
    "id": "route",
    "name": "How it works",
-   "at": 45.5,
+   "at": 54.7,
    "say": [
     [
-     45.8,
-     "You sign once. We compare Stellar and Base, after every fee."
+     55.0,
+     "You sign once, and we compare prices across chains, after every fee."
     ],
     [
-     50.1,
-     "If Stellar is better, it lands in your wallet."
+     59.6,
+     "If Stellar is better, the token lands in your wallet."
     ],
     [
-     54.0,
-     "If not, Circle carries your dollars and order to Base."
+     63.8,
+     "If not, Circle carries your dollars and order across."
+    ],
+    [
+     67.6,
+     "We start with Base, because gold, francs and pounds already trade there, for about two cents in network cost. More chains come next."
     ]
    ]
   },
   {
    "id": "control",
    "name": "Who controls it",
-   "at": 58.2,
+   "at": 76.7,
    "say": [
     [
-     58.5,
-     "Here's the hard engineering part. One Stellar signature has to control an account on another chain."
+     77.0,
+     "Here's the hardest engineering part: one Stellar signature has to control an account on another chain."
     ],
     [
-     64.7,
-     "Our Stellar contract takes only orders you signed, and Circle confirms the wallet."
+     83.2,
+     "Since May, Stellar makes this possible. Our contract sends your dollars and signed order together."
     ],
     [
-     70.1,
-     "Our Base contract checks that, and your account there has no key."
+     89.3,
+     "Circle takes them to Base, and proves which wallet sent them."
     ],
     [
-     75.1,
-     "Without your Stellar signature, it can't spend a cent. Not even we can move it."
+     93.8,
+     "Our Base contract checks that proof, and buys for your account."
+    ],
+    [
+     98.4,
+     "That account has no key. Without your Stellar signature, not even we can move it."
     ]
    ]
   },
   {
    "id": "demo",
    "name": "Live demo",
-   "at": 81.3,
+   "at": 104.5,
    "say": [
     [
-     81.6,
-     "Let me show you. I connect my Stellar wallet."
-    ],
-    [
-     84.7,
-     "I have a hundred USDC, and nothing on Base."
-    ],
-    [
-     87.7,
-     "First, euros. Stellar has the best price."
-    ],
-    [
-     90.9,
-     "One signature, and the euros are mine."
-    ],
-    [
-     93.7,
-     "Now gold. This one trades on Base, so the order goes there."
-    ],
-    [
-     98.2,
-     "I still sign once, on Stellar. Circle moves the dollars, and Base buys the gold."
-    ],
-    [
-     103.9,
-     "Here it is, in my own account on Base."
-    ],
-    [
-     107.3,
-     "Only my Stellar wallet can move it."
+     104.9,
+     "Let me show you. This is the Swap page, and I connect my Stellar wallet."
     ],
     [
      110.5,
-     "So I sell it, with the same wallet."
+     "I have a hundred USDC, ready to trade."
     ],
     [
-     113.9,
-     "And my dollars come home to Stellar."
+     114.3,
+     "First, twenty dollars of euros. We check both chains, and Stellar has the best price."
+    ],
+    [
+     121.5,
+     "I sign once, and the euros are in my wallet."
+    ],
+    [
+     127.1,
+     "Now gold. Its market is on Base, so that's where the order goes."
+    ],
+    [
+     134.7,
+     "But I still sign once, on Stellar. Circle moves my dollars to Base, and our contract there buys the gold."
+    ],
+    [
+     143.3,
+     "Here it is, in my own account on Base."
+    ],
+    [
+     147.9,
+     "So now I hold euros on Stellar and gold on Base, and only my Stellar wallet can move them."
+    ],
+    [
+     155.9,
+     "Let me sell the gold, with the same wallet."
+    ],
+    [
+     161.7,
+     "It's sold on Base, and my dollars come home to Stellar."
     ]
    ]
   },
   {
    "id": "chain",
    "name": "The proof",
-   "at": 118.3,
+   "at": 170.5,
    "say": [
     [
-     118.6,
+     170.8,
      "Check it yourself. Here's my order on Stellar, signed once."
     ],
     [
-     122.6,
+     174.7,
      "Twelve seconds later, the same order on Base. Twenty dollars in, gold out."
     ]
    ]
@@ -161,14 +177,14 @@
   {
    "id": "new",
    "name": "Why forex belongs on Stellar",
-   "at": 127.9,
+   "at": 180.0,
    "say": [
     [
-     128.2,
+     180.3,
      "Why Stellar? Forex needs rules, and here they're built in."
     ],
     [
-     132.2,
+     184.1,
      "Real-world assets here grew from under one billion dollars to about six this year."
     ]
    ]
@@ -176,14 +192,14 @@
   {
    "id": "proof",
    "name": "What works today",
-   "at": 138.0,
+   "at": 189.8,
    "say": [
     [
-     138.3,
+     190.1,
      "This is built, and it works today. Buying, selling and refunds."
     ],
     [
-     142.6,
+     194.4,
      "We've tested with real gold markets, on a local copy of Base. Real money goes live after a security audit."
     ]
    ]
@@ -191,26 +207,26 @@
   {
    "id": "close",
    "name": "How it earns, and close",
-   "at": 150.7,
+   "at": 202.4,
    "say": [
     [
-     151.0,
+     202.7,
      "Small Stellar orders are free. Then a tenth of a percent, and a fifth on Base."
     ],
     [
-     157.3,
+     208.9,
      "Ten percent of that sixteen million a day would earn us about a million dollars a year."
     ],
     [
-     164.2,
+     215.7,
      "We'll bring our fees home to Stellar, so when we earn, the network grows."
     ],
     [
-     170.0,
+     221.4,
      "This is the working core. Next, we make it a full exchange."
     ],
     [
-     175.0,
+     226.3,
      "Overseas Exchange. Stellar moves the world's money. Now it can trade it."
     ]
    ]

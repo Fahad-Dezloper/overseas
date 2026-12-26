@@ -21,8 +21,8 @@ button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}#seek{flex:1;m
 #count{position:fixed;inset:0;display:none;place-items:center;font-size:30vh;font-weight:600;background:#0a0a0ae6;z-index:9}
 </style>
 <body><div id="app"><main id="text"><div id="roll"></div></main>
-<aside id="side"><video id="v" src="Overseas-pitch.mp4" muted playsinline preload="auto"></video><div id="clock">3:00</div><div><div id="scene" style="font-size:22px;font-weight:600"></div><div id="next" class="m"></div></div><div id="msg" class="m">Space: start or pause. Left and right arrows: previous or next section. Click a line to jump to it. While paused, scroll to read ahead. Your lines turn white at the right speed.</div></aside>
-<div id="bar"><button class="go" id="play">Start</button><button id="restart">Restart</button><input id="seek" type="range" min="0" max="180" step="0.1" value="0" aria-label="Position"><button id="open">Open audience window</button><button id="back">Video behind text</button><button id="mirror">Mirror</button><button id="less" aria-label="Smaller text">A-</button><button id="more" aria-label="Bigger text">A+</button></div></div><div id="count"></div>
+<aside id="side"><video id="v" src="Overseas-pitch.mp4" muted playsinline preload="auto"></video><div id="clock">3:53</div><div><div id="scene" style="font-size:22px;font-weight:600"></div><div id="next" class="m"></div></div><div id="msg" class="m">Space: start or pause. Left and right arrows: previous or next section. Click a line to jump to it. While paused, scroll to read ahead. Your lines turn white at the right speed.</div></aside>
+<div id="bar"><button class="go" id="play">Start</button><button id="restart">Restart</button><input id="seek" type="range" min="0" max="232.5" step="0.1" value="0" aria-label="Position"><button id="open">Open audience window</button><button id="back">Video behind text</button><button id="mirror">Mirror</button><button id="less" aria-label="Smaller text">A-</button><button id="more" aria-label="Bigger text">A+</button></div></div><div id="count"></div>
 <script>
 const S=/*SCRIPT*/,$=i=>document.getElementById(i),v=$("v");
 if(location.hash==="#show"){ // the clean window the audience sees: only follows the teleprompter
@@ -32,7 +32,7 @@ if(location.hash==="#show"){ // the clean window the audience sees: only follows
 }else{
  const L=[],roll=$("roll");
  S.scenes.forEach((s,k)=>{const h=document.createElement("h2");h.textContent=`${k+1}. ${s.name}`;roll.append(h);for(const[t,text]of s.say){const p=document.createElement("p"),w=text.split(" ");w.forEach((x,i)=>{const b=document.createElement("b");b.textContent=x;p.append(b,i<w.length-1?" ":"")});p.onclick=()=>jump(t);roll.append(p);L.push({t,p,n:w.length,s:k});}});
- L.forEach((l,i)=>{const end=L[i+1]?.t??S.length;l.d=Math.min(end-l.t-.15,l.n/2.5);const gap=end-l.t-l.d;if(gap>1.6&&L[i+1]){const e=document.createElement("i");e.textContent=`pause ${Math.round(gap)} seconds`;l.p.after(e);}});
+ L.forEach((l,i)=>{const end=L[i+1]?.t??S.length;l.d=Math.min(end-l.t-.15,l.n/2.4);const gap=end-l.t-l.d;if(gap>1.6&&L[i+1]){const e=document.createElement("i");e.textContent=`pause ${Math.round(gap)} seconds`;l.p.after(e);}});
  let show=null,counting=0,last=-1,look=0;
  const send=()=>show&&!show.closed&&show.postMessage({t:v.currentTime,on:!v.paused},"*");
  const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
