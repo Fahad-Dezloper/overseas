@@ -1,7 +1,7 @@
 """The words of the pitch. Works out when each line is said and writes script.json."""
 import json,pathlib
 S=[("title","Title",[
- "Hi, I'm Fahad, and this is what I've built: Overseas Exchange.",
+ "Hi, I'm Fahad, and this is what we've built: Overseas Exchange.",
  "Buy gold and forex on Stellar, at the best price across chains."]),
 ("problem","The problem",[
  "Forex is the biggest market in the world. Over nine trillion dollars a day.",

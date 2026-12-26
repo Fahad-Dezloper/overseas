@@ -4,7 +4,7 @@
 
 ## 1. Title (0:00 to 0:09)
 
-Hi, I'm Fahad, and this is what I've built: Overseas Exchange. Buy gold and forex on Stellar, at the best price across chains.
+Hi, I'm Fahad, and this is what we've built: Overseas Exchange. Buy gold and forex on Stellar, at the best price across chains.
 
 ## 2. The problem (0:09 to 0:36)
 
