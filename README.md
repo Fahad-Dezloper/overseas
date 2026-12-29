@@ -72,6 +72,8 @@ An order that does not fill pays no platform fee. A refunded purchase still pays
 
 ## How to run
 
+Step by step setup and testing: [llm.txt](llm.txt).
+
 Needs [Node](https://nodejs.org) 22.12 or later and [pnpm](https://pnpm.io/installation) 11. No keys, database or environment variables.
 
 ```bash
@@ -96,10 +98,10 @@ Everything on screen is read from public sources, without keys: Stellar Horizon 
 Optional. Copy [.env.example](.env.example) to `.env.testnet`, add your own test keys, then:
 
 ```bash
-pnpm --filter @overseas/keeper start
+pnpm --filter @overseas/keeper remote
 ```
 
-It delivers Base orders, and copies oracle prices to the testnet. Copying prices needs the owner key of our test oracle; delivering orders does not. Restart it after a new deployment. It can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first, and never run two copies with the same keys.
+It delivers Base orders. Our hosted one runs `start` instead, which also copies oracle prices to the testnet and needs the owner key of our test oracle. Restart it after a new deployment. It can also run on [Fly.io](https://fly.io) as one small machine without a public address ([fly.toml](fly.toml)). Set the three keys as secrets first, and never run two copies with the same keys.
 
 ```bash
 fly deploy --ha=false --no-public-ips
@@ -129,13 +131,14 @@ These orders came from our own test wallets.
 
 ## Tests
 
-196 tests: 43 for the Stellar contracts, 32 for the Base contracts, 81 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh), and the two demos need our test keys.
+196 tests: 43 for the Stellar contracts, 32 for the Base contracts, 81 for the app, 25 for the SDK and 15 for the relayers. Another 8 run against a local copy of Base. The app, SDK and relayer tests need only Node. The contracts also need [Rust](https://rustup.rs) and [Foundry](https://getfoundry.sh). `try` places real testnet orders from a new wallet and needs no keys. The two demos need our test keys.
 
 ```bash
 pnpm test                                   # every package
 pnpm --filter @overseas/contracts test       # Stellar contracts
 pnpm --filter @overseas/evm test             # Base contracts, including attacks
 pnpm --filter @overseas/evm test:fork        # against a local copy of Base with the real Circle contracts and pools
+pnpm --filter @overseas/keeper try           # real testnet orders on both routes, no keys
 pnpm --filter @overseas/keeper router:demo   # real testnet swaps on Stellar
 pnpm --filter @overseas/keeper remote:demo   # real round trip between the two test networks
 ```

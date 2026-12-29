@@ -1,0 +1,173 @@
+# Overseas
+
+> A spot exchange for gold and foreign currencies on Stellar. The user pays USDC on Stellar and signs once. The order goes to the better price on Stellar or Base. This file covers local setup and testing.
+
+- Repository: https://github.com/Overseashq/overseas
+- Live app: https://overseas.faahhad.com
+- Everything here runs on test networks: Stellar testnet and Base Sepolia. The tokens have no value. Never use a key that holds real money.
+- Run every command from the repository root.
+
+## 1. Requirements
+
+| To do this | You need |
+|---|---|
+| Run the app, place test orders, run the app, SDK and relayer tests | Node 22.12 or later, pnpm 11 |
+| Test the Stellar contracts | Also Rust (https://rustup.rs) |
+| Build the Stellar contracts | Also `rustup target add wasm32v1-none` and the Stellar CLI (https://developers.stellar.org/docs/tools/cli) |
+| Build and test the Base contracts | Also Foundry (https://getfoundry.sh) |
+
+Install pnpm with `npm install -g pnpm@11.10.0`.
+Checked with Node 22.14, pnpm 11.10, Rust 1.99, Foundry 1.4.1 and Stellar CLI 30.0.1 on macOS.
+
+## 2. Run the app
+
+No keys, database or environment variables are needed.
+
+```bash
+git clone --depth 1 https://github.com/Overseashq/overseas.git
+cd overseas
+pnpm demo
+```
+
+`pnpm demo` installs everything and starts the app. Open http://localhost:3000. It opens on `/swap`. The other pages are `/spot` and `/portfolio`.
+
+If port 3000 is taken, run this instead:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @overseas/web exec next dev -p 3100
+```
+
+Production build, served on port 3000:
+
+```bash
+pnpm --filter @overseas/web build
+pnpm --filter @overseas/web start
+```
+
+## 3. Test real orders without a wallet
+
+Start here to check that everything works. It needs no keys and no running app.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @overseas/keeper try
+```
+
+It makes a throwaway wallet, gets free test money, and places four real testnet orders:
+
+1. 10 USDC to EURC on Stellar, then back to USDC.
+2. 10 USDC to PAXG (gold) on Base, then back to USDC.
+
+It takes about a minute, prints a link to each Stellar transaction, and ends with `ALL ORDERS WORKED`. Any failure stops it with an error.
+
+## 4. Test in the browser
+
+1. Install a Stellar wallet such as Varial (formerly Freighter) and switch it to **Testnet**.
+2. Open the app, press **Connect wallet** and choose the wallet.
+3. Press **Get it** to receive free XLM and USDC.
+4. On **Swap**, pay 20 USDC for PAXG and sign once. It takes about 20 to 30 seconds.
+5. Open **Portfolio** to see the gold, then sell it back.
+
+| Testnet asset | Trades on |
+|---|---|
+| GOLD, CETES | Stellar |
+| EURC | Stellar and Base, whichever is better |
+| PAXG, ZCHF, XSGD, tGBP | Base |
+
+## 5. Run the tests
+
+These need only Node and pnpm, after `pnpm install --frozen-lockfile`:
+
+```bash
+pnpm --filter @overseas/web test       # 81 tests
+pnpm --filter @overseas/sdk test       # 25 tests
+pnpm --filter @overseas/keeper test    # 15 tests
+```
+
+These need Rust or Foundry:
+
+```bash
+pnpm --filter @overseas/contracts test   # 43 tests, Rust
+pnpm --filter @overseas/evm test         # 32 tests, Foundry
+pnpm --filter @overseas/evm test:fork    # 8 tests, Foundry. Uses live Base data and takes about 2 minutes
+```
+
+`pnpm test` runs all of them except `test:fork`, 196 tests, so it needs both Rust and Foundry.
+
+Other checks:
+
+```bash
+pnpm --filter @overseas/web typecheck
+pnpm --filter @overseas/sdk typecheck
+pnpm --filter @overseas/keeper typecheck
+pnpm --filter @overseas/contracts build         # needs the Stellar CLI
+pnpm --filter @overseas/keeper verify:prices    # testnet oracle prices against Stellar mainnet, read-only
+```
+
+## 6. Settings (optional)
+
+Set these before starting or building the app, or put them in `apps/web/.env.local`.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `NEXT_PUBLIC_NETWORK_SWITCH` | `false` | `true` adds a Mainnet and Testnet switch. Mainnet shows real prices, and its orders stay off |
+| `NEXT_PUBLIC_RPC_URL` | Public testnet RPC | Another Stellar testnet RPC |
+
+Leave `NEXT_PUBLIC_MAINNET_ORDERS` unset. The contracts have not been audited.
+
+## 7. Run your own relayer (optional)
+
+A relayer delivers orders from Stellar to Base. The project hosts one for testnet, and it also delivers orders placed from a local copy, so most people can skip this.
+
+1. Create test keys. This writes `.env.testnet`, which git ignores, and replaces the file if it exists. The Stellar account is funded for free.
+
+```bash
+pnpm --silent --filter @overseas/keeper exec node --input-type=module -e '
+import { Keypair } from "@stellar/stellar-sdk";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+const key = generatePrivateKey(), stellar = Keypair.random();
+await fetch(`https://friendbot.stellar.org?addr=${stellar.publicKey()}`);
+console.log(`BASE_SEPOLIA_KEY=${key}\nBASE_SEPOLIA_ADDRESS=${privateKeyToAccount(key).address}\nREMOTE_STELLAR_SECRET=${stellar.secret()}`);' > .env.testnet
+```
+
+2. Send a little free Base Sepolia ETH to the `BASE_SEPOLIA_ADDRESS` in that file. Faucets: https://docs.base.org/base-chain/tools/network-faucets
+3. Start it. It prints `"msg":"started"`, lists recent orders, and waits for new ones. Stop it with Ctrl+C.
+
+```bash
+pnpm --filter @overseas/keeper remote
+```
+
+Never run two relayers with the same keys.
+
+These commands need the project's own keys and fail without them: `start`, `relayer`, `router:demo` and `remote:demo` in `@overseas/keeper`, and the `scripts/deploy-*.sh` files.
+
+## 8. If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| Port 3000 is already in use | Use the port 3100 command in section 2 |
+| `cargo: command not found` or `forge: command not found` | Install Rust or Foundry, or run only the Node tests in section 5 |
+| `no key for "orbitfx-..."` | That command needs the project's keys. Use `try` to test orders, or `remote` to run a relayer |
+| `friendbot refused` | The free testnet faucet is busy. Wait a minute and try again |
+| An order on Base keeps waiting | No relayer is delivering it, or the price moved. After 5 minutes a purchase can be refunded to the Stellar wallet, once a relayer is running |
+| The wallet reports the wrong network | Switch the wallet to Testnet |
+
+## 9. Where things are
+
+| Path | What it is |
+|---|---|
+| `apps/web` | The app (Next.js) |
+| `apps/keeper` | Relayers and test scripts |
+| `packages/sdk` | Quotes, orders, tracking and contract clients |
+| `packages/contracts` | Stellar contracts (Rust) |
+| `packages/evm` | Base contracts (Solidity) |
+| `deployments` | Testnet contract addresses and transaction hashes |
+| `docs/SPOT-DESIGN.md` | Design, risks and evidence |
+
+| Contract | Network | Address |
+|---|---|---|
+| Gateway | Stellar testnet | CA72WLU5THP7VYWPPJ77PCFBCW3N5CJMTV33DSOC7QFZC7YZWZV6XPUI |
+| Swap router | Stellar testnet | CAICMQWUOI4YGMWAVUA6ZPNBTMPLZUW7T5XDT234TXGLCZNSJB2TOEXM |
+| Oracle adapter | Stellar testnet | CC6QQARPW3DEDPIRZUNZINPIEZE5RLXIALXGHC3O4OKLJPKDRZGHNIEJ |
+| Order router | Base Sepolia | 0x587B2132E53ba75Cbff0699A0673a57Df9405324 |
