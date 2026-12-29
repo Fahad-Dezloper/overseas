@@ -16,7 +16,8 @@
     "base:fund": "tsx scripts/fund-base.ts",
     "circle:usdc": "tsx scripts/circle-usdc.ts",
     "remote:demo": "tsx scripts/remote-testnet-demo.ts",
-    "topup": "tsx scripts/topup-xlm.ts"
+    "topup": "tsx scripts/topup-xlm.ts",
+    "try": "tsx scripts/try-orders.ts"
   },
   "dependencies": {
     "@overseas/sdk": "workspace:*",
