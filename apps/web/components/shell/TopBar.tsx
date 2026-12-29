@@ -54,7 +54,10 @@ export function TopBar() {
   return (
     <header className="topbar">
       <Link href="/swap" className="brand" aria-label="Overseas Exchange home">
-        Overseas<span className="show-md"> Exchange</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="show-md" src="/brand/name-light.svg" alt="" width={213} height={12} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="hide-md" src="/brand/icon.svg" alt="" width={32} height={32} />
       </Link>
       <SearchAssets />
       <div className="topbar-right">

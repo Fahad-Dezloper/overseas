@@ -786,9 +786,8 @@ svg {
 /* ------------------------------------------------------------------ shell */
 
 .brand {
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 600;
+  display: flex;
+  flex: none;
 }
 
 

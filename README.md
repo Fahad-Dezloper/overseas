@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/name-light.svg">
+  <img src="apps/web/public/brand/name-dark.svg" alt="Overseas Exchange" width="420">
+</picture>
+
 # Overseas
 
 Buy gold and foreign currencies from a Stellar wallet, and own the real token.
